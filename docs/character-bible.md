@@ -49,7 +49,8 @@ Each character adds one or two details so viewers can tell them apart instantly,
 - **3D model:** `model_lab/blender/` builds and renders the Fox in Blender with the six story poses. Renders are in `assets/character/fox_3d/`. Still missing: the full talking set and smooth blinks
 - **Version 2 look (smart, not just cute), used by the 3D model and all videos.** Where it differs from the sheets, this wins:
   - relaxed upper eyelids that cover the top of the iris, focused gaze, slim brows; one brow lifts when making a point
-  - slimmer face with a longer muzzle, visible neck, broader shoulders, tailored suit, slimmer glasses
+  - slimmer face with a longer muzzle, visible neck, broader shoulders, slimmer glasses
+  - tech founder outfit: open navy blazer, grey knit turtleneck, charcoal trousers, white sneakers, smartwatch on the left wrist, amber lapel pin (the brand mark). No tie, waistcoat, pocket square, or belt
   - dark brown paws, like a real fox, with separate fingers
   - calm closed smile; body language is steepled hands, raised index finger, open palm, thumbs-up
   - limit: brows and lids must never go low enough to look sly

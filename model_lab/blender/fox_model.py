@@ -76,15 +76,16 @@ class Fox:
             "strand": material("fur_strands", rough=0.65, attr="Col", sheen=0.2),
             "hair": material("hair", rough=0.42, attr="Col"),
             "navy": material("suit", NAVY, 0.85, sheen=0.12, fabric=0.35),
-            "grey": material("waistcoat", GREY, 0.85, sheen=0.2, fabric=0.35),
-            "white": material("shirt", WHITE, 0.75, fabric=0.1),
-            "red": material("tie", RED, 0.55, fabric=0.12),
+            "knit": material("knit", lin("#8F949F"), 0.9, sheen=0.35, fabric=0.55),
+            "chino": material("chino", lin("#23262F"), 0.85, sheen=0.1, fabric=0.3),
+            "sneaker": material("sneaker", lin("#D3D2CE"), 0.6, coat=0.05),
+            "rubber": material("rubber", lin("#E9E8E4"), 0.6),
+            "dark": material("dark", lin("#15171E"), 0.35, coat=0.3),
+            "screen": material("watch_screen", lin("#0A0C12"), 0.12, coat=0.9),
+            "p_case": material("watch_case", lin("#8E939C"), 0.3, metal=0.8),
+            "pin": material("pin", lin("#FFB703"), 0.3, metal=0.2, coat=0.6),
             "neck": material("neck", CREAM * 0.9, 0.85, sheen=0.3),
             "paw": material("paw", PAW, 0.85, sheen=0.4, fabric=0.3),
-            "shoe": material("shoe", SHOE, 0.32, coat=0.35),
-            "sole": material("sole", lin("#2E1710"), 0.6),
-            "gold": material("gold", GOLD, 0.28, metal=0.9),
-            "belt": material("belt", lin("#5A2F18"), 0.45),
             "frame": material("glasses", FRAME, 0.35, coat=0.3),
             "nose": material("nose", lin("#2C1512"), 0.32, coat=0.4),
             "brow": material("brow", BROW, 0.8),
@@ -96,7 +97,6 @@ class Fox:
             "mouth": material("mouth", lin("#5A1412"), 0.6),
             "tongue": material("tongue", lin("#E4685C"), 0.45),
             "teeth": material("teeth", lin("#FFFDF8"), 0.25, coat=0.4),
-            "button": material("button", lin("#4A423C"), 0.4),
         }
         self.groups = {}
 
@@ -606,6 +606,9 @@ def shell(fox, name, zs, open_x, off, mat, thick=0.05, nt=90, hem=None):
         v.append(torso(t, zz * np.ones(nt), off, by_x=False))
     v = np.concatenate(v)
     f = [(i * nt + j, i * nt + j + 1, (i + 1) * nt + j + 1, (i + 1) * nt + j) for i in range(len(zs) - 1) for j in range(nt - 1)]
+    if open_x is None:                       # a closed garment: join the two ends so no seam shows
+        k = np.arange(len(v)); k[nt - 1::nt] = np.arange(0, len(v), nt)
+        f = [tuple(k[list(q)]) for q in f]
     o = fox.mesh(name, v, f, mat)
     m = o.modifiers.new("thickness", "SOLIDIFY"); m.thickness, m.offset = thick, 1
     b = o.modifiers.new("soft", "BEVEL"); b.width, b.segments, b.limit_method = 0.015, 2, "ANGLE"
@@ -639,71 +642,44 @@ def disc(fox, name, c, nrm, r, mat, h=0.035):
 
 
 def build_torso(fox):
-    opening = lambda z: float(np.interp(z, [2.62, 2.72, 2.9, 3.3, 3.9, 4.5, 5.0, 5.3], [0.62, 0.50, 0.42, 0.34, 0.30, 0.35, 0.34, 0.30]))
-    zs = np.concatenate([np.linspace(2.62, 3.0, 9), np.linspace(3.08, 5.36, 40)])
+    """Tech founder: open blazer over a light turtleneck. No tie, waistcoat, or belt."""
+    opening = lambda z: float(np.interp(z, [2.62, 2.74, 2.95, 3.4, 4.0, 4.6, 5.0, 5.3], [0.66, 0.54, 0.47, 0.42, 0.40, 0.41, 0.36, 0.30]))
+    zs = np.concatenate([np.linspace(2.62, 3.0, 9), np.linspace(3.08, 5.34, 40)])
     t = "chest"
-    fox.tag(t, shell(fox, "jacket", zs, opening, 0.0, "navy", 0.06))
-    fox.tag(t, shell(fox, "waistcoat", np.linspace(2.98, 4.95, 36),
-                     lambda z: float(np.interp(z, [2.98, 3.12, 4.28, 4.95], [0.16, 0.0, 0.0, 0.40])), -0.075, "grey", 0.03))
-    fox.tag(t, shell(fox, "shirt", np.linspace(3.0, 5.34, 30), None, -0.12, "white", 0.02))
-    # Shirt collar: a band round the neck and two points
-    n, v = 60, []
-    for z, r in ((5.24, 0.40), (5.36, 0.385), (5.50, 0.375)):
-        for a in np.linspace(0.16, 2 * math.pi - 0.16, n):
-            v.append((r * math.sin(a), 0.02 - r * 0.98 * math.cos(a), z + 0.05 * (1 - math.cos(a)) / 2))
-    f = [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(2) for j in range(n - 1)]
-    band = fox.mesh("collar_band", v, f, "white")
-    m = band.modifiers.new("t", "SOLIDIFY"); m.thickness, m.offset = 0.04, 1
-    fox.tag(t, band)
+    fox.tag(t, shell(fox, "blazer", zs, opening, 0.0, "navy", 0.055))
+    # Turtleneck: body, then a folded collar
+    fox.tag(t, shell(fox, "turtleneck", np.linspace(2.66, 5.36, 44), None, -0.075, "knit", 0.03))
+    # inner neck, up and over the top, then the turned-down outer layer with a thick lower edge
+    prof = [(5.44, .325), (5.56, .335), (5.60, .362), (5.595, .392), (5.55, .415), (5.44, .430), (5.33, .442), (5.265, .448), (5.245, .432), (5.26, .405)]
+    n, v = 240, []
+    for z, rr in prof:
+        for a in np.linspace(0, 2 * math.pi, n, endpoint=False):
+            rib = 0.0075 * math.cos(a * 40) * (rr > .40)
+            v.append(((rr + rib) * math.sin(a), 0.03 - (rr + rib) * 0.97 * math.cos(a), z + 0.035 * (1 - math.cos(a)) / 2))
+    f = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(prof) - 1) for j in range(n)]
+    fox.tag(t, fox.mesh("turtleneck_collar", v, f, "knit"))
+    fox.tag("head", fox.mesh("neck", *sdf.mesh(lambda p: sdf.cone(p, (0, 0.05, 4.9), (0, 0.08, 5.9), 0.29, 0.36),
+                                              (-0.5, -0.5, 4.5), (0.5, 0.5, 6.3), 0.05), "neck"))
+    # Blazer collar: runs round the back of the neck and meets the lapels
+    n, v = 80, []
+    for z, off in ((5.235, .058), (5.31, .066), (5.385, .055), (5.42, .030), (5.39, .0)):
+        t0 = edge_angle(opening(min(z, 5.2)) + 0.02, z, off)
+        an = np.linspace(t0, 2 * math.pi - t0, n)
+        v += torso(an, z * np.ones(n), off, by_x=False).tolist()
+    col = fox.mesh("blazer_collar", v, [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(4) for j in range(n - 1)], "navy")
+    m = col.modifiers.new("t", "SOLIDIFY"); m.thickness, m.offset = 0.035, 0
+    fox.tag(t, col)
+    # Slim lapels
     for s in (1, -1):
-        pts = np.array([(0.05, -0.41, 5.46), (0.22, -0.38, 5.50), (0.38, -0.22, 5.52),
-                        (0.07, -0.50, 5.36), (0.25, -0.50, 5.34), (0.37, -0.45, 5.36),
-                        (0.14, -0.60, 5.22), (0.25, -0.66, 4.99), (0.33, -0.62, 5.16)]) * V(s, 1, 1)
-        fl = fox.mesh("collar_point", pts, [(0, 1, 4, 3), (1, 2, 5, 4), (3, 4, 7, 6), (4, 5, 8, 7)][::s], "white")
-        q = fl.modifiers.new("s", "SUBSURF"); q.levels = q.render_levels = 3; q.subdivision_type = "SIMPLE"
-        m = fl.modifiers.new("t", "SOLIDIFY"); m.thickness, m.offset = 0.03, 0
-        fox.tag(t, fl)
-    # Neck
-    fox.tag("head", fox.mesh("neck", *sdf.mesh(lambda p: sdf.cone(p, (0, 0.05, 4.7), (0, 0.08, 5.9), 0.31, 0.36),
-                                              (-0.5, -0.5, 4.3), (0.5, 0.5, 6.3), 0.05), "neck"))
-    # Tie
-    knot = lambda p: sdf.box(p * V(1, 1, 1) / np.stack([1 + 1.6 * (p[..., 2] - 5.13), 1 + 0 * p[..., 0], 1 + 0 * p[..., 0]], -1), (0, -0.60, 5.13), (0.115, 0.075, 0.10), 0.05)
-    fox.tag(t, fox.mesh("tie_knot", *sdf.mesh(knot, (-0.2, -0.75, 4.95), (0.2, -0.45, 5.3), 0.015), "red"))
-    rows = [(5.06, .085), (4.9, .115), (4.7, .15), (4.5, .175), (4.36, .18), (4.26, .10), (4.19, .012)]
-    zz = np.linspace(5.06, 4.19, 26)
-    ww = np.interp(zz, [r[0] for r in rows[::-1]], [r[1] for r in rows[::-1]])
-    fox.tag(t, patch(fox, "tie", [(z, -w, w, 0.02) for z, w in zip(zz, ww)], -0.05, "red", 0.045))
-    # Lapels with a notch, lying on the jacket edge
+        zz = np.linspace(3.72, 5.20, 32)
+        ow = np.interp(zz, [3.72, 4.1, 4.68, 4.74, 4.76, 4.84, 5.20], [0.02, 0.13, 0.27, 0.285, 0.19, 0.235, 0.17])
+        rows = [(z, s * (opening(z) - 0.02), s * (opening(z) - 0.02 + w), 0.0) for z, w in zip(zz, ow)]
+        fox.tag(t, patch(fox, "lapel", rows, 0.075, "navy", 0.032))
+    # Amber lapel pin (the brand mark), slim pocket edges, one dark button
+    fox.tag(t, disc(fox, "lapel_pin", torso(np.float64(0.53), np.float64(4.56), 0.105), (0.35, -1, 0.05), 0.050, "pin", 0.035))
     for s in (1, -1):
-        zz = np.linspace(3.98, 5.22, 30)
-        ow = np.interp(zz, [3.98, 4.3, 4.72, 4.78, 4.80, 4.88, 5.22], [0.02, 0.18, 0.40, 0.42, 0.27, 0.33, 0.20])
-        rows = []
-        for z, w in zip(zz, ow):
-            x0 = opening(z) - 0.02
-            rows.append((z, s * x0, s * (x0 + w), 0.0))
-        o = patch(fox, "lapel", rows, 0.085, "navy", 0.04)
-        fox.tag(t, o)
-    # Pocket square, pocket flaps, breast pocket
-    fox.tag(t, patch(fox, "breast_pocket", [(4.45, .52, .74, 0), (4.51, .52, .74, 0)], 0.075, "navy", 0.03))
-    sq = [(4.50, .55, .72, 0), (4.58, .545, .725, .02), (4.64, .55, .735, .03), (4.69, .60, .73, .03), (4.73, .665, .70, .02)]
-    fox.tag(t, patch(fox, "pocket_square", sq, 0.085, "red", 0.04))
-    for s in (1, -1):
-        fox.tag(t, patch(fox, "pocket_flap", [(3.16, s * .50, s * .84, 0), (3.36, s * .50, s * .84, 0)], 0.085, "navy", 0.035))
-    # Buttons
-    for z in (3.90, 3.42):
-        fox.tag(t, disc(fox, "jacket_button", torso(np.float64(-opening(z) - 0.09), np.float64(z), 0.06), (-0.35, -1, 0), 0.068, "gold", 0.05))
-    for z in (4.18, 3.88, 3.58, 3.30):
-        fox.tag(t, disc(fox, "waistcoat_button", torso(np.float64(0.04), np.float64(z), -0.045), (0, -1, 0), 0.042, "button"))
-    # Belt
-    v, n = [], 80
-    for z in (2.90, 3.05):
-        a = np.linspace(0, 2 * math.pi, n, endpoint=False)
-        v += torso(a, z * np.ones(n), -0.085, by_x=False).tolist()
-    belt = fox.mesh("belt", v, [(j, (j + 1) % n, n + (j + 1) % n, n + j) for j in range(n)], "belt")
-    m = belt.modifiers.new("t", "SOLIDIFY"); m.thickness, m.offset = 0.05, 1
-    y = torso(np.float64(0), np.float64(2.97), -0.02)[1] - 0.02
-    buckle = fox.tube("buckle", [(-.12, y, 2.89), (.12, y, 2.89), (.12, y, 3.06), (-.12, y, 3.06)], 0.02, "gold", closed=True)
-    fox.tag(t, belt, buckle, fox.tube("buckle_pin", [(-.11, y, 2.975), (.05, y - 0.01, 2.975)], 0.014, "gold"))
+        fox.tag(t, patch(fox, "pocket_edge", [(3.22, s * .58, s * .82, 0), (3.265, s * .58, s * .82, 0)], 0.062, "navy", 0.03))
+    fox.tag(t, disc(fox, "blazer_button", torso(np.float64(-opening(3.62) - 0.08), np.float64(3.62), 0.055), (-0.5, -1, 0), 0.050, "dark", 0.035))
 
 
 SHOULDER, ELBOW, WRIST = V(0.86, 0.0, 4.76), V(1.13, 0.05, 3.84), V(1.17, -0.12, 2.92)
@@ -740,13 +716,20 @@ def build_arms(fox):
             for j in range(n):
                 w = 2 * math.pi * j / n
                 cuff.append(path[-1] + t[-1] * k + r * (math.cos(w) * a[-1] + math.sin(w) * b[-1]))
-        cf = fox.mesh(f"cuff.{tag}", cuff, [(j, (j + 1) % n, n + (j + 1) % n, n + j) for j in range(n)], "white")
+        cf = fox.mesh(f"cuff.{tag}", cuff, [(j, (j + 1) % n, n + (j + 1) % n, n + j) for j in range(n)], "knit")
         md = cf.modifiers.new("t", "SOLIDIFY"); md.thickness, md.offset = 0.035, 0
         fox.tag("forearm." + tag, cf)
-        for k in range(3):
-            c = path[-4 - 4 * k]
-            d = V(s * 0.8, -0.6, 0) / 1.0
-            fox.tag("forearm." + tag, disc(fox, "cuff_button", c + d * (rad[-4] + 0.0), d, 0.038, "gold"))
+        if s > 0:                                  # smartwatch, worn on the outside of the wrist
+            c = path[-1] + t[-1] * 0.165
+            ring = [c + 0.158 * (math.cos(w) * a[-1] + math.sin(w) * b[-1]) for w in np.linspace(0, 2 * math.pi, 40, endpoint=False)]
+            fox.tag("forearm." + tag, fox.tube("watch_band", ring, 0.034, "dark", closed=True))
+            out = V(1, -0.15, 0); out = out - t[-1] * (out @ t[-1]); out /= np.linalg.norm(out)
+            side = np.cross(t[-1], out)
+            for nm, h, mat, d in (("watch", 0.082, "p_case", 0.180), ("watch_face", 0.066, "screen", 0.206)):
+                e = [c + out * dd + side * h * x + t[-1] * h * 1.1 * y for dd in (d - 0.03, d) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+                w = fox.mesh(nm, e, [(0, 1, 2, 3)[::-1], (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], mat, smooth=False)
+                bv = w.modifiers.new("soft", "BEVEL"); bv.width, bv.segments = 0.022, 3
+                fox.tag("forearm." + tag, w)
 
 
 PAWS = ("relaxed", "open", "fist", "point", "thumb")
@@ -800,7 +783,7 @@ def build_legs(fox):
         d = np.maximum(d + fold + crease, 0.04 - p[..., 2])
         return np.maximum(d, p[..., 2] - 3.1)
     v, f = sdf.mesh(trousers, (-1.0, -0.8, -0.46), (1.0, 0.8, 3.2), 0.034)
-    fox.groups.setdefault("skin_legs", []).append(fox.mesh("trousers", v, f, "navy"))
+    fox.groups.setdefault("skin_legs", []).append(fox.mesh("trousers", v, f, "chino"))
 
     def shoe(q):
         d = sdf.ellipsoid(q, (0.55, -0.47, 0.22), (0.35, 0.50, 0.26))
@@ -817,7 +800,7 @@ def build_legs(fox):
     ov, of = sdf.mesh(sole, (0.1, -1.1, -0.03), (1.0, 0.6, 0.16), 0.022)
     for s, tag in ((1, "L"), (-1, "R")):
         m = V(s, 1, 1)
-        fox.tag("foot." + tag, fox.mesh(f"shoe.{tag}", fit(sv) * m, sf[:, ::s], "shoe"), fox.mesh(f"sole.{tag}", fit(ov) * m, of[:, ::s], "sole"))
+        fox.tag("foot." + tag, fox.mesh(f"shoe.{tag}", fit(sv) * m, sf[:, ::s], "sneaker"), fox.mesh(f"sole.{tag}", fit(ov) * m, of[:, ::s], "rubber"))
         for y in (-0.36, -0.28, -0.20):
             z = [0.10 + max(0, 0) for _ in range(9)]
             x = np.linspace(0.42, 0.66, 9)
@@ -827,7 +810,7 @@ def build_legs(fox):
                 for _ in range(50):
                     h -= float(shoe(np.array([[a, y, h]], np.float32))[0]) * 0.8
                 pts.append(tuple(fit(V(a, y, h + 0.008)) * m))
-            fox.tag("foot." + tag, fox.tube("lace", pts, 0.016, "sole"))
+            fox.tag("foot." + tag, fox.tube("lace", pts, 0.016, "p_case"))
 
 
 # ------------------------------------------------------------------ tail
