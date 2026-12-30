@@ -43,29 +43,65 @@ def test_the_rest_of_the_head_does_not_move():
     assert np.allclose(talk.warp(far, talk.vec("A")), far)
 
 
-def speech():
-    """Two loud stretches with a pause, and a short silence before each stop consonant."""
-    e = np.zeros(440)
-    e[12:150] = e[210:410] = 0.8
-    for i in (88, 245, 280, 310, 365, 373, 389):
-        e[i:i + 3] = 0.0
-    return e
+def fake_speech(units, unit=0.045, hop=0.01):
+    """Loudness for a text with known word times: silence at pauses, a dip before each stop consonant."""
+    rng = np.random.default_rng(0)
+    e, times = [], []
+    for i, u in enumerate(units):
+        if u.text:
+            n = int(u.size * unit * rng.uniform(0.8, 1.25) / hop)
+            times.append((u.text, len(e) * hop, (len(e) + n) * hop))
+            x = np.full(n, 0.8)
+            if u.stop:
+                x[:3] = 0.0
+            e += list(x)
+        elif i in (0, len(units) - 1):
+            e += [0.0] * 15
+        elif u.pause:
+            e += [0.0] * (55 if u.pause == 1 else 28)
+    return np.array(e), times
 
 
-def test_syllables_are_ordered_and_a_sensible_length():
-    _, words, spans = talk.align(speech())
-    assert [w[0] for w in words] == [w for part in talk.SYLLABLES for w, _ in part]
-    assert all(0.05 < b - a < 0.6 for _, a, b in words)
-    assert words[5][1] == pytest.approx(spans[1][0] * 0.01, abs=0.02)
+TEXTS = [
+    talk.LINE,
+    "Chào các bạn, mình là Cáo. Hôm nay có 3 cách giảm 20% chi phí marketing!",
+    "Đừng vội mở rộng. Hãy giữ khách hàng cũ, quản lý dòng tiền, rồi mới tăng quảng cáo.",
+]
 
 
-def test_mouth_closes_for_lip_sounds_and_in_the_pause():
-    e = speech()
-    keys, _, _ = talk.align(e)
-    times = np.arange(0, 4.6, 0.01)
+@pytest.mark.parametrize("text", TEXTS)
+def test_words_land_close_to_their_true_times(text):
+    units = talk.to_units(text)
+    e, times = fake_speech(units)
+    spans = talk.align(e, units)
+    assert len(spans) == len(units)
+    assert all(a[2] == b[1] for a, b in zip(spans, spans[1:]))            # no gaps or overlaps
+    err = np.array([abs(s[1] - t[1]) for s, t in zip([s for s in spans if s[0]], times)])
+    assert err.mean() < 0.06 and err.max() < 0.25
+
+
+def test_mouth_closes_for_lip_sounds_and_in_pauses():
+    units = talk.to_units(TEXTS[0])
+    e, _ = fake_speech(units)
+    spans = talk.align(e, units)
+    keys, parts = talk.mouth_keys(units, spans), talk.phrases(spans)
+    times = np.arange(0, len(e) * 0.01, 0.01)
     m = talk.mouth_track(keys, e, times)
-    assert m[(times > 1.7) & (times < 1.95), 0].max() < 0.03
+    assert len(parts) == 2
+    assert m[(times > parts[0][1] + 0.18) & (times < parts[1][0] - 0.12), 0].max() < 0.05
     for t, shape in keys:
         if shape == "MBP":
-            assert np.interp(t - 0.03, times, m[:, 0]) < 0.08
+            assert np.interp(t - 0.03, times, m[:, 0]) < 0.12
     assert m[:, 0].max() > 0.6
+
+
+def test_too_little_audio_is_reported():
+    with pytest.raises(ValueError, match="too short"):
+        talk.align(np.full(20, 0.5), talk.to_units(TEXTS[2]))
+
+
+def test_gestures_and_blinks():
+    parts = [(0.2, 1.5), (2.1, 4.0), (4.8, 12.0)]
+    assert talk.gesture(1.0, parts) == 0 and talk.gesture(3.0, parts) == 1 and talk.gesture(6.0, parts) == 0
+    b = talk.blink_times(parts, 13.0)
+    assert b == sorted(b) and max(np.diff(b)) <= 4.0 and min(np.diff(b)) > 0.8

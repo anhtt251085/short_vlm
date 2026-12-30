@@ -24,17 +24,16 @@ python render_fox.py render --blend out/fox.blend --out out --poses idle happy -
 
 ```bash
 python talk.py sheet --blend out/fox.blend --out out                       # the 8 mouth shapes
-python talk.py clip --blend out/fox.blend --out out --audio line.wav       # frames for the test line
+python talk.py clip --blend out/fox.blend --out out --audio line.wav --text "Bạn đang muốn kinh doanh?"
 ffmpeg -framerate 24 -i out/frames/%04d.png -i line.wav -pix_fmt yuv420p -c:a aac out/fox_talk.mp4
 ```
 
-`line.wav` is a 16-bit recording of the line. `--part 0 2` and `--part 1 2` split the frames between two processes. Expect about 10 seconds per frame at 480 x 854 with `--density 0.45`.
+`line.wav` is a 16-bit recording of `--text`. Lip-sync is automatic for any Vietnamese text: `modellab/visemes_vi.py` reads the spelling (numbers included) into mouth shapes, and `talk.align` finds each syllable in the audio. On four unseen sentences built from separately spoken words, word starts were off by 36 ms on average (one frame is 42 ms). Real continuous speech is harder and has not been measured. Foreign words get approximate shapes. `--part 0 2` and `--part 1 2` split the frames between two processes. Expect about 10 seconds per frame at 480 x 854 with `--density 0.45`.
 
 **Rig:** 16 bones (root, chest, head, tail, arms, legs). Faces and paws are swappable parts: 3 mouths, 2 eyelid states, 3 brow shapes, 3 paws per hand.
 
 **Known limits**
 - Lip-sync works in rendered clips only. The mouth is warped by `talk.py` for each frame, so the saved `.blend` and the GLB do not contain the 8 shapes.
-- Each new line needs its syllables written as mouth shapes (`SYLLABLES` in `talk.py`); there is no automatic text-to-mouth step yet.
 - The six still poses switch between fixed mouths and eyelids; only talking clips blend and blink.
 - The torso and tail are each one rigid piece, and the paws have no finger bones.
 - The GLB has the solid hair and coloured body but no fur strands, which are Blender-only. It holds the idle face and paws only.

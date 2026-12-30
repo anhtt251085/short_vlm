@@ -1,7 +1,8 @@
-"""Make the Fox talk: a continuous mouth, blinking eyelids, and lip-sync for a Vietnamese line.
+"""Make the Fox talk: a continuous mouth, blinking eyelids, and automatic lip-sync for any Vietnamese text.
 
   python talk.py sheet --blend out/fox.blend --out out           the 8 mouth shapes, to compare with the concept
-  python talk.py clip  --blend out/fox.blend --out out --audio line.wav   frames of the test line
+  python talk.py clip  --blend out/fox.blend --out out --audio line.wav --text "Bạn đang muốn kinh doanh?"
+                                                                 frames of the Fox saying the text
 
 The mouth is the "open" head warped every frame: the lips, chin, and fur all move together,
 so any shape between fully closed and wide open is possible.
@@ -18,9 +19,10 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parent.parent)]
 import fox_model as fm  # noqa: E402
 import render_fox  # noqa: E402
+from modellab.visemes_vi import to_units  # noqa: E402
 
 LINE = "Bạn đang muốn kinh doanh? Hãy bắt đầu từ một vấn đề có thật."
 
@@ -35,6 +37,7 @@ SHAPES = {
     "E":      dict(open=0.55, w=0.44, lift=0.19, purse=0.0, tongue=-0.6, bite=0.0),
     "FV":     dict(open=0.26, w=0.33, lift=0.08, purse=0.0, tongue=0.0, bite=1.0),
 }
+SHAPES["mid"] = {k: (SHAPES["A"][k] + SHAPES["slight"][k]) / 2 for k in SHAPES["A"]}      # â, ơ
 KEYS = ("open", "w", "lift", "purse", "tongue", "bite")
 vec = lambda name: np.array([SHAPES[name][k] for k in KEYS])
 
@@ -169,14 +172,17 @@ class Face:
 
 # ------------------------------------------------------------------ speech timing
 
-# Each syllable as mouth shapes with relative lengths (first sound, vowel, ending)
-SYLLABLES = [
-    [("bạn", "MBP 1 A 3 slight 1.2"), ("đang", "slight 1 A 3 slight 1.2"), ("muốn", "MBP 1 U 2.5 slight 1.4"),
-     ("kinh", "slight 1 E 3 slight 1"), ("doanh", "slight .8 O 1.6 A 2 slight 1")],
-    [("hãy", "slight .8 A 2.2 E 1.8"), ("bắt", "MBP 1 A 2.6 slight 1"), ("đầu", "slight 1 A 1.6 U 2"), ("từ", "slight 1 E 2.4"),
-     ("một", "MBP 1 O 2.6 slight 1"), ("vấn", "FV 1.2 A 2.2 slight 1.2"), ("đề", "slight 1 E 2.8"), ("có", "slight .8 O 3"),
-     ("thật", "slight 1 A 2.6 slight 1")],
-]
+def hissing(path, hop=0.01):
+    """How much of each frame is high-pitched noise, 0..1. High for s, x, ch, tr; near 0 for vowels."""
+    with wave.open(str(path)) as w:
+        sr = w.getframerate()
+        a = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(float) / 32768
+    n = int(sr * hop)
+    f = np.abs(np.fft.rfft(a[: len(a) // n * n].reshape(-1, n) * np.hanning(n), 512, axis=1)) ** 2
+    hz = np.fft.rfftfreq(512, 1 / sr)
+    share = f[:, hz > 3000].sum(1) / (f[:, hz > 80].sum(1) + 1e-9)
+    share[f.sum(1) < 1e-4 * np.percentile(f.sum(1), 97)] = 0      # silence is not hiss
+    return np.clip(np.convolve(share, np.ones(3) / 3, "same") * 1.6, 0, 1)
 
 
 def loudness(path, hop=0.01):
@@ -188,48 +194,89 @@ def loudness(path, hop=0.01):
     return np.convolve(e, np.ones(3) / 3, "same") / np.percentile(e, 97)
 
 
-def place_cuts(e, a, b, size, stops):
-    """Best syllable edges between a and b: near their expected lengths, with an edge on a quiet
-    spot whenever the next syllable starts with a stop (t, k, c, đ, b), which begins in silence."""
-    want = size / size.sum() * (b - a)
-    n, k = b - a + 1, len(size)
-    best, back = np.full((k + 1, n), np.inf), np.zeros((k + 1, n), int)
-    best[0, 0] = 0
-    for i in range(1, k + 1):
-        for j in range(1, n):
-            d = np.arange(max(0, j - 60), max(0, j - 6))
-            if not len(d):
-                continue
-            c = best[i - 1, d] + 1.2 * np.log((j - d) / want[i - 1]) ** 2
-            m = int(np.argmin(c))
-            quiet = 2.0 * e[a + j] if i < k and stops[i] else 0.0
-            best[i, j], back[i, j] = c[m] + quiet, d[m]
-    cuts, j = [n - 1], n - 1
-    for i in range(k, 0, -1):
-        j = back[i, j]
-        cuts.append(j)
-    return a + np.array(cuts[::-1], float)
+def align(e, units, hiss=None, hop=0.01):
+    """Place syllables and pauses on the audio, all at once.
+
+    Every syllable wants a length in proportion to its sounds. An edge before a stop consonant
+    wants a quiet spot, because those sounds begin in silence. Pauses must be quiet, and are
+    cheaper where the text has punctuation. Returns [(text, start, end)] in seconds, one per unit.
+    """
+    n = len(e) + 1
+    loud = np.r_[0, np.cumsum(e)]
+    hush = np.r_[0, np.cumsum(e < 0.06)]
+    run, speech = 0, 0                       # frames of speech: everything except silences over 0.12 s
+    for q in np.r_[e < 0.06, False]:
+        if q:
+            run += 1
+        else:
+            speech += 1 + (run if run <= 12 else 0)
+            run = 0
+    unit = speech / sum(u.size for u in units)
+    edge = np.r_[e, 0.0]
+    if hiss is not None:                     # average hiss over the 50 ms after each possible edge
+        c = np.r_[0, np.cumsum(hiss), np.full(5, hiss.sum())]
+        noise = np.r_[(c[5:5 + len(e)] - c[:len(e)]) / 5, 0]
+    best = np.full(n, np.inf)
+    best[0] = 0
+    back = []
+    for u in units:
+        new, frm = np.full(n, np.inf), np.arange(n)
+        if not u.text:
+            # Any length of quiet, or none at all
+            c = np.full(n, np.inf)
+            c[7:] = (best - 0.5 * loud)[:-7]
+            m = np.minimum.accumulate(c)
+            at = np.maximum.accumulate(np.where(c <= m, np.arange(n) - 7, 0))
+            new, frm = m + 0.5 * loud + 4.0 * (1 - u.pause) ** 2, np.maximum(at, 0)
+            best = best + (2.5 * u.pause if back else 0.0)      # punctuation with no pause is unusual
+            keep = best < new
+            new, frm = np.where(keep, best, new), np.where(keep, np.arange(n), frm)
+        else:
+            want = u.size * unit
+            for d in range(5, min(80, n)):
+                c = best[:-d] + 1.2 * math.log(d / want) ** 2 + 0.12 * np.maximum(hush[d:] - hush[:-d] - 9, 0)
+                if u.stop:
+                    c = c + 1.6 * np.minimum(edge[:-d], 0.6)
+                if hiss is not None:
+                    c = c + (1.5 * (1 - noise[:-d]) if u.hiss else 0.8 * noise[:-d])
+                better = c < new[d:]
+                new[d:] = np.where(better, c, new[d:])
+                frm[d:] = np.where(better, np.arange(n - d), frm[d:])
+        best = new
+        back.append(frm)
+    if not np.isfinite(best[-1]):
+        raise ValueError("the audio is too short for this text")
+    j, out = n - 1, []
+    for u, frm in zip(units[::-1], back[::-1]):
+        i = int(frm[j])
+        out.append((u.text, i * hop, j * hop))
+        j = i
+    return out[::-1]
 
 
-def align(e, hop=0.01):
-    """Split the speech into two sentences at the longest pause, then place syllable edges on quiet spots."""
-    on = np.where(e > 0.08)[0]
-    gaps = np.diff(on)
-    i = int(np.argmax(gaps))
-    spans = [(on[0], on[i] + 1), (on[i + 1], on[-1] + 1)]
-    keys, words = [(0.0, "rest")], []
-    for (a, b), syl in zip(spans, SYLLABLES):
-        keys.append((max(0.01, a * hop - 0.10), "rest"))
-        size = np.array([sum(float(q) for q in s.split()[1::2]) for _, s in syl])
-        cuts = place_cuts(e, a, b, size, [w[0] in "tkcđb" for w, _ in syl])
-        for (word, s), c0, c1 in zip(syl, cuts, cuts[1:]):
-            words.append((word, c0 * hop, c1 * hop))
-            part = s.split()
-            shapes, w = part[::2], np.array(part[1::2], float)
-            mid = (np.cumsum(w) - w / 2) / w.sum()
-            keys += [((c0 + (c1 - c0) * m) * hop, sh) for sh, m in zip(shapes, mid)]
-        keys += [(b * hop + 0.10, "rest"), (b * hop + 0.16, "rest")]
-    return keys, words, spans
+def mouth_keys(units, spans):
+    """Timed mouth shapes: [(seconds, shape)]."""
+    keys = [(0.0, "rest")]
+    for u, (_, a, b) in zip(units, spans):
+        if u.text:
+            w = np.array([x for _, x in u.shapes])
+            keys += [(a + (b - a) * m, name) for (name, _), m in zip(u.shapes, (np.cumsum(w) - w / 2) / w.sum())]
+        elif b - a > 0.22:                    # long enough for the mouth to come to rest
+            keys += [(a + 0.10, "rest"), (max(a + 0.11, b - 0.08), "rest")]
+    return sorted(keys, key=lambda k: k[0])
+
+
+def phrases(spans, gap=0.25):
+    """Stretches of speech between real pauses: [(start, end)]."""
+    out = []
+    for text, a, b in spans:
+        if not text:
+            continue
+        if out and a - out[-1][1] < gap:
+            out[-1][1] = b
+        else:
+            out.append([a, b])
+    return [tuple(x) for x in out]
 
 
 def mouth_track(keys, e, times, hop=0.01):
@@ -254,18 +301,33 @@ def mix(a, b, k):
     return tuple(np.asarray(a, float) * (1 - k) + np.asarray(b, float) * k)
 
 
-def body(arm, t, second):
-    """Small head moves, and an open-palm gesture on the second sentence."""
-    g = float(fm.smoothstep(second - 0.30, second + 0.15, t))
+def gesture(t, parts):
+    """0 hand down, 1 hand up. Every second phrase gets an open-palm gesture."""
+    return max([float(fm.smoothstep(a - 0.30, a + 0.15, t) * (1 - fm.smoothstep(b + 0.10, b + 0.60, t))) for a, b in parts[1::2]] or [0.0])
+
+
+def blink_times(parts, end):
+    """Blink in the pauses, and at least every four seconds."""
+    out = [0.12]
+    for a, _ in parts[1:] + [(end, 0)]:
+        a -= 0.22
+        while a - out[-1] > 4.0:
+            out.append(out[-1] + 3.1)
+        if a - out[-1] > 0.8:
+            out.append(a)
+    return out
+
+
+def body(arm, t, g):
+    """Small head moves, with the hand raised by g (0..1)."""
     rest = {s: fm.POSES["idle"][s] for s in "LR"}
-    up = dict(wrist=(1.22, -1.30, 4.05), pole=(2.0, 0.4, 3.2), fingers=(0.40, -0.45, 0.65), palm=(-0.35, -0.85, 0.45))
-    sway = 0.03 * math.sin(t * 5)
+    up = dict(wrist=(1.14, -1.30, 4.05), pole=(2.0, 0.4, 3.2), fingers=(0.34, -0.45, 0.65), palm=(-0.35, -0.85, 0.45))
     left = {k: mix(rest["L"][k], up[k], g) for k in ("wrist", "pole", "fingers", "palm")}
-    left["wrist"] = tuple(np.array(left["wrist"]) + np.array((0, 0, sway * g)))
+    left["wrist"] = tuple(np.array(left["wrist"]) + np.array((0, 0, 0.03 * math.sin(t * 5) * g)))
     left["paw"] = "open" if g > 0.45 else "relaxed"
     fm.POSES["_talk"] = dict(
         L=left, R=rest["R"], mouth="open",
-        head=(2.0 * math.sin(t * 3.1) - 3 * g * math.exp(-((t - second - 0.3) / 0.25) ** 2), 2.5 * math.sin(t * 1.7 + 0.5), 3.0 * math.sin(t * 1.3) + 2 * g))
+        head=(2.0 * math.sin(t * 3.1) - 6 * g * (1 - g), 2.5 * math.sin(t * 1.7 + 0.5), 3.0 * math.sin(t * 1.3) + 2 * g))
     fm.apply_pose(arm, "_talk")
 
 
@@ -285,7 +347,9 @@ def main():
     p.add_argument("cmd", choices=["sheet", "clip"])
     p.add_argument("--blend", required=True)
     p.add_argument("--out", required=True)
-    p.add_argument("--audio", help="16-bit WAV of the line")
+    p.add_argument("--audio", help="16-bit WAV of the text being spoken")
+    p.add_argument("--text", default=LINE)
+    p.add_argument("--dialect", choices=["north", "south"], default="north", help="how the voice reads numbers")
     p.add_argument("--size", nargs=2, type=int, default=[540, 960])
     p.add_argument("--samples", type=int, default=12)
     p.add_argument("--fps", type=int, default=24)
@@ -308,12 +372,13 @@ def main():
             render_fox.flatten(f, render_fox.BLUE)
         return
     e = loudness(a.audio)
-    keys, words, spans = align(e)
-    n = math.ceil((len(e) * 0.01 + 0.25) * a.fps)
+    units = to_units(a.text, a.dialect)
+    spans = align(e, units, hissing(a.audio))
+    keys, parts = mouth_keys(units, spans), phrases(spans)
+    n = math.ceil((parts[-1][1] + 0.6) * a.fps)
     times = np.arange(n) / a.fps
     track = mouth_track(keys, e, times)
-    second = spans[1][0] * 0.01
-    blinks = [0.12, second - 0.22, times[-1] - 0.42]
+    blinks = blink_times(parts, times[-1] - 0.2)
     sc, arm = setup(a.blend, a.size, a.samples)
     fm.apply_pose(arm, "idle")
     face = Face()
@@ -321,7 +386,7 @@ def main():
     frames.mkdir(exist_ok=True)
     for i in a.only or range(a.part[0], n, a.part[1]):
         t = float(times[i])
-        body(arm, t, second)
+        body(arm, t, gesture(t, parts))
         face.mouth(track[i])
         face.blink(max(float(np.interp(t, [b - .08, b, b + .03, b + .14], [0, 1, 1, 0])) for b in blinks))
         render_fox.aim(sc.camera, -4, (0.05, 0, 5.05), 18.5)
