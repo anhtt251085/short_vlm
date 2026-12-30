@@ -10,6 +10,7 @@ from pathlib import Path
 from gtts import gTTS
 from PIL import Image, ImageDraw, ImageFont
 
+from . import fox
 from .illustrate import draw_art
 from .schemas import Beat, Brief
 
@@ -131,6 +132,10 @@ def render_video(
 ) -> tuple[Path, bool]:
     """Render brief to MP4. Returns (path, has_voice). Each scene's length follows its narration."""
     work.mkdir(parents=True, exist_ok=True)
+    if brief.character and brief.presenter == "fox" and fox.available():
+        has_voice = fox.render(brief, lang, work, out, target_seconds, image, use_voice, make_voice)
+        shutil.rmtree(work, ignore_errors=True)
+        return out, has_voice
     narration = " ".join(b.voiceover for b in brief.beats if b.voiceover)
     voice = make_voice(narration, lang, work / "voice.mp3") if use_voice else None
     has_voice = voice is not None

@@ -85,6 +85,9 @@
 
 <script>
 let pid = null, brief = null;
+const POSES = { idle:'Explaining', thinking:'Thinking', pointing:'Presenting', happy:'Happy', worried:'Worried', celebrate:'Celebrating' };
+const PROPS = { none:'Nothing', lightbulb:'Light bulb', chart_up:'Rising chart', checklist:'Checklist', coins:'Coins', phone:'Phone', question:'Question mark', cart:'Shopping cart', clock:'Clock', customer:'Customers', trophy:'Trophy' };
+const options = (all, now) => Object.entries(all).map(([k, v]) => `<option value="${k}" ${k === now ? 'selected' : ''}>${v}</option>`).join('');
 const $ = id => document.getElementById(id);
 const msg = t => $('msg').textContent = t;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -102,6 +105,7 @@ function renderBrief() {
   $('src').textContent = 'Source: ' + (window.briefSource || '');
   $('flags').textContent = (brief.claims_flags || []).length ? 'Risky claims found: ' + brief.claims_flags.join(', ') + '. Edit before posting.' : '';
   $('brief').innerHTML = `
+    <label>Presenter</label><select id="presenter">${options({ fox: 'The Fox (3D, talks)', simple: 'Simple drawn character' }, brief.presenter)}</select>
     <label>Hook</label><input id="hook" value="${esc(brief.hook)}">
     <div id="beats"></div>
     <label>Call to action</label><input id="cta" value="${esc(brief.cta)}">
@@ -112,13 +116,17 @@ function renderBrief() {
     <label><input id="ai" type="checkbox" ${brief.ai_disclosure ? 'checked' : ''} style="width:auto"> Add AI-assistance disclosure</label>`;
   $('beats').innerHTML = brief.beats.map((b, i) => `
     <div class="beat"><label>Beat ${i+1}: on-screen text</label><input class="on" value="${esc(b.on_screen)}">
-    <label>Voiceover</label><input class="vo" value="${esc(b.voiceover)}"></div>`).join('');
+    <label>Voiceover</label><input class="vo" value="${esc(b.voiceover)}">
+    <div class="row"><div><label>Pose</label><select class="pose">${options(POSES, b.visual?.pose)}</select></div>
+    <div><label>Object shown</label><select class="prop">${options(PROPS, b.visual?.prop)}</select></div></div></div>`).join('');
 }
 
 function readBrief() {
   const beats = [...document.querySelectorAll('.beat')].map(el => ({
-    on_screen: el.querySelector('.on').value.trim(), voiceover: el.querySelector('.vo').value.trim() }));
+    on_screen: el.querySelector('.on').value.trim(), voiceover: el.querySelector('.vo').value.trim(),
+    visual: { pose: el.querySelector('.pose').value, prop: el.querySelector('.prop').value } }));
   return {
+    story: brief.story, character: brief.character, presenter: $('presenter').value,
     hook: $('hook').value.trim(), beats, cta: $('cta').value.trim(), caption: $('caption').value.trim(),
     hashtags: $('tags').value.split(/\s+/).filter(Boolean), background: $('bg').value.trim(),
     accent: $('accent').value.trim(), ai_disclosure: $('ai').checked, claims_flags: [],

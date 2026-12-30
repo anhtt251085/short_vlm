@@ -1,18 +1,18 @@
 # Short Video Studio
 
-A small web app that turns a topic or product into a 9:16 story video. A cartoon presenter poses and holds a prop that matches each line of narration, with optional Vietnamese or English voiceover and a slow camera move. The app also writes caption text to post yourself.
+A small web app that turns a topic or product into a 9:16 story video. The Fox, a 3D cartoon presenter, speaks the script with matching lips, poses, and props, with Vietnamese or English voiceover and word-by-word captions. The app also writes caption text to post yourself.
 
 ## What it does
 
 1. **Topic:** enter a name, description, language, tone, and optional product photo.
 2. **Story brief:** the Brief Agent writes a story with five scenes: problem, idea, action, result, and call to action. Each scene has a presenter pose and a prop. It uses an LLM if `ANTHROPIC_API_KEY` is set, otherwise a rule-based template. Everything can be edited.
-3. **Render:** draws each scene with Pillow, adds a slow zoom with ffmpeg, joins the scenes, and adds a voiceover (gTTS) if enabled. Output is a 1080×1920 MP4.
+3. **Render:** the Fox speaks each scene, assembled from a ready-made picture library (`assets/character/fox_sprites`), so it needs no GPU and no Blender. A 20-second video takes well under a minute. Output is a 1080×1920 MP4. Choosing "Simple drawn character" uses the older flat style.
 4. **Check:** technical QA (aspect ratio, duration, audio track, file size).
 5. **Post text:** caption and hashtags to paste into TikTok, YouTube Shorts, or Reels. The app does not post for you.
 
 Risky advertising words ("best", "guaranteed", "cures", and Vietnamese equivalents) are flagged for review.
 
-**Not yet built:** generated (text-to-video) clips and a VLM check of clips against the narration. See `docs/product-feasibility-plan.md`.
+**Not yet built:** generated (text-to-video) clips and a VLM check of clips against the narration. Full 3D clips of the Fox are made separately with `model_lab/blender/`. See `docs/product-feasibility-plan.md`.
 
 ## Run locally
 
@@ -60,7 +60,8 @@ app/
   main.py        FastAPI routes
   brief.py       Brief Agent (story template, LLM with fallback, claims check)
   illustrate.py  Presenter poses and props (Pillow)
-  render.py      Scenes, camera move, voiceover (gTTS), MP4 assembly (ffmpeg)
+  fox.py         The Fox video: voice timing, lip-sync, poses, props, captions
+  render.py      Voiceover (gTTS) and the simple drawn style (ffmpeg)
   qa.py          Technical checks via ffprobe
   schemas.py     Pydantic models
 static/index.html    Single-page UI
@@ -72,8 +73,8 @@ model_lab/          Separate project: fine-tuning our own video, speech, and voi
 
 ## Known limits
 
-- Visuals are simple drawn shapes. The presenter style is basic.
-- Only one presenter design; poses and props are limited to the lists above.
+- The Fox holds still poses; only the mouth, eyes, props, and captions move, plus a gentle bob. Smooth full-body movement needs the Blender version.
+- Lip-sync is built for Vietnamese. English gets approximate mouth shapes.
 - Voiceover uses gTTS, which needs internet and is not a commercial-grade voice.
 - With voiceover, the video length follows the narration, so it can be shorter than the target length.
 - No generated video clips yet. A text-to-video adapter is planned.

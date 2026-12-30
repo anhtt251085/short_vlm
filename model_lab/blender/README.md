@@ -18,6 +18,7 @@ python render_fox.py render --blend out/fox.blend --out out --poses idle happy -
 | `fox_model.py` | Colours, materials, every body part, the skeleton, and the six story poses (`POSES`) |
 | `sdf.py` | Smooth volume modelling (blend shapes together, then mesh them) |
 | `render_fox.py` | Studio lights, camera, command line, GLB export |
+| `sprites.py`, `props.py` | The picture library the app builds videos from |
 | `talk.py` | Talking: 8 mouth shapes that blend, eyelids, lip-sync, head and hand movement |
 
 ## Talking
@@ -29,6 +30,15 @@ ffmpeg -framerate 24 -i out/frames/%04d.png -i line.wav -pix_fmt yuv420p -c:a aa
 ```
 
 `line.wav` is a 16-bit recording of `--text`. Lip-sync is automatic for any Vietnamese text: `modellab/visemes_vi.py` reads the spelling (numbers included) into mouth shapes, and `talk.align` finds each syllable in the audio. On four unseen sentences built from separately spoken words, word starts were off by 36 ms on average (one frame is 42 ms). Real continuous speech is harder and has not been measured. Foreign words get approximate shapes. `--part 0 2` and `--part 1 2` split the frames between two processes. Expect about 10 seconds per frame at 480 x 854 with `--density 0.45`.
+
+## Picture library for the app
+
+```bash
+python sprites.py poses --blend out/fox.blend --out ../../assets/character/fox_sprites
+python sprites.py props --out ../../assets/character/fox_sprites
+```
+
+Renders each pose once, plus small mouth and eye patches, and the ten story props as 3D objects (`props.py`). Rerun it after changing the model. Expect roughly half an hour or more on 4 cores.
 
 **Rig:** 16 bones (root, chest, head, tail, arms, legs). Faces and paws are swappable parts: 3 mouths, 2 eyelid states, 3 brow shapes, 3 paws per hand.
 

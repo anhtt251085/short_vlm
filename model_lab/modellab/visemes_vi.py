@@ -120,13 +120,22 @@ def foreign(word: str) -> list[Unit]:
     return units
 
 
-def to_units(text: str, dialect: str = "north") -> list[Unit]:
-    """Syllables of the spoken text, with a possible pause before, between, and after them."""
-    spoken = normalize(text, dialect)
+EN_DIGITS = dict(zip("0123456789", "zero one two three four five six seven eight nine".split()))
+
+
+def to_units(text: str, dialect: str = "north", language: str = "vi") -> list[Unit]:
+    """Syllables of the spoken text, with a possible pause before, between, and after them.
+
+    English gets the rough shapes of `foreign`, which is enough for a cartoon mouth.
+    """
+    if language == "vi":
+        spoken = normalize(text, dialect)
+    else:
+        spoken = re.sub(r"\d", lambda m: f" {EN_DIGITS[m.group()]} ", text).replace("%", " percent ").replace("'", "")
     units = [Unit("", pause=1.0)]
     for token in re.findall(r"[^\W\d_]+|[.!?…]+|[,;:–—\n]|-(?=\s)", spoken):
         if token[0].isalpha():
-            one = syllable(token)
+            one = syllable(token) if language == "vi" else None
             for u in [one] if one else foreign(token):
                 if units[-1].text:
                     units.append(Unit("", pause=0.0))

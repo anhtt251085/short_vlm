@@ -46,6 +46,7 @@ class Brief(BaseModel):
     accent: str = Field(default="#ffb703", pattern=r"^#[0-9a-fA-F]{6}$")
     ai_disclosure: bool = True
     character: bool = True
+    presenter: Literal["fox", "simple"] = "fox"  # fox: the 3D Fox speaks the script; simple: flat drawn character
     claims_flags: list[str] = Field(default_factory=list)
 
 
