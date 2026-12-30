@@ -9,7 +9,7 @@ python render_fox.py build --out out
 python render_fox.py render --blend out/fox.blend --out out --poses idle happy --views front side
 ```
 
-- `build` writes `fox.blend` (about 95 MB with full fur, so it is not in git; use `--density 0.4` for a lighter file) and `fox.glb`.
+- `build` writes `fox.blend` (about 135 MB with full fur, so it is not in git; use `--density 0.4` for a lighter file) and `fox.glb`.
 - `render` options: `--poses`, `--views front three_quarter side back`, `--closeup`, `--size W H`, `--samples`, `--background '#F3E9DC'` or `none` for transparent.
 - Renders on the CPU. A 768 x 1024 image takes roughly a minute on 4 cores.
 
@@ -22,7 +22,6 @@ python render_fox.py render --blend out/fox.blend --out out --poses idle happy -
 **Rig:** 16 bones (root, chest, head, tail, arms, legs). Faces and paws are swappable parts: 3 mouths, 2 eyelid states, 3 brow shapes, 3 paws per hand.
 
 **Known limits**
-- Look: the cheek points end in small round knobs instead of fur tufts, the upper teeth stick out past the lip from the side, and the hair strands are coarser than the concept.
 - No lip-sync yet: 3 mouth shapes, against the 8 in `fox_talking_final.webp`.
 - Eyelids and mouths switch between shapes; they do not blend, so there is no smooth blink.
 - The torso and tail are each one rigid piece, and the paws have no finger bones.

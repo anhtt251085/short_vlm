@@ -215,7 +215,7 @@ def head_sdf(p, mouth=0.0):
     q[..., 0] = np.abs(q[..., 0])
     d = sdf.ellipsoid(q, (0, 0.12, 6.44), (1.00, 0.88, 0.80))
     d = sdf.union(d, sdf.ellipsoid(q, (0, -0.02, 5.93), (1.17, 0.80, 0.55)), 0.30)
-    d = sdf.union(d, sdf.cone(q, (0.72, 0.0, 5.90), (1.30, 0.10, 6.03), 0.46, 0.07), 0.20)
+    d = sdf.union(d, sdf.cone(q, (0.72, 0.0, 5.90), (1.16, 0.08, 6.00), 0.46, 0.13), 0.20)
     d = sdf.union(d, sdf.ellipsoid(q, (0, -0.72, 5.92), (0.38, 0.50, 0.22)), 0.20)       # muzzle
     d = sdf.union(d, sdf.ellipsoid(q, (0.16, -1.04, 5.86), (0.22, 0.17, 0.15)), 0.09)     # lip pads
     d = sdf.union(d, sdf.ellipsoid(q, (0, -0.68, 5.62 - 0.10 * min(mouth, 1)), (0.40, 0.33, 0.17)), 0.16)  # chin
@@ -275,7 +275,7 @@ def build_head(fox, density=1.0):
         L *= RNG.uniform(0.7, 1.2, n)
         comb = p - V(0, -1.05, 6.02)
         comb[:, 2] *= 0.75
-        tip = smoothstep(0.98, 1.25, x)      # keep the cheek points sleek
+        tip = smoothstep(0.95, 1.20, x)      # keep the cheek points sleek
         side = np.sign(p[:, :1]) * cheek[:, None]
         comb = comb / np.linalg.norm(comb, axis=1, keepdims=True) + side * V(0.9, 0, 0) + cheek[:, None] * V(0, 0.15, 0.10)
         q = p.copy(); q[:, 0] = x
@@ -287,10 +287,11 @@ def build_head(fox, density=1.0):
         if mouth:
             keep &= mouth_cavity(q, mouth) > 0.02
         c = head_colour(p) * RNG.uniform(0.86, 1.12, (n, 1))
-        pts = grow(p, nr, comb, L * (1 - 0.45 * tip), (0.28 + 0.10 * cheek) * (1 - 0.85 * tip))
+        pts = grow(p, nr, comb, L * (1 - 0.35 * tip), (0.28 + 0.10 * cheek) * (1 - 0.6 * tip))
         fur = fox.strands(f"fur_head_{state}", pts[keep], 0.0045, c[keep], "strand")
         fox.tag("head", head, fur)
 
+    build_cheek_tufts(fox, density)
     closed = lambda p: head_sdf(p, 0)
     x, z = mouth_line()
     y = [sdf.front(closed, a, b) for a, b in zip(x, z)]
@@ -301,13 +302,15 @@ def build_head(fox, density=1.0):
     fox.tag("head", fox.tube("lip_split", [(0, sdf.front(closed, 0, a) - 0.002, a) for a in cz], 0.009, "ink"))
 
     # Teeth and tongue for the open mouth
-    tz, ty = 5.725, -0.86
-    a = np.linspace(-1, 1, 25)
-    top = np.c_[0.27 * np.sin(a * 1.25) / np.sin(1.25), ty - 0.20 * np.cos(a * 1.25), tz + 0.02 + 0.07 * a ** 2]
-    vv = np.vstack([top, top - V(0, 0, 0.085) + np.c_[0 * a, 0 * a, 0.05 * a ** 2]])
+    tx = np.linspace(-0.27, 0.27, 25)
+    upper = 5.745 + 0.95 * tx ** 2
+    vv = []
+    for drop in (0.0, 0.075):      # top and bottom edge, both set back behind the lip
+        z = upper - drop * (1 - 0.5 * (np.abs(tx) / 0.27) ** 3)
+        vv += [(x0, sdf.front(closed, x0, zz0 + 0.03) + 0.085, zz) for x0, zz, zz0 in zip(tx, z, upper)]
     ff = [(i, i + 1, i + 26, i + 25) for i in range(24)]
     teeth = fox.mesh("teeth_open", vv, ff, "teeth")
-    sol = teeth.modifiers.new("t", "SOLIDIFY"); sol.thickness = 0.03
+    sol = teeth.modifiers.new("t", "SOLIDIFY"); sol.thickness, sol.offset = 0.03, 0
     tv, tf = sdf.mesh(lambda p: sdf.ellipsoid(p, (0, -0.86, 5.53), (0.20, 0.25, 0.075)), (-0.3, -1.2, 5.4), (0.3, -0.5, 5.65), 0.02)
     fox.tag("head", teeth, fox.mesh("tongue_open", tv, tf, "tongue"),
             fox.mesh("tongue_worried", tv * V(.8, 1, 1) - V(0, 0, 0.03), tf, "tongue"))
@@ -323,6 +326,26 @@ def build_head(fox, density=1.0):
     build_ears(fox, density)
     build_glasses(fox)
     build_hair(fox, density)
+
+
+def build_cheek_tufts(fox, density):
+    """Overlapping pointed tufts that fan out from each cheek: orange on top, cream below."""
+    pts, col = [], []
+    for s in (1, -1):
+        for layer, y0 in enumerate((-0.30, -0.16, -0.02, 0.12, 0.26)):
+            for u in np.linspace(0, 1, 9):
+                u = u + RNG.uniform(-0.04, 0.04)
+                z0 = 6.12 - 0.56 * u
+                reach = 0.64 - 0.42 * u - 0.035 * abs(layer - 2) + RNG.uniform(-0.05, 0.05)
+                sweep = 0.30 + 0.10 * u + RNG.uniform(-0.06, 0.06)      # tufts lie back along the cheek
+                x0, rise = 0.84 - 0.05 * u, 0.10 - 0.12 * u + RNG.uniform(-0.03, 0.03)
+                g = [(s * x0, y0, z0), (s * (x0 + 0.45 * reach), y0 + 0.22 * sweep, z0 - 0.01),
+                     (s * (x0 + 0.80 * reach), y0 + 0.62 * sweep, z0 + 0.35 * rise), (s * (x0 + reach), y0 + 1.1 * sweep, z0 + rise)]
+                n = int(1100 * density)
+                q = lock(g, 0.085, n, 0.6, k=9, jitter=0.010, prof=(0.5, 1.0, 0.74, 0.30, 0.01))
+                pts.append(q)
+                col.append(head_colour(q[:, 2] + V(0, 0.14, 0)) * RNG.uniform(0.86, 1.10, (n, 1)))
+    fox.tag("head", fox.strands("fur_cheek_tufts", np.concatenate(pts), 0.0045, np.concatenate(col), "strand"))
 
 
 def cap(c, r, axis, angle, n=28, rings=10):
@@ -451,19 +474,19 @@ def build_glasses(fox):
     fox.tag("head", fox.tube("bridge", b, 0.027, "frame"))
 
 
-def lock(guide, radius, n, flat=0.55, k=16, curl=0.0):
+def lock(guide, radius, n, flat=0.55, k=16, curl=0.0, jitter=0.009, prof=(0.12, 0.8, 1.0, 0.62, 0.04)):
     """A lock of hair: strands packed around a guide path, meeting at the tip."""
     g = spline(guide, k)
     t, a, b = frames(g)
     s = np.linspace(0, 1, k)
-    prof = np.interp(s, [0, 0.18, 0.5, 0.8, 1], [0.12, 0.8, 1.0, 0.62, 0.04])
+    prof = np.interp(s, [0, 0.18, 0.5, 0.8, 1], prof)
     u = RNG.uniform(0, 2 * math.pi, n)
     r = np.sqrt(RNG.uniform(0.25, 1, n))
     ca, sa = (np.cos(u) * r)[:, None], (np.sin(u) * r * flat)[:, None]
     tw = curl * s
     ox, oy = ca * np.cos(tw) - sa * np.sin(tw), ca * np.sin(tw) + sa * np.cos(tw)
     off = (ox[..., None] * a[None] + oy[..., None] * b[None]) * (radius * prof)[None, :, None]
-    return g[None] + off + RNG.normal(0, 0.012, (n, 1, 3)) * np.linspace(0.6, 1.6, k)[None, :, None]
+    return g[None] + off + RNG.normal(0, jitter, (n, 1, 3)) * np.linspace(0.6, 1.6, k)[None, :, None]
 
 
 def build_hair(fox, density):
@@ -494,9 +517,9 @@ def build_hair(fox, density):
                        (0.84 * x, 1.12 - 0.26 * a, 6.25), (0.55 * x, 1.02 - 0.16 * a, 5.92 + 0.18 * a), (0.34 * x, 0.94, 5.70 + 0.30 * a)],
                       0.20, 0.55))
     for x in np.linspace(-0.8, 0.8, 7):
-        locks.append(([(0.25 * x - 0.1, -0.25, 7.30), (0.50 * x, 0.30, 7.44), (0.80 * x, 0.80, 7.14), (0.88 * x, 1.08, 6.70)], 0.19, 0.5))
+        locks.append(([(0.25 * x - 0.1, -0.25, 7.30), (0.50 * x, 0.30, 7.44), (0.80 * x, 0.82, 7.14), (0.90 * x, 1.10 - 0.14 * abs(x), 6.70), (0.80 * x, 1.14 - 0.18 * abs(x), 6.25), (0.42 * x, 1.00, 5.86 + 0.2 * abs(x))], 0.19, 0.5))
     pts, col, sv, sf = [], [], [], []
-    n = int(3000 * density)
+    n = int(6500 * density)
     for g, r, flat in locks:
         q = lock(g, r, n, flat, curl=RNG.uniform(-0.5, 0.5))
         pts.append(q)
@@ -506,9 +529,9 @@ def build_hair(fox, density):
         o = len(sv) * 216
         sv.append((path[:, None] + prof[:, None, None] * (np.cos(w)[None, :, None] * aa[:, None] + flat * np.sin(w)[None, :, None] * bb[:, None])).reshape(-1, 3))
         sf += [(o + i * 12 + j, o + i * 12 + (j + 1) % 12, o + i * 12 + 12 + (j + 1) % 12, o + i * 12 + 12 + j) for i in range(17) for j in range(12)]
-        shade = RNG.uniform(0.80, 1.15) * RNG.uniform(0.62, 1.32, (n, 1))
+        shade = RNG.uniform(0.90, 1.10) * RNG.uniform(0.74, 1.24, (n, 1))
         col.append(HAIR * shade)
-    fox.tag("head", fox.strands("hair", np.concatenate(pts), 0.0052, np.concatenate(col), "hair", tip=0.4))
+    fox.tag("head", fox.strands("hair", np.concatenate(pts), 0.0032, np.concatenate(col), "hair", tip=0.4))
     sv = np.concatenate(sv)   # solid locks: fill the gaps, and stand in for the strands in GLB exports
     fox.tag("head", fox.mesh("hair_solid", sv, sf, "hair", color=np.tile(HAIR * 0.72, (len(sv), 1))))
     # Scalp under the strands so no orange shows through
