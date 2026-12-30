@@ -35,7 +35,7 @@ def warp(p, m):
     op, w, lift, purse = m[:4]
     x, y, z = p[:, 0], p[:, 1], p[:, 2]
     ss = fm.smoothstep
-    front = ss(-0.40, -0.72, y) * ss(0.85, 0.42, np.abs(x))
+    front = ss(-0.15, -0.45, y) * ss(0.85, 0.42, np.abs(x))
     t = np.clip(x / W0, -1, 1)
     up0 = U0 + LIFT0 * t * t
     lo0 = up0 - GAP0 * gap(t)
@@ -43,7 +43,12 @@ def warp(p, m):
     lo = up - op * GAP0 * gap(t)
     above, below = np.maximum(z - up0, 0), np.maximum(lo0 - z, 0)
     k = np.clip((up0 - z) / np.maximum(up0 - lo0, 1e-4), 0, 1)
-    dz = (1 - k) * (up - up0) * ss(0.25, 0.0, above) + k * (lo - lo0) * ss(0.62, 0.0, below)
+    # At the lip the skin follows the lip edge. Further down, the whole jaw moves as one soft
+    # shape that fades out sideways; following the lip edge there would leave a hard-sided chin.
+    jaw = GAP0 * (1 - op) * ss(0.78, 0.42, np.abs(x))
+    soft = ss(0.0, 0.11, below)
+    lower = (lo - lo0) * (1 - soft) + jaw * soft
+    dz = (1 - k) * (up - up0) * ss(0.25, 0.0, above) + k * lower * ss(0.62, 0.0, below)
     near = ss(0.42, 0.10, np.abs(z - (up0 + lo0) / 2))
     out = p.copy()
     # Slide the lips sideways: full effect at the opening, fading out before the muzzle pads,
@@ -51,7 +56,7 @@ def warp(p, m):
     ax, end = np.abs(x), 0.80
     slid = np.where(ax < W0, ax * w / W0, w + (ax - W0) * (end - w) / (end - W0))
     slid = np.where(ax > end, ax, slid)
-    side = ss(0.17, 0.0, above) * ss(0.40, 0.05, below)
+    side = ss(0.17, 0.0, above) * ss(0.95, 0.25, below)      # the chin narrows with the lips
     out[:, 0] += np.sign(x) * (slid - ax) * front * side
     out[:, 1] -= 0.075 * purse * front * near * ss(0.40, 0.10, np.abs(x))
     out[:, 2] += dz * front
@@ -119,9 +124,10 @@ class Face:
         fm.show("teeth_open", op > 0.03 and w > 0.26)
         g = self.p["tongue_open"].copy()
         g[:, 0] *= min(1.0, w / W0)
-        g[:, 2] += GAP0 * (1 - op) * 0.95 + 0.05 * tongue
+        g[:, 2] += GAP0 * (1 - op) * 0.80 + 0.05 * tongue
+        g[:, 1] += 0.16 * max(0.0, 1 - op)          # stays behind the teeth unless the mouth is wide
         self.put(self.tongue, g)
-        fm.show("tongue_open", op > 0.40 and w > 0.20)
+        fm.show("tongue_open", op > 0.62 and w > 0.20)
         for q, (x0, y0, z0) in zip(self.split.data.splines[0].points, self.split0):
             q.co = (x0, y0 - 0.08 * purse, z0, 1)
         # The drawn mouth line fades out as the lips part

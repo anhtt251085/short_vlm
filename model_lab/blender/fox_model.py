@@ -222,7 +222,7 @@ def head_sdf(p, mouth=0.0):
     d = sdf.union(d, sdf.cone(q, (0.58, 0.0, 5.94), (0.94, 0.10, 6.05), 0.40, 0.12), 0.20)
     d = sdf.union(d, sdf.ellipsoid(q, (0, -0.80, 5.92), (0.355, 0.58, 0.21)), 0.18)       # muzzle
     d = sdf.union(d, sdf.ellipsoid(q, (0.145, -1.19, 5.86), (0.205, 0.17, 0.14)), 0.09)     # lip pads
-    d = sdf.union(d, sdf.ellipsoid(q, (0, -0.76, 5.62 - 0.10 * min(mouth, 1)), (0.35, 0.36, 0.16)), 0.16)  # chin
+    d = sdf.union(d, sdf.ellipsoid(q, (0, -0.76, 5.62 - 0.08 * min(mouth, 1)), (0.37, 0.36, 0.16)), 0.25)  # chin
     d = sdf.cut(d, sdf.ellipsoid(q, EYE + V(0, -0.20, 0), (0.33, 0.20, 0.30)), 0.12)      # eye sockets
     if mouth:
         d = sdf.cut(d, mouth_cavity(q, mouth), 0.025)
@@ -233,7 +233,7 @@ def mouth_cavity(q, mouth):
     """mouth 1: open smile, corners up. mouth 2: worried, corners down."""
     x2 = q[..., 0] ** 2
     if mouth == 1:
-        m = sdf.ellipsoid(q, (0, -1.14, 5.80), (0.39, 0.52, 0.33))
+        m = sdf.ellipsoid(q, (0, -1.17, 5.80), (0.37, 0.46, 0.33))
         return np.maximum(m, q[..., 2] - (5.725 + 0.95 * x2))
     m = sdf.ellipsoid(q, (0, -1.14, 5.58), (0.27, 0.52, 0.16))
     return np.maximum(m, 5.50 - 1.1 * x2 - q[..., 2])
@@ -948,7 +948,7 @@ POSES = {
         R=dict(wrist=(0.42, -0.92, 3.62), pole=(-1.7, -0.3, 3.2), fingers=(1, -0.05, 0.10), palm=(0, 1, 0), paw="relaxed")),
     "pointing": dict(
         head=(0, 0, 6), mouth="open", brows=("raised", "calm"),
-        L=dict(wrist=(2.05, -0.85, 4.45), pole=(1.6, 0.4, 3.0), fingers=(1, -0.30, 0.22), palm=(0.0, -0.45, 1), paw="open"), R=_waist(-1)),
+        L=dict(wrist=(1.92, -0.92, 4.45), pole=(1.6, 0.4, 3.0), fingers=(1, -0.30, 0.22), palm=(0.0, -0.45, 1), paw="open"), R=_waist(-1)),
     "explain": dict(
         head=(0, 2, 3), mouth="open", brows=("raised", "calm"),
         L=dict(wrist=(1.22, -1.02, 4.28), pole=(1.9, 0.2, 3.0), fingers=(0.10, -0.12, 1), palm=(-0.55, -0.85, 0), paw="point"), R=_waist(-1)),
