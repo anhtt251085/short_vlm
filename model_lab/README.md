@@ -123,6 +123,7 @@ modellab/
   eval_audio.py         audio checks, word and character error rate
   eval_video.py         character consistency proxies, VLM checklist
   __main__.py           command line
+blender/                scripted 3D Fox: model, rig, poses, renders (see blender/README.md)
 docs/training-plan.md   phases, data, compute, costs, gates, risks
 tests/                  60 tests using synthetic audio, video, and character sheets
 ```
