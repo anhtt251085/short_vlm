@@ -46,7 +46,7 @@ Each character adds one or two details so viewers can tell them apart instantly,
   - `fox_mouths_fix_a.webp`, `fox_mouths_fix_b.webp`: retries. The F/V shape (left frame, top teeth resting on the lower lip) is usable; use fix_a. The L shape did not work in either retry (the tongue stays low). L is an optional extended shape in common lip-sync tools, so we use the slightly-open shape for L, T, D, and N. Both retries have the eyes looking sideways, which reads as a side-eye; the 3D model's talking set must keep the eyes on the camera
   - `fox_expressions.webp`: calm smile, excited, surprised, thinking, concerned, proud
   - `fox_turnaround_final.webp` and `fox_talking_final.webp`: **the official references.** Turnaround with the rounder official face, and an 8-shape talking set with the eyes on the camera in every frame. These supersede the earlier turnaround and mouth sheets
-- **3D model:** `model_lab/blender/` builds and renders the Fox in Blender with the six story poses. Renders are in `assets/character/fox_3d/`. Still missing: the full talking set and smooth blinks
+- **3D model:** `model_lab/blender/` builds and renders the Fox in Blender with the six story poses. The current look is in `assets/character/fox_3d/`; the first version in a suit is kept in `fox_3d/v1_suit/`. Still missing: the full talking set and smooth blinks
 - **Version 2 look (smart, not just cute), used by the 3D model and all videos.** Where it differs from the sheets, this wins:
   - relaxed upper eyelids that cover the top of the iris, focused gaze, slim brows; one brow lifts when making a point
   - slimmer face with a longer muzzle, visible neck, broader shoulders, slimmer glasses

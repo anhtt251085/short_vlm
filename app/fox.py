@@ -28,11 +28,11 @@ from .schemas import Brief  # noqa: E402
 
 SPRITES = ROOT / "assets" / "character" / "fox_sprites"
 W, H, FPS, RATE = 1080, 1920, 24, 24000
-TOP = 210                       # where the top of a pose picture sits on the frame
+TOP = 398                       # where the top of a pose picture sits on the frame
 LEAD, GAP, TAIL = 0.25, 0.40, 0.80   # silence before, between, and after the scenes (seconds)
 NAVY, WHITE = (28, 34, 71), (255, 255, 255)
 # Where the Fox stands (x of its centre) and where the prop goes (centre x, y), with a prop on screen
-PLACE = {"pointing": (330, (890, 800)), "celebrate": (400, (905, 1120))}
+PLACE = {"pointing": (330, (905, 1000)), "celebrate": (380, (905, 650))}
 DEFAULT_PLACE = (395, (895, 720))
 PROP_SIZE = 330
 FONTS = ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
@@ -350,7 +350,7 @@ def render(brief: Brief, lang: str, work: Path, out: Path, target_seconds: int, 
             # The Fox breathes, nods with the voice, and settles in when the pose changes
             dy = 7 * math.sin(t * 2.1) - 9 * level[k] + 34 * max(0.0, 1 - (t - posed) / 0.20) ** 2 * (t > 0.2)
             if name == "celebrate":
-                dy -= 78 * abs(math.sin(math.pi * since / 0.52)) * math.exp(-since / 1.5)
+                dy -= 42 * abs(math.sin(math.pi * since / 0.52)) * math.exp(-since / 1.5)
             near = min((abs(t - b - 0.03) for b in blinks), default=9)
             eyes = "shut" if near < 0.045 else "half" if near < 0.095 else None
             p.draw(frame, cx, TOP + round(dy), p.nearest_mouth(track[k]), eyes)
@@ -372,7 +372,7 @@ def render(brief: Brief, lang: str, work: Path, out: Path, target_seconds: int, 
                 key = (started[-1], word)
                 if key not in lines:
                     lines[key] = caption(g, word, accent)
-                frame.paste(lines[key], (0, 1470), lines[key])
+                frame.paste(lines[key], (0, 1530), lines[key])
             ff.stdin.write(frame.tobytes())
     except BrokenPipeError:
         pass
