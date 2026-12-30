@@ -105,3 +105,14 @@ def test_gestures_and_blinks():
     assert talk.gesture(1.0, parts) == 0 and talk.gesture(3.0, parts) == 1 and talk.gesture(6.0, parts) == 0
     b = talk.blink_times(parts, 13.0)
     assert b == sorted(b) and max(np.diff(b)) <= 4.0 and min(np.diff(b)) > 0.8
+
+
+@pytest.mark.parametrize("offset", [0.0, 0.01, 0.02, 0.03])
+def test_lip_closure_is_never_lost_between_video_frames(offset):
+    units = talk.to_units("Ba mẹ mua bán.")
+    e, _ = fake_speech(units)
+    keys = talk.mouth_keys(units, talk.align(e, units))
+    times = np.arange(offset, len(e) * 0.01, 1 / 24)
+    m = talk.mouth_track(keys, e, times)
+    for t in [t for t, shape in keys if shape == "MBP"]:
+        assert m[np.abs(times - t + 0.03) < 0.025, 0].min() < 0.06

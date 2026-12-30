@@ -289,9 +289,9 @@ def mouth_track(keys, e, times, hop=0.01):
     m = np.stack([np.convolve(np.pad(c, 6, "edge"), ker, "valid") for c in m.T], 1)
     loud = np.interp(fine + 0.02, np.arange(len(e)) * hop, e)
     m[:, 0] *= 0.62 + 0.45 * np.clip(loud, 0, 1)
-    for t, s in keys:            # lips must really meet on M, B, P
+    for t, s in keys:            # lips must meet on M, B, P, for longer than one frame
         if s == "MBP":
-            m[:, 0] *= 1 - np.exp(-((fine - t + 0.03) / 0.028) ** 2)
+            m[:, 0] *= 1 - np.exp(-((fine - t + 0.03) / 0.040) ** 4)
     return np.stack([np.interp(times, fine, c) for c in m.T], 1)
 
 
