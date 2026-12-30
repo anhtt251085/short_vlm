@@ -23,8 +23,8 @@ import props  # noqa: E402
 import render_fox  # noqa: E402
 import talk  # noqa: E402
 
-SCALE = 225                               # pixels per model unit
-X0, X1, Z0, Z1 = -3.2, 3.4, 1.0, 9.0      # what the full picture shows (model units)
+SCALE = 250                               # pixels per model unit
+X0, X1, Z0, Z1 = -3.2, 3.3, 2.0, 8.4      # what the full picture shows (model units)
 BLINKS = {"half": 0.55, "shut": 1.0}
 
 
@@ -40,13 +40,7 @@ def mouths():
 
 
 def pose_specs():
-    p = {k: dict(v) for k, v in fm.POSES.items()}
-    talk.body(bpy.data.objects["Fox_rig"], 0.0, 1.0)
-    p["explain"] = dict(fm.POSES.pop("_talk"), head=(0, 2, 3))
-    for v in p.values():
-        v["mouth"] = "open"                                 # the mouth that talk.Face can move
-    p["celebrate"]["lift"] = 0.0                            # the app adds the jump itself
-    return p
+    return {k: dict(v, mouth="open") for k, v in fm.POSES.items() if not k.startswith("_")}   # the mouth talk.Face can move
 
 
 def camera(sc):
@@ -64,7 +58,7 @@ def camera(sc):
 def rect(sc, arm, pts, w, h):
     """Pixel box around head-local points, for the current pose."""
     b = arm.pose.bones["head"]
-    m = arm.matrix_world @ b.matrix @ b.bone.matrix_local.inverted()
+    m = arm.matrix_world @ b.matrix @ b.bone.matrix_local.inverted() @ fm.HEAD
     q = np.array([world_to_camera_view(sc, sc.camera, m @ Vector(p))[:2] for p in pts])
     x0, x1 = int(q[:, 0].min() * w), int(q[:, 0].max() * w) + 1
     y0, y1 = int((1 - q[:, 1].max()) * h), int((1 - q[:, 1].min()) * h) + 1
@@ -136,23 +130,20 @@ def main():
         fm.POSES["_sprite"] = spec
         fm.apply_pose(arm, "_sprite")
         face.mouth(shapes["rest"])
-        shut = spec.get("lids") == "shut"
-        if not shut:
-            face.blink(0)
-        mb = rect(sc, arm, [(x, -1.25, z) for x in (-0.62, 0.62) for z in (5.16, 6.02)], w, h)
-        eb = rect(sc, arm, [(x, -0.95, z) for x in (-0.80, 0.80) for z in (5.94, 6.66)], w, h)
+        face.lid = spec.get("lid", fm.LID)
+        face.blink(0)
+        mb = rect(sc, arm, [(x, -1.38, z) for x in (-0.58, 0.58) for z in (5.16, 6.02)], w, h)
+        eb = rect(sc, arm, [(x, -0.95, z) for x in (-0.76, 0.76) for z in (5.96, 6.64)], w, h)
         shoot(sc, out / name)
         for k, v in shapes.items():
             face.mouth(v)
             shoot(sc, out / f"{name}_mouth_{k}", mb, w, h)
         face.mouth(shapes["rest"])
-        if not shut:
-            for k, b in BLINKS.items():
-                face.blink(b)
-                shoot(sc, out / f"{name}_eyes_{k}", eb, w, h)
-            face.blink(0)
+        for k, b in BLINKS.items():
+            face.blink(b)
+            shoot(sc, out / f"{name}_eyes_{k}", eb, w, h)
         meta = dict(size=[w, h], scale=SCALE, center_x=round(-X0 * SCALE), floor_y=round(Z1 * SCALE), mouth=mb,
-                    eyes=None if shut else eb, mouths={k: [round(float(x), 4) for x in v] for k, v in shapes.items()})
+                    eyes=eb, mouths={k: [round(float(x), 4) for x in v] for k, v in shapes.items()})
         (out / f"{name}.json").write_text(json.dumps(meta))
         print("pose", name, flush=True)
 
