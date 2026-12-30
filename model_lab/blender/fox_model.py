@@ -23,11 +23,13 @@ def lin(h):
     return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4).astype(np.float32)
 
 
-ORANGE, CREAM, EARTIP = lin("#FF9226"), lin("#FFEBD8"), lin("#6A3420")
-HAIR, NAVY, GREY = lin("#A05430"), lin("#212450"), lin("#6E655B")
+ORANGE, CREAM, EARTIP = lin("#FB8420"), lin("#FFEBD8"), lin("#6A3420")
+HAIR, NAVY, GREY = lin("#A05430"), lin("#1C2045"), lin("#6E655B")
 RED, WHITE, SHOE = lin("#C90F12"), lin("#F4F0F0"), lin("#5E2F1C")
 BROW, FRAME, GOLD, INK = lin("#43241C"), lin("#2A201E"), lin("#D9982F"), lin("#120B0A")
-PAW = lin("#F48A1E")
+PAW = lin("#5B3323")            # dark "socks", as on a real fox
+LEG = 0.40                       # extra leg length: the floor is this far below z = 0 while modelling
+HEAD = Matrix.Translation((0, 0.05, 5.47)) @ Matrix.Scale(0.91, 4) @ Matrix.Translation((0, -0.05, -5.35))   # head size and neck
 
 
 def material(name, color=None, rough=0.6, metal=0.0, sheen=0.0, attr=None, fabric=0.0, coat=0.0, emit=0.0):
@@ -77,6 +79,7 @@ class Fox:
             "grey": material("waistcoat", GREY, 0.85, sheen=0.2, fabric=0.35),
             "white": material("shirt", WHITE, 0.75, fabric=0.1),
             "red": material("tie", RED, 0.55, fabric=0.12),
+            "neck": material("neck", CREAM * 0.9, 0.85, sheen=0.3),
             "paw": material("paw", PAW, 0.85, sheen=0.4, fabric=0.3),
             "shoe": material("shoe", SHOE, 0.32, coat=0.35),
             "sole": material("sole", lin("#2E1710"), 0.6),
@@ -207,18 +210,19 @@ def grow(p, nrm, comb, length, lift, k=5, droop=0.0):
 
 # ------------------------------------------------------------------ head
 
-EYE, EYE_R = V(0.375, -0.545, 6.285), 0.285
+EYE, EYE_R = V(0.355, -0.555, 6.29), 0.268
+LID, LID_CURVE = 0.53, -0.62          # relaxed upper lid that covers the top of the iris
 
 
 def head_sdf(p, mouth=0.0):
     q = p.copy()
     q[..., 0] = np.abs(q[..., 0])
-    d = sdf.ellipsoid(q, (0, 0.12, 6.44), (1.00, 0.88, 0.80))
-    d = sdf.union(d, sdf.ellipsoid(q, (0, -0.02, 5.93), (1.17, 0.80, 0.55)), 0.30)
-    d = sdf.union(d, sdf.cone(q, (0.72, 0.0, 5.90), (1.16, 0.08, 6.00), 0.46, 0.13), 0.20)
-    d = sdf.union(d, sdf.ellipsoid(q, (0, -0.72, 5.92), (0.38, 0.50, 0.22)), 0.20)       # muzzle
-    d = sdf.union(d, sdf.ellipsoid(q, (0.16, -1.04, 5.86), (0.22, 0.17, 0.15)), 0.09)     # lip pads
-    d = sdf.union(d, sdf.ellipsoid(q, (0, -0.68, 5.62 - 0.10 * min(mouth, 1)), (0.40, 0.33, 0.17)), 0.16)  # chin
+    d = sdf.ellipsoid(q, (0, 0.12, 6.50), (0.93, 0.88, 0.86))
+    d = sdf.union(d, sdf.ellipsoid(q, (0, -0.02, 5.96), (0.97, 0.78, 0.53)), 0.30)
+    d = sdf.union(d, sdf.cone(q, (0.58, 0.0, 5.94), (0.94, 0.10, 6.05), 0.40, 0.12), 0.20)
+    d = sdf.union(d, sdf.ellipsoid(q, (0, -0.80, 5.92), (0.355, 0.58, 0.21)), 0.18)       # muzzle
+    d = sdf.union(d, sdf.ellipsoid(q, (0.145, -1.19, 5.86), (0.205, 0.17, 0.14)), 0.09)     # lip pads
+    d = sdf.union(d, sdf.ellipsoid(q, (0, -0.76, 5.62 - 0.10 * min(mouth, 1)), (0.35, 0.36, 0.16)), 0.16)  # chin
     d = sdf.cut(d, sdf.ellipsoid(q, EYE + V(0, -0.20, 0), (0.33, 0.20, 0.30)), 0.12)      # eye sockets
     if mouth:
         d = sdf.cut(d, mouth_cavity(q, mouth), 0.025)
@@ -229,16 +233,16 @@ def mouth_cavity(q, mouth):
     """mouth 1: open smile, corners up. mouth 2: worried, corners down."""
     x2 = q[..., 0] ** 2
     if mouth == 1:
-        m = sdf.ellipsoid(q, (0, -1.02, 5.80), (0.39, 0.46, 0.33))
+        m = sdf.ellipsoid(q, (0, -1.14, 5.80), (0.39, 0.52, 0.33))
         return np.maximum(m, q[..., 2] - (5.725 + 0.95 * x2))
-    m = sdf.ellipsoid(q, (0, -1.02, 5.58), (0.27, 0.46, 0.16))
+    m = sdf.ellipsoid(q, (0, -1.14, 5.58), (0.27, 0.52, 0.16))
     return np.maximum(m, 5.50 - 1.1 * x2 - q[..., 2])
 
 
 def mouth_line(n=41):
-    x = np.linspace(-0.47, 0.47, n)
+    x = np.linspace(-0.41, 0.41, n)
     a = np.abs(x)
-    z = 5.715 + 0.20 * (a / 0.47) ** 1.9 + 0.028 * np.exp(-(a / 0.05) ** 2)
+    z = 5.715 + 0.13 * (a / 0.41) ** 1.9 + 0.028 * np.exp(-(a / 0.05) ** 2)
     return x, z
 
 
@@ -257,7 +261,7 @@ def head_colour(p):
 def build_head(fox, density=1.0):
     for state, mouth in (("closed", 0), ("open", 1), ("worried", 2)):
         fn = lambda p, m=mouth: head_sdf(p, m)
-        v, f = sdf.mesh(fn, (-1.55, -1.45, 5.15), (1.55, 1.2, 7.4), 0.028)
+        v, f = sdf.mesh(fn, (-1.55, -1.58, 5.15), (1.55, 1.2, 7.4), 0.028)
         col = head_colour(v)
         mirrored = np.c_[np.abs(v[:, 0]), v[:, 1:]].astype(np.float32)
         inside = (mouth_cavity(mirrored, mouth) < 0.02) & (head_sdf(v, 0) < -0.02) if mouth else np.zeros(len(v), bool)
@@ -273,7 +277,7 @@ def build_head(fox, density=1.0):
         muzzle = smoothstep(-0.45, -0.75, p[:, 1])
         L = 0.050 + 0.20 * cheek + 0.08 * back * (1 - cheek) - 0.028 * muzzle
         L *= RNG.uniform(0.7, 1.2, n)
-        comb = p - V(0, -1.05, 6.02)
+        comb = p - V(0, -1.18, 6.02)
         comb[:, 2] *= 0.75
         tip = smoothstep(0.95, 1.20, x)      # keep the cheek points sleek
         side = np.sign(p[:, :1]) * cheek[:, None]
@@ -283,7 +287,7 @@ def build_head(fox, density=1.0):
         mx, mz = mouth_line()
         near = np.min(np.hypot(p[:, None, 0] - mx, p[:, None, 2] - mz), axis=1)
         keep &= ~((p[:, 1] < -0.5) & (near < 0.022))
-        keep &= sdf.ellipsoid(p, (0, -1.20, 6.0), (0.21, 0.16, 0.14)) > 0
+        keep &= sdf.ellipsoid(p, (0, -1.34, 6.0), (0.20, 0.16, 0.13)) > 0
         if mouth:
             keep &= mouth_cavity(q, mouth) > 0.02
         c = head_colour(p) * RNG.uniform(0.86, 1.12, (n, 1))
@@ -311,17 +315,17 @@ def build_head(fox, density=1.0):
     ff = [(i, i + 1, i + 26, i + 25) for i in range(24)]
     teeth = fox.mesh("teeth_open", vv, ff, "teeth")
     sol = teeth.modifiers.new("t", "SOLIDIFY"); sol.thickness, sol.offset = 0.03, 0
-    tv, tf = sdf.mesh(lambda p: sdf.ellipsoid(p, (0, -0.86, 5.53), (0.20, 0.25, 0.075)), (-0.3, -1.2, 5.4), (0.3, -0.5, 5.65), 0.02)
+    tv, tf = sdf.mesh(lambda p: sdf.ellipsoid(p, (0, -0.97, 5.53), (0.19, 0.27, 0.075)), (-0.3, -1.32, 5.4), (0.3, -0.6, 5.65), 0.02)
     fox.tag("head", teeth, fox.mesh("tongue_open", tv, tf, "tongue"),
             fox.mesh("tongue_worried", tv * V(.8, 1, 1) - V(0, 0, 0.03), tf, "tongue"))
 
     # Nose
     def nose(p):
         q = p.copy(); q[..., 0] = np.abs(q[..., 0])
-        d = sdf.ellipsoid(q, (0, -1.20, 6.045), (0.175, 0.12, 0.075))
-        d = sdf.union(d, sdf.ellipsoid(q, (0, -1.20, 5.97), (0.10, 0.11, 0.075)), 0.07)
-        return sdf.cut(d, sdf.ellipsoid(q, (0.085, -1.31, 5.985), (0.035, 0.05, 0.026)), 0.02)
-    fox.tag("head", fox.mesh("nose", *sdf.mesh(nose, (-0.26, -1.40, 5.82), (0.26, -1.00, 6.18), 0.011), "nose"))
+        d = sdf.ellipsoid(q, (0, -1.34, 6.035), (0.150, 0.11, 0.066))
+        d = sdf.union(d, sdf.ellipsoid(q, (0, -1.34, 5.97), (0.088, 0.10, 0.068)), 0.07)
+        return sdf.cut(d, sdf.ellipsoid(q, (0.074, -1.44, 5.982), (0.031, 0.05, 0.026)), 0.02)
+    fox.tag("head", fox.mesh("nose", *sdf.mesh(nose, (-0.26, -1.54, 5.82), (0.26, -1.14, 6.18), 0.011), "nose"))
     build_eyes(fox, closed)
     build_ears(fox, density)
     build_glasses(fox)
@@ -333,16 +337,16 @@ def build_cheek_tufts(fox, density):
     pts, col = [], []
     for s in (1, -1):
         for layer, y0 in enumerate((-0.30, -0.16, -0.02, 0.12, 0.26)):
-            for u in np.linspace(0, 1, 9):
+            for u in np.linspace(0, 0.80, 8):
                 u = u + RNG.uniform(-0.04, 0.04)
                 z0 = 6.12 - 0.56 * u
-                reach = 0.64 - 0.42 * u - 0.035 * abs(layer - 2) + RNG.uniform(-0.05, 0.05)
+                reach = 0.50 - 0.32 * u - 0.035 * abs(layer - 2) + RNG.uniform(-0.05, 0.05)
                 sweep = 0.30 + 0.10 * u + RNG.uniform(-0.06, 0.06)      # tufts lie back along the cheek
-                x0, rise = 0.84 - 0.05 * u, 0.10 - 0.12 * u + RNG.uniform(-0.03, 0.03)
+                x0, rise = 0.70 - 0.05 * u, 0.10 - 0.12 * u + RNG.uniform(-0.03, 0.03)
                 g = [(s * x0, y0, z0), (s * (x0 + 0.45 * reach), y0 + 0.22 * sweep, z0 - 0.01),
                      (s * (x0 + 0.80 * reach), y0 + 0.62 * sweep, z0 + 0.35 * rise), (s * (x0 + reach), y0 + 1.1 * sweep, z0 + rise)]
                 n = int(1100 * density)
-                q = lock(g, 0.085, n, 0.6, k=9, jitter=0.010, prof=(0.5, 1.0, 0.74, 0.30, 0.01))
+                q = lock(g, 0.085, n, 0.6, k=9, jitter=0.010, prof=(0.5, 1.0, 0.68, 0.24, 0.01))
                 pts.append(q)
                 col.append(head_colour(q[:, 2] + V(0, 0.14, 0)) * RNG.uniform(0.86, 1.10, (n, 1)))
     fox.tag("head", fox.strands("fur_cheek_tufts", np.concatenate(pts), 0.0045, np.concatenate(col), "strand"))
@@ -366,45 +370,66 @@ def cap(c, r, axis, angle, n=28, rings=10):
     return np.array(v), f
 
 
+def lid_edge(level, curve=LID_CURVE):
+    u = np.linspace(-1.75, 1.75, 40)
+    return u, np.minimum(level + curve * (u / 1.75) ** 2, 1.55)
+
+
+def lid_shell(s, level, curve=LID_CURVE):
+    """Upper lid down to `level` (radians above the eye's centre), or the lower lid if level is None."""
+    c = EYE * V(s, 1, 1)
+    u, edge = lid_edge(level, curve) if level is not None else (np.linspace(-1.75, 1.75, 40), -0.60 + 0.30 * (np.linspace(-1, 1, 40)) ** 2)
+    end = 1.6 if level is not None else -1.5
+    out = []
+    for k in np.linspace(0, 1, 16):
+        el = edge + (end - edge) * k
+        out.append(c + (EYE_R + 0.014) * np.c_[np.sin(u) * np.cos(el), -np.cos(u) * np.cos(el), np.sin(el)])
+    return np.concatenate(out)
+
+
+def lash_line(s, level, curve=LID_CURVE):
+    u, edge = lid_edge(level, curve)
+    j, el = u[4:36], np.maximum(edge[4:36], -0.50 + 0.10 * u[4:36] ** 2)
+    return EYE * V(s, 1, 1) + (EYE_R + 0.026) * np.c_[np.sin(j) * np.cos(el), -np.cos(j) * np.cos(el), np.sin(el)]
+
+
+def set_lids(level=LID, blink=0.0):
+    """Move the upper lids. blink: 0 leaves them at `level`, 1 closes the eyes."""
+    lv = level + (-1.0 - level) * blink
+    cv = LID_CURVE + (0.20 - LID_CURVE) * blink
+    for s, tag in ((1, "L"), (-1, "R")):
+        o = bpy.data.objects[f"lid_upper.{tag}"]
+        o.data.vertices.foreach_set("co", lid_shell(s, lv, cv).astype(np.float32).ravel())
+        o.data.update()
+        for q, a in zip(bpy.data.objects[f"lash.{tag}"].data.splines[0].points, lash_line(s, lv, cv)):
+            q.co = (*map(float, a), 1)
+
+
 def build_eyes(fox, skin):
     for s, tag in ((1, "L"), (-1, "R")):
         c = EYE * V(s, 1, 1)
-        gaze = V(-0.10 * s, -1, 0.0)
+        gaze = V(-0.07 * s, -1, 0.0)
         fox.tag("head", fox.mesh(f"eye_white.{tag}", *cap(c, EYE_R, (0, -1, 0), math.pi * 0.98, 40, 30), "eye"))
-        for nm, r, ang, mat, d in (("iris", EYE_R + .002, 0.52, "iris", gaze), ("pupil", EYE_R + .004, 0.36, "pupil", gaze),
-                                   ("glint", EYE_R + .007, 0.09, "glint", gaze + V(0.17, 0, 0.19))):
+        for nm, r, ang, mat, d in (("iris", EYE_R + .002, 0.66, "iris", gaze), ("pupil", EYE_R + .004, 0.40, "pupil", gaze),
+                                   ("glint", EYE_R + .007, 0.09, "glint", gaze + V(0.20, 0, 0.17))):
             fox.tag("head", fox.mesh(f"eye_{nm}.{tag}", *cap(c, r, d, ang), mat))
-        # Lids: thin shells just outside the eyeball. "open" is a slim upper lid, "shut" covers the eye.
-        for nm, lo in (("open", 0.84), ("shut", -1.30)):
-            u = np.linspace(-1.75, 1.75, 40)
-            e = np.linspace(0, 1, 16)
-            vv = []
-            for k in e:
-                for a in u:
-                    el = lo - 0.95 * (a / 1.75) ** 2 if nm == "open" else lo
-                    el = el + (1.6 - el) * k
-                    vv.append(c + (EYE_R + 0.016) * V(math.sin(a) * math.cos(el), -math.cos(a) * math.cos(el), math.sin(el)))
-            ff = [(i * 40 + j, i * 40 + j + 1, i * 40 + j + 41, i * 40 + j + 40) for i in range(15) for j in range(39)]
-            vv = np.array(vv)
-            lid = fox.mesh(f"lid_{nm}.{tag}", vv, ff, "fur", color=np.tile(ORANGE * 0.93, (len(vv), 1)))
-            m = lid.modifiers.new("t", "SOLIDIFY"); m.thickness = 0.02; m.offset = 1
-            if nm == "open":
-                j = np.arange(4, 36)
-                lash = c + (vv[j] - c) * 1.03
-            else:
-                j = np.linspace(-1.05, 1.05, 32)
-                el = 0.10 - 0.42 * j ** 2
-                lash = c + (EYE_R + 0.035) * np.c_[np.sin(j) * np.cos(el), -np.cos(j) * np.cos(el), np.sin(el)]
-            w = 0.55 + 0.45 * np.sin(np.linspace(0, math.pi, len(j)))
-            fox.tag("head", lid, fox.tube(f"lash_{nm}.{tag}", lash, 0.013 if nm == "open" else 0.024, "ink", taper=w))
-        for nm, pts in (("calm", [(0.20, 6.71), (0.36, 6.755), (0.56, 6.72), (0.72, 6.57)]),
-                        ("worried", [(0.17, 6.86), (0.32, 6.80), (0.52, 6.68), (0.70, 6.53)]),
-                        ("raised", [(0.20, 6.80), (0.36, 6.87), (0.56, 6.84), (0.72, 6.69)])):
+        # Eyelids: thin shells just outside the eyeball, shaped by set_lids()
+        grid = [(i * 40 + j, i * 40 + j + 1, i * 40 + j + 41, i * 40 + j + 40) for i in range(15) for j in range(39)]
+        for nm in ("upper", "lower"):
+            v = lid_shell(s, LID if nm == "upper" else None)
+            lid = fox.mesh(f"lid_{nm}.{tag}", v, grid if nm == "upper" else [q[::-1] for q in grid], "fur", color=np.tile(ORANGE * 0.90, (len(v), 1)))
+            m = lid.modifiers.new("t", "SOLIDIFY"); m.thickness, m.offset = 0.018, 1
+            fox.tag("head", lid)
+        w = 0.55 + 0.45 * np.sin(np.linspace(0, math.pi, 32))
+        fox.tag("head", fox.tube(f"lash.{tag}", lash_line(s, LID), 0.018, "ink", taper=w))
+        for nm, pts in (("calm", [(0.15, 6.640), (0.32, 6.705), (0.54, 6.700), (0.72, 6.580)]),       # level and attentive
+                        ("worried", [(0.15, 6.745), (0.30, 6.715), (0.50, 6.640), (0.70, 6.530)]),
+                        ("raised", [(0.16, 6.735), (0.34, 6.825), (0.55, 6.820), (0.72, 6.680)])):
             q = spline([(s * a, 0, b) for a, b in pts], 24)
             for r in q:
                 r[1] = sdf.front(skin, r[0], r[2]) - 0.035
-            taper = np.interp(np.linspace(0, 1, 24), [0, 0.04, 0.35, 0.8, 1], [0.75, 0.95, 1.0, 0.7, 0.2])
-            b = fox.tube(f"brow_{nm}.{tag}", q, 0.062, "brow", taper=taper)
+            taper = np.interp(np.linspace(0, 1, 24), [0, 0.04, 0.35, 0.8, 1], [0.80, 1.0, 1.0, 0.62, 0.12])
+            b = fox.tube(f"brow_{nm}.{tag}", q, 0.047, "brow", taper=taper)
             fox.tag("head", b)
 
 
@@ -413,6 +438,8 @@ def build_ears(fox, density):
     edge = spline([(-0.62, 6.42), (-1.00, 6.32), (-1.34, 6.62), (-1.54, 7.05), (-1.56, 7.45), (-1.47, 7.72),
                    (-1.28, 7.63), (-0.98, 7.40), (-0.62, 7.10), (-0.50, 6.75)], 70)
     mid = spline([(-0.80, 6.45), (-0.98, 6.75), (-1.17, 7.10), (-1.36, 7.45), (-1.44, 7.67)], 70)
+    for q in (edge, mid):
+        q[:, 0] = q[:, 0] * 0.90 + 0.02 * (q[:, 1] - 6.4)
     for s, tag in ((-1, "R"), (1, "L")):
         for side in ("back", "front"):
             rings, n = 14, len(edge)
@@ -462,16 +489,16 @@ def build_glasses(fox):
     y = -1.00
     t = np.linspace(0, 2 * math.pi, 60, endpoint=False)
     for s, tag in ((1, "L"), (-1, "R")):
-        e = 2 / 2.9
-        x = 0.475 + 0.355 * np.sign(np.cos(t)) * np.abs(np.cos(t)) ** e * (1 + 0.05 * np.sin(t))
-        z = 6.275 + 0.265 * np.sign(np.sin(t)) * np.abs(np.sin(t)) ** e
-        yy = y + 0.16 * np.clip((x - 0.3) / 0.55, 0, 1) ** 2
+        e = 2 / 2.45
+        x = 0.425 + 0.300 * np.sign(np.cos(t)) * np.abs(np.cos(t)) ** e * (1 + 0.05 * np.sin(t))
+        z = 6.285 + 0.232 * np.sign(np.sin(t)) * np.abs(np.sin(t)) ** e
+        yy = y + 0.16 * np.clip((x - 0.3) / 0.45, 0, 1) ** 2
         thick = 1 + 0.35 * np.clip(np.sin(t), 0, 1)
-        fox.tag("head", fox.tube(f"rim.{tag}", np.c_[s * x, yy, z], 0.024, "frame", closed=True, taper=thick))
-        arm = spline([(s * 0.83, y + 0.16, 6.42), (s * 0.95, y + 0.24, 6.43), (s * 1.05, -0.35, 6.42), (s * 1.06, 0.12, 6.36)], 24)
-        fox.tag("head", fox.tube(f"temple.{tag}", arm, 0.027, "frame"))
-    b = spline([(-0.135, y, 6.35), (-0.07, y - 0.03, 6.395), (0.07, y - 0.03, 6.395), (0.135, y, 6.35)], 16)
-    fox.tag("head", fox.tube("bridge", b, 0.027, "frame"))
+        fox.tag("head", fox.tube(f"rim.{tag}", np.c_[s * x, yy, z], 0.0175, "frame", closed=True, taper=thick))
+        arm = spline([(s * 0.72, y + 0.14, 6.37), (s * 0.84, y + 0.22, 6.385), (s * 0.965, -0.35, 6.39), (s * 0.97, 0.12, 6.35)], 24)
+        fox.tag("head", fox.tube(f"temple.{tag}", arm, 0.019, "frame"))
+    b = spline([(-0.135, y, 6.33), (-0.07, y - 0.03, 6.375), (0.07, y - 0.03, 6.375), (0.135, y, 6.33)], 16)
+    fox.tag("head", fox.tube("bridge", b, 0.020, "frame"))
 
 
 def lock(guide, radius, n, flat=0.55, k=16, curl=0.0, jitter=0.009, prof=(0.12, 0.8, 1.0, 0.62, 0.04)):
@@ -495,11 +522,11 @@ def build_hair(fox, density):
     for i, u in enumerate(np.linspace(0, 1, 13)):
         x0, y0 = 0.62 - 0.34 * u, -0.62 + 1.05 * u
         z0 = 7.02 + 0.14 * math.sin(math.pi * u)
-        rise = 0.36 - 0.07 * u
+        rise = 0.23 - 0.05 * u
         locks.append(([(x0 - 0.02, y0 + 0.30, z0 - 0.22), (x0 - 0.06, y0 + 0.02 - 0.14 * (1 - u), z0 + 0.6 * rise), (x0 - 0.22, y0 - 0.16 * (1 - u), z0 + rise + 0.03),
                        (x0 - 0.55, y0 - 0.22 * (1 - u), z0 + rise + 0.09), (-0.45 - 0.10 * u, y0 - 0.10 * (1 - u), z0 + 0.13),
                        (-0.86 - 0.05 * u, y0 + 0.02, z0 - 0.16 + 0.10 * u), (-1.12 + 0.05 * u, y0 + 0.10, z0 - 0.14 + 0.10 * u)],
-                      0.20, 0.6))
+                      0.165, 0.6))
     # Lower swoop that frames the forehead and flicks out at the end
     for d in (0.0, 0.10, 0.20):
         locks.append(([(0.50, -0.36 + d, 6.96), (0.34, -0.66 + d, 7.16), (0.04, -0.84 + d, 7.26 + d * 0.4), (-0.32, -0.86 + d, 7.12 + d * 0.4),
@@ -518,6 +545,8 @@ def build_hair(fox, density):
                       0.20, 0.55))
     for x in np.linspace(-0.8, 0.8, 7):
         locks.append(([(0.25 * x - 0.1, -0.25, 7.30), (0.50 * x, 0.30, 7.44), (0.80 * x, 0.82, 7.14), (0.90 * x, 1.10 - 0.14 * abs(x), 6.70), (0.80 * x, 1.14 - 0.18 * abs(x), 6.25), (0.42 * x, 1.00, 5.86 + 0.2 * abs(x))], 0.19, 0.5))
+    # Fit the slimmer, higher skull
+    locks = [([(x * 0.92, y, z + 0.09) for x, y, z in g], r, f) for g, r, f in locks]
     pts, col, sv, sf = [], [], [], []
     n = int(6500 * density)
     for g, r, flat in locks:
@@ -536,7 +565,7 @@ def build_hair(fox, density):
     fox.tag("head", fox.mesh("hair_solid", sv, sf, "hair", color=np.tile(HAIR * 0.72, (len(sv), 1))))
     # Scalp under the strands so no orange shows through
     def scalp(p):
-        d = sdf.ellipsoid(p, (0, 0.20, 6.62), (0.98, 0.86, 0.72))
+        d = sdf.ellipsoid(p, (0, 0.20, 6.68), (0.91, 0.86, 0.76))
         d = np.maximum(d, -(p[..., 2] - (6.98 - 1.35 * smoothstep(-0.55, 0.55, p[..., 1]))))
         return d
     v, f = sdf.mesh(scalp, (-1.1, -0.8, 5.5), (1.1, 1.2, 7.5), 0.04)
@@ -546,8 +575,8 @@ def build_hair(fox, density):
 # ------------------------------------------------------------------ clothes
 
 Z = np.array([2.62, 2.9, 3.4, 4.0, 4.5, 4.9, 5.1, 5.25, 5.36, 5.44])
-A = np.array([1.00, 0.96, 0.88, 0.90, 0.98, 1.00, 0.88, 0.64, 0.46, 0.38])
-B = np.array([0.76, 0.73, 0.67, 0.67, 0.66, 0.58, 0.50, 0.43, 0.39, 0.36])
+A = np.array([0.90, 0.86, 0.77, 0.83, 0.96, 1.04, 0.92, 0.64, 0.46, 0.38])
+B = np.array([0.66, 0.62, 0.56, 0.59, 0.61, 0.55, 0.48, 0.43, 0.39, 0.36])
 EXP = 2.35
 
 
@@ -635,8 +664,8 @@ def build_torso(fox):
         m = fl.modifiers.new("t", "SOLIDIFY"); m.thickness, m.offset = 0.03, 0
         fox.tag(t, fl)
     # Neck
-    fox.tag("head", fox.mesh("neck", *sdf.mesh(lambda p: sdf.cone(p, (0, 0.03, 5.0), (0, 0.03, 5.8), 0.33, 0.36),
-                                              (-0.5, -0.5, 4.7), (0.5, 0.5, 6.1), 0.05), "white"))
+    fox.tag("head", fox.mesh("neck", *sdf.mesh(lambda p: sdf.cone(p, (0, 0.05, 4.7), (0, 0.08, 5.9), 0.31, 0.36),
+                                              (-0.5, -0.5, 4.3), (0.5, 0.5, 6.3), 0.05), "neck"))
     # Tie
     knot = lambda p: sdf.box(p * V(1, 1, 1) / np.stack([1 + 1.6 * (p[..., 2] - 5.13), 1 + 0 * p[..., 0], 1 + 0 * p[..., 0]], -1), (0, -0.60, 5.13), (0.115, 0.075, 0.10), 0.05)
     fox.tag(t, fox.mesh("tie_knot", *sdf.mesh(knot, (-0.2, -0.75, 4.95), (0.2, -0.45, 5.3), 0.015), "red"))
@@ -677,8 +706,8 @@ def build_torso(fox):
     fox.tag(t, belt, buckle, fox.tube("buckle_pin", [(-.11, y, 2.975), (.05, y - 0.01, 2.975)], 0.014, "gold"))
 
 
-SHOULDER, ELBOW, WRIST = V(0.80, 0.0, 4.74), V(1.16, 0.04, 3.90), V(1.26, -0.12, 3.02)
-HIP, KNEE, ANKLE = V(0.45, 0.0, 2.75), V(0.50, -0.05, 1.60), V(0.52, 0.02, 0.48)
+SHOULDER, ELBOW, WRIST = V(0.86, 0.0, 4.76), V(1.13, 0.05, 3.84), V(1.17, -0.12, 2.92)
+HIP, KNEE, ANKLE = V(0.40, 0.0, 2.75), V(0.43, -0.05, 1.42), V(0.44, 0.02, 0.08)
 
 
 def build_arms(fox):
@@ -687,7 +716,7 @@ def build_arms(fox):
         path = spline([SHOULDER * m, (SHOULDER + ELBOW) / 2 * m + V(s * .04, 0, 0), ELBOW * m, (ELBOW + WRIST) / 2 * m, WRIST * m], 46)
         t, a, b = frames(path)
         u = np.linspace(0, 1, 46)
-        rad = np.interp(u, [0, .25, .5, .8, 1], [.33, .345, .32, .29, .29])
+        rad = np.interp(u, [0, .25, .5, .8, 1], [.295, .30, .265, .235, .228])
         # Soft folds at the elbow
         rad = rad + 0.012 * np.sin(u * 55) * np.exp(-((u - .52) / .13) ** 2)
         n, v = 32, []
@@ -707,7 +736,7 @@ def build_arms(fox):
         md = sl.modifiers.new("thickness", "SOLIDIFY"); md.thickness, md.offset = 0.05, -1
         fox.groups.setdefault("skin_arm." + tag, []).append(sl)
         cuff = []
-        for k, r in ((-0.10, .245), (0.10, .25)):
+        for k, r in ((-0.10, .195), (0.09, .20)):
             for j in range(n):
                 w = 2 * math.pi * j / n
                 cuff.append(path[-1] + t[-1] * k + r * (math.cos(w) * a[-1] + math.sin(w) * b[-1]))
@@ -720,47 +749,57 @@ def build_arms(fox):
             fox.tag("forearm." + tag, disc(fox, "cuff_button", c + d * (rad[-4] + 0.0), d, 0.038, "gold"))
 
 
+PAWS = ("relaxed", "open", "fist", "point", "thumb")
+
+
 def build_hands(fox):
-    """Three swappable paws per side: relaxed, open palm, fist. Local frame: fingers -Z, palm -X, thumb -Y."""
-    def fingers(q, spec, thumb):
-        d = sdf.ellipsoid(q, (0.0, 0.0, -0.30), (0.155, 0.235, 0.27))
-        d = sdf.union(d, sdf.cone(q, (0, 0, 0.06), (0, 0, -0.2), 0.17, 0.17), 0.08)
-        for chain in spec:
-            e = None
+    """Swappable paws. Local frame: fingers -Z, palm -X, thumb side -Y."""
+    ys, lens = (-0.150, -0.050, 0.050, 0.145), (0.0, 0.05, 0.03, -0.04)
+
+    def finger(i, kind):
+        y, k = ys[i], lens[i]
+        if kind == "straight":
+            return [((0, y, -.40), .066), ((.01, y * 1.12, -.62 - k), .060), ((.0, y * 1.22, -.84 - k), .050)]
+        if kind == "soft":
+            return [((0, y, -.40), .066), ((-.03, y * 1.04, -.60 - k), .061), ((-.12, y * 1.02, -.76 - k), .051)]
+        return [((.03, y, -.40), .073), ((-.03, y, -.54), .073), ((-.16, y, -.49), .067), ((-.165, y, -.35), .060)]
+    curl = {"relaxed": ["soft"] * 4, "open": ["straight"] * 4, "fist": ["bent"] * 4, "point": ["straight"] + ["bent"] * 3, "thumb": ["bent"] * 4}
+    thumbs = {"relaxed": ((0, -.13, -.16), (-.06, -.24, -.33), (-.09, -.23, -.49)),
+              "open": ((0, -.13, -.18), (-.03, -.29, -.32), (-.03, -.39, -.46)),
+              "fist": ((-.02, -.14, -.18), (-.15, -.19, -.33), (-.24, -.06, -.40)),
+              "point": ((-.02, -.14, -.18), (-.15, -.17, -.33), (-.24, -.02, -.42)),
+              "thumb": ((0, -.12, -.24), (-.02, -.30, -.30), (-.02, -.49, -.28))}
+
+    def paw(q, name):
+        d = sdf.ellipsoid(q, (0.0, 0.0, -0.27), (0.125, 0.205, 0.24))
+        d = sdf.union(d, sdf.cone(q, (0, 0, 0.08), (0, 0, -0.18), 0.135, 0.14), 0.08)
+        for i in range(4):
+            chain, e = finger(i, curl[name][i]), None
             for (a, ra), (b, rb) in zip(chain, chain[1:]):
                 c = sdf.cone(q, a, b, ra, rb)
                 e = c if e is None else np.minimum(e, c)
-            d = sdf.union(d, e, 0.035)
-        e = sdf.cone(q, thumb[0], thumb[1], 0.085, 0.09)
-        e = np.minimum(e, sdf.cone(q, thumb[1], thumb[2], 0.09, 0.075))
-        return sdf.union(d, e, 0.06)
-
-    ys = (-0.165, -0.055, 0.055, 0.16)
-    relaxed = [[((0, y, -.42), .085), ((-.02, y * 1.02, -.62), .083), ((-.11, y, -.78 + .05 * abs(i - 1.3)), .072)] for i, y in enumerate(ys)]
-    opened = [[((0, y, -.42), .083), ((.02, y * 1.35, -.68), .08), ((.03, y * 1.65, -.90 + .05 * abs(i - 1.3)), .068)] for i, y in enumerate(ys)]
-    fist = [[((.05, y, -.42), .095), ((-.04, y, -.56), .095), ((-.19, y, -.48), .088), ((-.19, y, -.32), .08)] for y in ys]
-    thumbs = {"relaxed": ((0, -.16, -.16), (-.06, -.29, -.36), (-.10, -.27, -.54)),
-              "open": ((0, -.17, -.18), (-.02, -.36, -.34), (-.02, -.47, -.50)),
-              "fist": ((-.02, -.18, -.18), (-.17, -.24, -.34), (-.28, -.08, -.42))}
-    for s, tag in ((1, "L"), (-1, "R")):
-        for name, spec in (("relaxed", relaxed), ("open", opened), ("fist", fist)):
-            v, f = sdf.mesh(lambda q: fingers(q, spec, thumbs[name]), (-.45, -.7, -1.1), (.35, .5, .3), 0.02)
-            v = v * 1.12 * V(s, 1, 1) + WRIST * V(s, 1, 1) + V(0, 0, -0.10)
-            fox.tag("hand." + tag, fox.mesh(f"paw_{name}.{tag}", v, f if s > 0 else f[:, ::-1], "paw"))
+            d = sdf.union(d, e, 0.028)
+        t = thumbs[name]
+        e = np.minimum(sdf.cone(q, t[0], t[1], 0.070, 0.070), sdf.cone(q, t[1], t[2], 0.070, 0.055))
+        return sdf.union(d, e, 0.05)
+    for name in PAWS:
+        v, f = sdf.mesh(lambda q: paw(q, name), (-.35, -.62, -1.05), (.25, .35, .3), 0.017)
+        for s, tag in ((1, "L"), (-1, "R")):
+            fox.tag("hand." + tag, fox.mesh(f"paw_{name}.{tag}", v * V(s, 1, 1) + WRIST * V(s, 1, 1) + V(0, 0, -0.08), f[:, ::s], "paw"))
 
 
 def build_legs(fox):
     def trousers(p):
         q = p.copy(); q[..., 0] = np.abs(q[..., 0])
-        d = sdf.ellipsoid(p, (0, 0.0, 2.85), (0.86, 0.62, 0.62))
-        leg = np.minimum(sdf.cone(q, HIP, KNEE, 0.46, 0.385), sdf.cone(q, KNEE, ANKLE - V(0, 0, .35), 0.385, 0.335))
+        d = sdf.ellipsoid(p, (0, 0.0, 2.85), (0.78, 0.54, 0.62))
+        leg = np.minimum(sdf.cone(q, HIP, KNEE, 0.40, 0.315), sdf.cone(q, KNEE, ANKLE - V(0, 0, .35), 0.315, 0.265))
         d = sdf.union(d, leg, 0.10)
-        fold = 0.009 * np.sin(p[..., 2] * 21 + 3 * q[..., 0] + 2 * p[..., 1]) * np.exp(-((p[..., 2] - 0.72) / 0.28) ** 2)
-        fold = fold + 0.010 * np.sin(p[..., 2] * 17 + 4 * p[..., 0]) * np.exp(-((p[..., 2] - 1.65) / 0.25) ** 2)
-        crease = -0.018 * np.exp(-((q[..., 0] - 0.50) / 0.035) ** 2) * (p[..., 1] < 0)
-        d = np.maximum(d + fold + crease, 0.44 - p[..., 2])
+        fold = 0.009 * np.sin(p[..., 2] * 21 + 3 * q[..., 0] + 2 * p[..., 1]) * np.exp(-((p[..., 2] - 0.32) / 0.28) ** 2)
+        fold = fold + 0.010 * np.sin(p[..., 2] * 17 + 4 * p[..., 0]) * np.exp(-((p[..., 2] - 1.42) / 0.25) ** 2)
+        crease = -0.018 * np.exp(-((q[..., 0] - 0.43) / 0.035) ** 2) * (p[..., 1] < 0)
+        d = np.maximum(d + fold + crease, 0.04 - p[..., 2])
         return np.maximum(d, p[..., 2] - 3.1)
-    v, f = sdf.mesh(trousers, (-1.1, -0.85, 0.36), (1.1, 0.85, 3.2), 0.036)
+    v, f = sdf.mesh(trousers, (-1.0, -0.8, -0.46), (1.0, 0.8, 3.2), 0.034)
     fox.groups.setdefault("skin_legs", []).append(fox.mesh("trousers", v, f, "navy"))
 
     def shoe(q):
@@ -774,10 +813,11 @@ def build_legs(fox):
                        sdf.ellipsoid(q * V(1, 1, 0) + V(0, 0, .1), (0.52, 0.12, .1), (0.325, 0.385, .3)))
         return np.maximum(d, np.abs(q[..., 2] - 0.055) - 0.055)
     sv, sf = sdf.mesh(shoe, (0.1, -1.1, 0.0), (1.0, 0.6, 0.8), 0.024)
+    fit = lambda q: q * V(0.90, 0.92, 0.90) + V(-0.055, 0.0, -LEG)
     ov, of = sdf.mesh(sole, (0.1, -1.1, -0.03), (1.0, 0.6, 0.16), 0.022)
     for s, tag in ((1, "L"), (-1, "R")):
         m = V(s, 1, 1)
-        fox.tag("foot." + tag, fox.mesh(f"shoe.{tag}", sv * m, sf[:, ::s], "shoe"), fox.mesh(f"sole.{tag}", ov * m, of[:, ::s], "sole"))
+        fox.tag("foot." + tag, fox.mesh(f"shoe.{tag}", fit(sv) * m, sf[:, ::s], "shoe"), fox.mesh(f"sole.{tag}", fit(ov) * m, of[:, ::s], "sole"))
         for y in (-0.36, -0.28, -0.20):
             z = [0.10 + max(0, 0) for _ in range(9)]
             x = np.linspace(0.42, 0.66, 9)
@@ -786,7 +826,7 @@ def build_legs(fox):
                 h = 0.9
                 for _ in range(50):
                     h -= float(shoe(np.array([[a, y, h]], np.float32))[0]) * 0.8
-                pts.append((s * a, y, h + 0.008))
+                pts.append(tuple(fit(V(a, y, h + 0.008)) * m))
             fox.tag("foot." + tag, fox.tube("lace", pts, 0.016, "sole"))
 
 
@@ -887,7 +927,7 @@ def build_rig(fox):
                 co = np.array([q.co for q in o.data.vertices])
                 tab, hip = {}, smoothstep(2.35, 2.85, co[:, 2])
                 left = smoothstep(-0.10, 0.10, co[:, 0])
-                kn = smoothstep(1.80, 1.40, co[:, 2])
+                kn = smoothstep(1.62, 1.22, co[:, 2])
                 for tag, sd in (("L", left), ("R", 1 - left)):
                     tab[f"thigh.{tag}"] = (1 - hip) * sd * (1 - kn)
                     tab[f"shin.{tag}"] = (1 - hip) * sd * kn
@@ -896,7 +936,7 @@ def build_rig(fox):
             else:
                 b = arm.data.bones[bone]
                 o.parent, o.parent_type, o.parent_bone = arm, "BONE", bone
-                o.matrix_parent_inverse = (b.matrix_local @ Matrix.Translation((0, b.length, 0))).inverted()
+                o.matrix_parent_inverse = (b.matrix_local @ Matrix.Translation((0, b.length, 0))).inverted() @ (HEAD if bone == "head" else Matrix())
     return arm
 
 
@@ -911,32 +951,35 @@ def _basis(d, n):
     return Matrix((d, n, d.cross(n))).transposed()
 
 
-# wrist: target; pole: where the elbow points; fingers, palm: directions. Written for the
-# character's left (+X); "R" entries are given directly in world space too.
+# Body language: calm, deliberate, upright. wrist: target; pole: where the elbow points;
+# fingers, palm: directions. "L" is the character's left (+X).
+_steeple = dict(L=dict(wrist=(0.40, -0.98, 3.42), pole=(1.9, 0.5, 3.0), fingers=(-0.42, -0.10, 0.90), palm=(-0.90, 0.1, -0.42), paw="open"),
+                R=dict(wrist=(-0.40, -0.98, 3.42), pole=(-1.9, 0.5, 3.0), fingers=(0.42, -0.10, 0.90), palm=(0.90, 0.1, -0.42), paw="open"))
+_down = lambda s: dict(wrist=(s * 1.17, -0.12, 2.92), pole=(s * 2, 0.6, 3.9), fingers=(-s * 0.05, -0.12, -1), palm=(-s * 0.85, 0.5, 0), paw="relaxed")
+_waist = lambda s: dict(wrist=(s * 0.34, -0.96, 3.40), pole=(s * 1.9, 0.4, 3.0), fingers=(-s * 1, -0.10, 0.10), palm=(-s * 0.1, 0.9, -0.3), paw="relaxed")
 POSES = {
-    "idle": dict(
-        L=dict(wrist=(1.26, -0.12, 3.02), pole=(2, 0.6, 3.9), fingers=(-0.05, -0.10, -1), palm=(-0.75, 0.66, 0), paw="relaxed"),
-        R=dict(wrist=(-1.26, -0.12, 3.02), pole=(-2, 0.6, 3.9), fingers=(0.05, -0.10, -1), palm=(0.75, 0.66, 0), paw="relaxed")),
+    "idle": dict(_steeple, head=(1, 0, -3)),
     "thinking": dict(
-        head=(4, -5, 8), eyes=(0.10, 0.22), brows="raised",
-        L=dict(wrist=(0.34, -1.02, 5.02), pole=(1.3, -0.9, 3.4), fingers=(-0.45, 0.10, 1), palm=(-0.2, 1, 0), paw="fist"),
-        R=dict(wrist=(0.30, -1.02, 4.02), pole=(-1.7, -0.5, 3.4), fingers=(1, -0.05, 0.10), palm=(0, 1, 0), paw="relaxed")),
+        head=(3, -6, 7), eyes=(0.10, 0.16), brows=("raised", "calm"), lid=0.52,
+        L=dict(wrist=(0.46, -1.10, 4.60), pole=(1.0, -0.8, 3.0), fingers=(-0.12, 0.10, 1), palm=(-0.75, 0.65, 0), paw="point"),
+        R=dict(wrist=(0.42, -0.92, 3.62), pole=(-1.7, -0.3, 3.2), fingers=(1, -0.05, 0.10), palm=(0, 1, 0), paw="relaxed")),
     "pointing": dict(
-        head=(0, 0, 5), mouth="open", brows="raised",
-        L=dict(wrist=(2.10, -0.95, 4.55), pole=(1.6, 0.5, 3.2), fingers=(1, -0.25, 0.18), palm=(0.0, -0.45, 1), paw="open")),
+        head=(0, 0, 6), mouth="open", brows=("raised", "calm"),
+        L=dict(wrist=(2.05, -0.85, 4.45), pole=(1.6, 0.4, 3.0), fingers=(1, -0.30, 0.22), palm=(0.0, -0.45, 1), paw="open"), R=_waist(-1)),
+    "explain": dict(
+        head=(0, 2, 3), mouth="open", brows=("raised", "calm"),
+        L=dict(wrist=(1.22, -1.02, 4.28), pole=(1.9, 0.2, 3.0), fingers=(0.10, -0.12, 1), palm=(-0.55, -0.85, 0), paw="point"), R=_waist(-1)),
     "happy": dict(
-        head=(-3, 4, 0), mouth="open", lids="shut", brows="raised",
-        L=dict(wrist=(0.78, -1.12, 4.55), pole=(1.7, -0.2, 3.2), fingers=(-0.10, -0.12, 1), palm=(-0.3, 1, 0), paw="fist"),
-        R=dict(wrist=(-0.78, -1.12, 4.55), pole=(-1.7, -0.2, 3.2), fingers=(0.10, -0.12, 1), palm=(0.3, 1, 0), paw="fist")),
+        head=(-1, 4, 3), mouth="open", brows="raised", lid=0.46,
+        L=dict(wrist=(1.02, -1.10, 4.10), pole=(1.9, 0.1, 3.0), fingers=(-0.45, -0.85, 0.12), palm=(-0.9, 0.45, 0), paw="thumb"), R=_waist(-1)),
     "worried": dict(
-        head=(5, 0, 0), mouth="worried", brows="worried",
-        L=dict(wrist=(0.92, -0.93, 4.70), pole=(1.7, -0.7, 3.0), fingers=(0.05, 0.12, 1), palm=(-0.7, 1, 0), paw="open"),
-        R=dict(wrist=(-0.92, -0.93, 4.70), pole=(-1.7, -0.7, 3.0), fingers=(-0.05, 0.12, 1), palm=(0.7, 1, 0), paw="open")),
+        head=(4, -5, -3), mouth="worried", brows="worried", lid=0.62,
+        L=dict(wrist=(0.36, -1.12, 4.60), pole=(1.1, -0.7, 3.0), fingers=(-0.12, 0.12, 1), palm=(-0.5, 0.9, 0), paw="fist"),
+        R=dict(wrist=(0.42, -0.92, 3.62), pole=(-1.7, -0.3, 3.2), fingers=(1, -0.05, 0.10), palm=(0, 1, 0), paw="relaxed")),
     "celebrate": dict(
-        head=(-6, 6, 0), mouth="open", brows="raised", lift=0.75, lean=(4, 6),
-        L=dict(wrist=(2.12, -0.25, 6.05), pole=(2.4, 0.3, 4.6), fingers=(0.25, 0, 1), palm=(0, -1, 0), paw="fist"),
-        R=dict(wrist=(-2.12, -0.25, 6.05), pole=(-2.4, 0.3, 4.6), fingers=(-0.25, 0, 1), palm=(0, -1, 0), paw="fist"),
-        legs={"thigh.L": (-34, -16), "shin.L": (62, 0), "thigh.R": (-6, 20), "shin.R": (66, 0)}),
+        head=(-4, 5, 2), mouth="open", brows="raised",
+        L=dict(wrist=(1.62, -0.55, 5.55), pole=(2.3, 0.2, 4.2), fingers=(0.05, 0, 1), palm=(-0.6, -0.8, 0), paw="fist"),
+        R=dict(wrist=(-1.02, -0.92, 3.75), pole=(-1.8, 0.4, 3.4), fingers=(0.35, -0.7, 0.55), palm=(0.8, 0.5, 0), paw="fist")),
 }
 
 
@@ -946,7 +989,7 @@ def apply_pose(arm, name):
     pb, upd = arm.pose.bones, bpy.context.view_layer.update
     for b in pb:
         b.matrix_basis = Matrix()
-    arm.location = (0, 0, spec.get("lift", 0.0))
+    arm.location = (0, 0, LEG + spec.get("lift", 0.0))
     lx, ly = spec.get("lean", (0, 0))
     arm.rotation_euler = (math.radians(lx), math.radians(ly), 0)
     upd()
@@ -975,24 +1018,24 @@ def apply_pose(arm, name):
             place(f"upper_arm.{tag}", S, _rot(E0 - S, E - S))
             place(f"forearm.{tag}", E, _rot(W0 - E0, W - E))
             place(f"hand.{tag}", W, _basis(h["fingers"], h["palm"]) @ _basis((0, 0, -1), (-s, 0, 0)).transposed())
-        for kind in ("relaxed", "open", "fist"):
+        for kind in PAWS:
             show(f"paw_{kind}.{tag}", kind == paw)
     for bone, (bx, by) in spec.get("legs", {}).items():
         m = pb[bone].matrix.copy()
         r = Matrix.Rotation(math.radians(by), 3, "Y") @ Matrix.Rotation(math.radians(bx), 3, "X")
         pb[bone].matrix = Matrix.Translation(m.translation) @ (r @ m.to_3x3()).to_4x4()
         upd()
-    mouth, shut = spec.get("mouth", "closed"), spec.get("lids") == "shut"
+    mouth = spec.get("mouth", "closed")
+    set_lids(spec.get("lid", LID))
+    brows = spec.get("brows", "calm")
+    brows = dict(zip("LR", (brows, brows) if isinstance(brows, str) else brows))
     for k in ("closed", "open", "worried"):
         for n in ("head", "fur_head", "mouth", "teeth", "tongue"):
             if f"{n}_{k}" in bpy.data.objects:
                 show(f"{n}_{k}", k == mouth)
     for tag in "LR":
-        for k in ("open", "shut"):
-            show(f"lid_{k}.{tag}", (k == "shut") == shut)
-            show(f"lash_{k}.{tag}", (k == "shut") == shut)
         for k in ("calm", "worried", "raised"):
-            show(f"brow_{k}.{tag}", k == spec.get("brows", "calm"))
+            show(f"brow_{k}.{tag}", k == brows[tag])
         gx, gz = spec.get("eyes", (0, 0))
         c = Vector(EYE * V(1 if tag == "L" else -1, 1, 1))
         for part in ("iris", "pupil", "glint"):

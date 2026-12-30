@@ -14,13 +14,13 @@ from .visemes_vi import to_units
 
 # Mouth shapes: open (0..1.2), w (half width), lift (how far the corners rise), purse (lips forward), tongue, bite
 SHAPES = {
-    "rest":   dict(open=0.0, w=0.46, lift=0.20, purse=0.0, tongue=0.0, bite=0.0),
-    "MBP":    dict(open=0.0, w=0.40, lift=0.11, purse=0.2, tongue=0.0, bite=0.0),
+    "rest":   dict(open=0.0, w=0.41, lift=0.155, purse=0.0, tongue=0.0, bite=0.0),
+    "MBP":    dict(open=0.0, w=0.36, lift=0.08, purse=0.2, tongue=0.0, bite=0.0),
     "slight": dict(open=0.34, w=0.36, lift=0.12, purse=0.0, tongue=0.0, bite=0.0),
-    "A":      dict(open=1.15, w=0.35, lift=0.11, purse=0.0, tongue=0.2, bite=0.0),
+    "A":      dict(open=1.0, w=0.33, lift=0.09, purse=0.0, tongue=0.2, bite=0.0),
     "O":      dict(open=0.95, w=0.235, lift=-0.045, purse=0.8, tongue=0.0, bite=0.0),
     "U":      dict(open=0.58, w=0.165, lift=-0.035, purse=1.0, tongue=0.0, bite=0.0),
-    "E":      dict(open=0.55, w=0.44, lift=0.19, purse=0.0, tongue=-0.6, bite=0.0),
+    "E":      dict(open=0.48, w=0.40, lift=0.14, purse=0.0, tongue=-0.6, bite=0.0),
     "FV":     dict(open=0.26, w=0.33, lift=0.08, purse=0.0, tongue=0.0, bite=1.0),
 }
 SHAPES["mid"] = {k: (SHAPES["A"][k] + SHAPES["slight"][k]) / 2 for k in SHAPES["A"]}      # â, ơ

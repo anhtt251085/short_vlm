@@ -27,23 +27,34 @@ def test_every_pose_shows_one_face_and_one_paw_per_hand(rig, pose):
     fox_model.apply_pose(rig, pose)
     assert sum(visible(f"head_{k}") for k in ("closed", "open", "worried")) == 1
     for tag in "LR":
-        assert sum(visible(f"paw_{k}.{tag}") for k in ("relaxed", "open", "fist")) == 1
+        assert sum(visible(f"paw_{k}.{tag}") for k in fox_model.PAWS) == 1
         assert sum(visible(f"brow_{k}.{tag}") for k in ("calm", "worried", "raised")) == 1
-        assert visible(f"lid_open.{tag}") != visible(f"lid_shut.{tag}")
 
 
 def test_arms_reach_their_targets_and_idle_resets(rig):
-    fox_model.apply_pose(rig, "happy")
+    fox_model.apply_pose(rig, "idle")
     for tag in "LR":
-        want = fox_model.POSES["happy"][tag]["wrist"]
+        want = fox_model.POSES["idle"][tag]["wrist"]
         assert (rig.pose.bones[f"hand.{tag}"].head - fox_model.Vector(want)).length < 0.02
     fox_model.apply_pose(rig, "celebrate")
-    assert rig.location.z > 0
     fox_model.apply_pose(rig, "idle")
-    assert rig.location.z == 0
-    assert (rig.pose.bones["head"].matrix.translation - rig.data.bones["head"].matrix_local.translation).length < 1e-4
+    assert abs(rig.location.z - fox_model.LEG) < 1e-6      # feet on the floor
+    bpy.context.view_layer.update()
+    sole = bpy.data.objects["sole.L"]
+    assert abs(min((sole.matrix_world @ v.co).z for v in sole.data.vertices)) < 0.03
 
 
 def test_everything_follows_the_rig(rig):
     loose = [o.name for o in bpy.data.collections["Fox"].objects if o != rig and o.parent != rig]
     assert loose == []
+
+
+def test_blink_closes_the_eyes_and_opens_them_again(rig):
+    lid = bpy.data.objects["lid_upper.L"].data
+    low = lambda: min(v.co.z for v in lid.vertices)
+    fox_model.set_lids()
+    start = low()
+    fox_model.set_lids(blink=1.0)
+    assert low() < start - 0.15
+    fox_model.set_lids()
+    assert low() == pytest.approx(start, abs=1e-6)

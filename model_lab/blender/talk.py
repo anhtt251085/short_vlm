@@ -84,6 +84,7 @@ class Face:
                     fm.show(f"{n}_{k}", False)
         for o in (self.head, self.fur, self.teeth):
             fm.show(o.name, True)
+        self.lid = fm.LID
         self.n = len(self.line.data.splines[0].points)
         # Where the lip surface is, for placing the closed-mouth line
         gx = np.linspace(-0.5, 0.5, 41)
@@ -135,23 +136,7 @@ class Face:
 
     def blink(self, b):
         """b: 0 eyes open, 1 closed."""
-        u = np.linspace(-1.75, 1.75, 40)
-        for tag, s in (("L", 1), ("R", -1)):
-            c = fm.EYE * fm.V(s, 1, 1)
-            lo = 0.84 + (-1.0 - 0.84) * b
-            curve = -0.95 + 1.15 * b
-            edge = np.minimum(lo + curve * (u / 1.75) ** 2, 1.55)
-            v = []
-            for k in np.linspace(0, 1, 16):
-                el = edge + (1.6 - edge) * k
-                v.append(c + (fm.EYE_R + 0.016) * np.c_[np.sin(u) * np.cos(el), -np.cos(u) * np.cos(el), np.sin(el)])
-            self.put(bpy.data.objects[f"lid_open.{tag}"], np.concatenate(v))
-            j = u[4:36]
-            el = np.maximum(edge[4:36], -0.42 + 0.10 * j ** 2)
-            r = fm.EYE_R + 0.026
-            lash = c + r * np.c_[np.sin(j) * np.cos(el), -np.cos(j) * np.cos(el), np.sin(el)]
-            for q, a in zip(bpy.data.objects[f"lash_open.{tag}"].data.splines[0].points, lash):
-                q.co = (*map(float, a), 1)
+        fm.set_lids(self.lid, b)
 
 
 # ------------------------------------------------------------------ performance
@@ -168,12 +153,14 @@ def gesture(t, parts):
 def body(arm, t, g):
     """Small head moves, with the hand raised by g (0..1)."""
     rest = {s: fm.POSES["idle"][s] for s in "LR"}
-    up = dict(wrist=(1.14, -1.30, 4.05), pole=(2.0, 0.4, 3.2), fingers=(0.34, -0.45, 0.65), palm=(-0.35, -0.85, 0.45))
-    left = {k: mix(rest["L"][k], up[k], g) for k in ("wrist", "pole", "fingers", "palm")}
-    left["wrist"] = tuple(np.array(left["wrist"]) + np.array((0, 0, 0.03 * math.sin(t * 5) * g)))
-    left["paw"] = "open" if g > 0.45 else "relaxed"
+    up = {s: fm.POSES["explain"][s] for s in "LR"}
+    arms = {}
+    for side in "LR":
+        arms[side] = {k: mix(rest[side][k], up[side][k], g) for k in ("wrist", "pole", "fingers", "palm")}
+        arms[side]["paw"] = (up if g > 0.45 else rest)[side]["paw"]
+    arms["L"]["wrist"] = tuple(np.array(arms["L"]["wrist"]) + np.array((0, 0, 0.03 * math.sin(t * 5) * g)))
     fm.POSES["_talk"] = dict(
-        L=left, R=rest["R"], mouth="open",
+        **arms, mouth="open", brows=("raised", "calm") if g > 0.5 else "calm",
         head=(2.0 * math.sin(t * 3.1) - 6 * g * (1 - g), 2.5 * math.sin(t * 1.7 + 0.5), 3.0 * math.sin(t * 1.3) + 2 * g))
     fm.apply_pose(arm, "_talk")
 
@@ -209,7 +196,7 @@ def main():
         sc, arm = setup(a.blend, (300, 300), a.samples)
         fm.apply_pose(arm, "idle")
         face = Face()
-        render_fox.aim(sc.camera, 0, (0, 0, 6.3), 9.0)
+        render_fox.aim(sc.camera, 0, (0, 0, 6.15 + fm.LEG), 9.0)
         for i, name in enumerate(["rest", "slight", "A", "O", "U", "E", "FV", "MBP", "blink_half", "blink"]):
             face.mouth(vec(name if name in SHAPES else "rest"))
             face.blink({"blink_half": 0.5, "blink": 1.0}.get(name, 0.0))
@@ -236,7 +223,7 @@ def main():
         body(arm, t, gesture(t, parts))
         face.mouth(track[i])
         face.blink(max(float(np.interp(t, [b - .08, b, b + .03, b + .14], [0, 1, 1, 0])) for b in blinks))
-        render_fox.aim(sc.camera, -4, (0.05, 0, 5.05), 18.5)
+        render_fox.aim(sc.camera, -4, (0.05, 0, 5.05 + fm.LEG), 18.5)
         f = frames / f"{i:04d}.png"
         sc.render.filepath = str(f)
         bpy.ops.render.render(write_still=True)

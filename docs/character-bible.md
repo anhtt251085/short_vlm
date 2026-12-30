@@ -47,6 +47,12 @@ Each character adds one or two details so viewers can tell them apart instantly,
   - `fox_expressions.webp`: calm smile, excited, surprised, thinking, concerned, proud
   - `fox_turnaround_final.webp` and `fox_talking_final.webp`: **the official references.** Turnaround with the rounder official face, and an 8-shape talking set with the eyes on the camera in every frame. These supersede the earlier turnaround and mouth sheets
 - **3D model:** `model_lab/blender/` builds and renders the Fox in Blender with the six story poses. Renders are in `assets/character/fox_3d/`. Still missing: the full talking set and smooth blinks
+- **Version 2 look (smart, not just cute), used by the 3D model and all videos.** Where it differs from the sheets, this wins:
+  - relaxed upper eyelids that cover the top of the iris, focused gaze, slim brows; one brow lifts when making a point
+  - slimmer face with a longer muzzle, visible neck, broader shoulders, tailored suit, slimmer glasses
+  - dark brown paws, like a real fox, with separate fingers
+  - calm closed smile; body language is steepled hands, raised index finger, open palm, thumbs-up
+  - limit: brows and lids must never go low enough to look sly
 - **Face to standardise:** the turnaround face is slightly narrower and older-looking than the rounder face in the mouth and expression sheets. Use the rounder face as the canonical one, and ask the 3D artist to match it
 - **Rules:** foxes are often seen as sly, so this fox is always open and honest. No smirks or side-eyes, and never "trick the customer" stories. Keep it clearly different from well-known film foxes: no green shirts or loose ties
 

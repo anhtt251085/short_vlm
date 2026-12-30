@@ -110,7 +110,7 @@ def main():
         fox_model.apply_pose(arm, pose)
         for view in a.views:
             lift = fox_model.POSES[pose].get("lift", 0) * 0.5
-            aim(sc.camera, VIEWS[view], (0, 0, 6.3) if a.closeup else (0, 0, 3.95 + lift), 10.0 if a.closeup else 22.5)
+            aim(sc.camera, VIEWS[view], (0, 0, 6.15 + fox_model.LEG) if a.closeup else (0, 0, 4.1 + lift), 9.0 if a.closeup else 24.0)
             f = out / f"fox_{pose}_{view}{'_close' if a.closeup else ''}.png"
             sc.render.filepath = str(f)
             bpy.ops.render.render(write_still=True)
