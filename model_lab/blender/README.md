@@ -11,7 +11,7 @@ python render_fox.py render --blend out/fox.blend --out out --poses idle happy -
 
 - `build` writes `fox.blend` (about 135 MB with full fur, so it is not in git; use `--density 0.4` for a lighter file) and `fox.glb`.
 - `render` options: `--poses`, `--views front three_quarter side back`, `--closeup`, `--size W H`, `--samples`, `--background '#F3E9DC'` or `none` for transparent.
-- Renders on the CPU. A 768 x 1024 image takes roughly a minute on 4 cores.
+- Renders on the CPU. A 768 x 1024 image takes a few minutes on 4 cores. Each render job needs about 4.5 GB of memory at full density, so run at most two at once on a 16 GB machine.
 
 | File | What it holds |
 |---|---|
