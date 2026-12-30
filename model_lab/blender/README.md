@@ -18,11 +18,23 @@ python render_fox.py render --blend out/fox.blend --out out --poses idle happy -
 | `fox_model.py` | Colours, materials, every body part, the skeleton, and the six story poses (`POSES`) |
 | `sdf.py` | Smooth volume modelling (blend shapes together, then mesh them) |
 | `render_fox.py` | Studio lights, camera, command line, GLB export |
+| `talk.py` | Talking: 8 mouth shapes that blend, eyelids, lip-sync, head and hand movement |
+
+## Talking
+
+```bash
+python talk.py sheet --blend out/fox.blend --out out                       # the 8 mouth shapes
+python talk.py clip --blend out/fox.blend --out out --audio line.wav       # frames for the test line
+ffmpeg -framerate 24 -i out/frames/%04d.png -i line.wav -pix_fmt yuv420p -c:a aac out/fox_talk.mp4
+```
+
+`line.wav` is a 16-bit recording of the line. `--part 0 2` and `--part 1 2` split the frames between two processes. Expect about 10 seconds per frame at 480 x 854 with `--density 0.45`.
 
 **Rig:** 16 bones (root, chest, head, tail, arms, legs). Faces and paws are swappable parts: 3 mouths, 2 eyelid states, 3 brow shapes, 3 paws per hand.
 
 **Known limits**
-- No lip-sync yet: 3 mouth shapes, against the 8 in `fox_talking_final.webp`.
-- Eyelids and mouths switch between shapes; they do not blend, so there is no smooth blink.
+- Lip-sync works in rendered clips only. The mouth is warped by `talk.py` for each frame, so the saved `.blend` and the GLB do not contain the 8 shapes.
+- Each new line needs its syllables written as mouth shapes (`SYLLABLES` in `talk.py`); there is no automatic text-to-mouth step yet.
+- The six still poses switch between fixed mouths and eyelids; only talking clips blend and blink.
 - The torso and tail are each one rigid piece, and the paws have no finger bones.
 - The GLB has the solid hair and coloured body but no fur strands, which are Blender-only. It holds the idle face and paws only.
