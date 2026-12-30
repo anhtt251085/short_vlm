@@ -22,6 +22,7 @@ python render_fox.py render --blend out/fox.blend --out out --poses idle happy -
 **Rig:** 16 bones (root, chest, head, tail, arms, legs). Faces and paws are swappable parts: 3 mouths, 2 eyelid states, 3 brow shapes, 3 paws per hand.
 
 **Known limits**
+- Look: the cheek points end in small round knobs instead of fur tufts, the upper teeth stick out past the lip from the side, and the hair strands are coarser than the concept.
 - No lip-sync yet: 3 mouth shapes, against the 8 in `fox_talking_final.webp`.
 - Eyelids and mouths switch between shapes; they do not blend, so there is no smooth blink.
 - The torso and tail are each one rigid piece, and the paws have no finger bones.
