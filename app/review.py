@@ -10,14 +10,12 @@ import os
 import re
 import subprocess
 import tempfile
-import unicodedata
 import wave
-from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 
-from . import llm
+from . import listen, llm
 from .cast import CAST, matches
 from .qa import check_video
 from .schemas import Check, Episode
@@ -69,39 +67,6 @@ def check_script(ep: Episode) -> list[Check]:
 
 # ------------------------------------------------------------------ does the voice say the right words?
 
-@lru_cache(maxsize=1)
-def _listener():
-    from faster_whisper import WhisperModel
-    return WhisperModel(os.environ.get("LISTEN_MODEL", "small"), compute_type="int8", cpu_threads=4)
-
-
-def _plain(text: str, language: str = "vi") -> list[str]:
-    """Lower-case words, with numbers written out the way they are said."""
-    if language == "vi":
-        from .presenter import read_aloud
-        text = read_aloud(text)
-    return re.findall(r"\w+", unicodedata.normalize("NFC", text).lower())
-
-
-def compare(said: str, wanted: str, language: str = "vi") -> tuple[float, list[str]]:
-    """Share of the wanted words that were heard, in order, and the ones that were not."""
-    a, b = _plain(wanted, language), _plain(said, language)
-    table = np.zeros((len(a) + 1, len(b) + 1), int)
-    for i in range(len(a) - 1, -1, -1):
-        for j in range(len(b) - 1, -1, -1):
-            table[i, j] = table[i + 1, j + 1] + 1 if a[i] == b[j] else max(table[i + 1, j], table[i, j + 1])
-    i = j = 0
-    missed = []
-    while i < len(a):
-        if j < len(b) and a[i] == b[j]:
-            i, j = i + 1, j + 1
-        elif j < len(b) and table[i, j + 1] >= table[i + 1, j]:
-            j += 1
-        else:
-            missed.append(a[i]); i += 1
-    return (1 - len(missed) / len(a) if a else 1.0), missed
-
-
 def check_voice(ep: Episode, video: Path) -> Check | None:
     """Writes down what it hears and compares it with the script. Optional: needs faster-whisper."""
     try:
@@ -109,13 +74,13 @@ def check_voice(ep: Episode, video: Path) -> Check | None:
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(video), "-ac", "1", "-ar", "16000", f"{tmp}/a.wav"], check=True, stdin=subprocess.DEVNULL)
             with wave.open(f"{tmp}/a.wav") as w:
                 sound = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(np.float32) / 32768
-        heard = " ".join(s.text for s in _listener().transcribe(sound, language=ep.language)[0])
+        heard = listen.hear(sound, ep.language)
     except ImportError:
         return None
     except Exception:
         log.exception("The listening check failed")
         return Check(name="Voice says the script", ok=False, level="look", detail="The listening check did not run. Please listen yourself.")
-    share, missed = compare(heard, " ".join(b.voiceover for b in ep.brief.beats), ep.language)
+    share, missed = listen.compare(heard, " ".join(b.voiceover for b in ep.brief.beats), ep.language)
     note = f"{share:.0%} of the words were recognised." + (f" Listen for: {', '.join(dict.fromkeys(missed[:12]))}" if missed else "")
     return Check(name="Voice says the script", ok=share >= 0.9, level="must" if share < 0.7 else "look", detail=note)
 

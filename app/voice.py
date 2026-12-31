@@ -16,10 +16,13 @@ from pathlib import Path
 
 import numpy as np
 
+from . import listen
+
 # The Fox: chosen from twelve built-in men for a deep pitch (109 Hz) and clear words
 VOICE = os.environ.get("FOX_VOICE", "Phạm Tuyên")
 RATE = 48000
 LOUDNESS = 0.11                       # average level of the spoken parts
+TAKES = 3                             # tries per line
 log = logging.getLogger(__name__)
 _one_at_a_time = threading.Lock()
 
@@ -45,16 +48,33 @@ def plausible(seconds: float, text: str) -> bool:
     return n / 9 <= seconds <= n / 1.6 + 1.5
 
 
+def best_take(text: str, lang: str, voice: str) -> np.ndarray:
+    """Speak a line. If the length is wrong or the listener misses a word, try again, and keep the clearest take."""
+    best, most = None, -1.0
+    for _ in range(TAKES):
+        a = np.asarray(_model().infer(text, voice=voice), np.float32).ravel()
+        share = 1.0
+        if not plausible(len(a) / RATE, text):
+            share = 0.0
+        elif listen.available():
+            try:
+                share, _missed = listen.compare(listen.hear(a[::3], lang), text, lang)
+            except Exception:
+                log.exception("The listener failed; this take is kept")
+        if share > most:
+            best, most = a, share
+        if share == 1:
+            break
+    if most < 0.8:
+        log.warning("No clear take (%.0f%%): %s", most * 100, text)
+    return best
+
+
 def make_voice(text: str, lang: str, out: Path, voice: str | None = None) -> Path | None:
     """Speak the text into a WAV file next to `out`. Returns None if the voice is unavailable."""
     try:
         with _one_at_a_time:
-            for _ in range(3):
-                a = np.asarray(_model().infer(text, voice=voice or VOICE), np.float32).ravel()
-                if plausible(len(a) / RATE, text):
-                    break
-            else:
-                log.warning("Voice length does not fit the text: %s", text)
+            a = best_take(text, lang, voice or VOICE)
         out = out.with_suffix(".raw.wav")
         with wave.open(str(out), "wb") as w:
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE)

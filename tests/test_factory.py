@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 os.environ.setdefault("DATA_DIR", str(Path(__file__).resolve().parent.parent / "data-test"))
 os.environ.pop("ANTHROPIC_API_KEY", None)
 
-from app import factory, llm, publish, review, store, writer  # noqa: E402
+from app import factory, listen, llm, publish, review, store, writer  # noqa: E402
 from app.cast import CAST, choose, choose_outfit, matches  # noqa: E402
 from app.main import app  # noqa: E402
 from app.schemas import Brief, Check, Episode, EpisodeIn, Post  # noqa: E402
@@ -193,10 +193,20 @@ def test_new_numbers_and_missing_sources_are_pointed_out():
 
 
 def test_listening_check_names_the_missed_words():
-    share, missed = review.compare("xin chào các bạn hôm nay trời đẹp", "Xin chào các bạn, hôm nay trời rất đẹp!")
+    share, missed = listen.compare("xin chào các bạn hôm nay trời đẹp", "Xin chào các bạn, hôm nay trời rất đẹp!")
     assert missed == ["rất"] and share == pytest.approx(8 / 9)
-    assert review.compare("", "một hai")[0] == 0
-    assert review.compare("dành 10 phút, ghi 3 việc", "dành mười phút, ghi ba việc") == (1, [])
+    assert listen.compare("", "một hai")[0] == 0
+    assert listen.compare("dành 10 phút, ghi 3 việc", "dành mười phút, ghi ba việc") == (1, [])
+
+
+def test_unclear_lines_are_spoken_again(monkeypatch):
+    import numpy as np
+    from app import voice
+    takes, heard = iter([1, 2, 3]), {1: "xin chao", 2: "xin chào bạn", 3: "xin chào"}
+    monkeypatch.setattr(voice, "_model", lambda: type("M", (), {"infer": lambda self, text, voice: np.full(48000, next(takes), np.float32)})())
+    monkeypatch.setattr(listen, "available", lambda: True)
+    monkeypatch.setattr(listen, "hear", lambda a, lang: heard[int(a[0])])
+    assert voice.best_take("Xin chào bạn!", "vi", "x")[0] == 2 and next(takes) == 3
 
 
 def test_ai_approves_only_when_the_owner_allows_it(monkeypatch):

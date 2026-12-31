@@ -366,7 +366,9 @@ def head_colour(p, m=MOUTHS["closed"]):
     c = makeup(fur_pattern(x, p[:, 1], p[:, 2]), x, p[:, 1], p[:, 2], m)
     if m[0] > 0.02:
         q = p.copy(); q[:, 0] = x
-        k = smoothstep(0.024, 0.060, -muzzle_sdf(q, m))[:, None]
+        k = smoothstep(0.024, 0.060, -muzzle_sdf(q, m))
+        up, lo = lips(x, m)                       # the walls in the corners are shallow, but they are inside as well
+        k = np.maximum(k, smoothstep(0.002, 0.016, np.minimum(up - p[:, 2], p[:, 2] - lo)) * (x < m[1]) * (p[:, 1] < -0.7))[:, None]
         c = c + (lin("#5E1414") - c) * k
     return c
 
@@ -575,7 +577,7 @@ def lid_colour(which):
         k = np.repeat(np.linspace(0, 1, 16), 40)[:, None]
         c = lin(LOOK.shadow) * (0.75 + 0.6 * k)
     if LOOK.face == "clouded" and which == "lower":
-        c = 0.35 * c + 0.60 * PALE
+        c = 0.72 * c + 0.22 * PALE                 # close to the fur around it; a pale lid looks like a bag under the eye
     return c
 
 

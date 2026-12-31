@@ -37,9 +37,15 @@ def sentences(text: str) -> list[str]:
     return [s.strip(" -•\t") for s in re.split(r"(?<=[.!?…])\s+|\n+", text.strip()) if s.strip(" -•\t")]
 
 
-def headline(sentence: str, most: int = 46) -> str:
-    """A short on-screen line: the first clause, cut between words."""
-    s = re.split(r"[,;:.!…–]\s|[.!…]$", sentence.strip())[0].strip()
+def headline(sentence: str, most: int = 46, least: int = 16) -> str:
+    """A short on-screen line: whole clauses from the start until it says something, cut between words if too long."""
+    clauses = re.split(r"(?<=[,;:.!?…–])\s+", sentence.strip())
+    s = clauses[0]
+    for c in clauses[1:]:
+        if len(s) >= least or s[-1] in ".!?…":
+            break
+        s = f"{s} {c}"
+    s = s.rstrip(" ,;:.!…–")
     if len(s) <= most:
         return s
     out = ""
@@ -95,10 +101,10 @@ def plain_script(ep: Episode) -> Brief:
         v = visual(s, i, False, used)
         used.append(v.prop)
         beats.append(Beat(on_screen=headline(sentences(s)[0]), voiceover=s, visual=v))
-    beats.append(Beat(on_screen=cta if len(cta) <= 60 else headline(cta), voiceover=cta, visual=visual("", 0, True, used)))
+    beats.append(Beat(on_screen=f"Theo dõi {c.name} nhé!" if ep.language == "vi" else f"Follow {c.name}!", voiceover=cta, visual=visual("", 0, True, used)))
     if left:
         log.warning("The story is too long; %d parts were left out", len(left))
-    return Brief(hook=headline(scenes[0], 90), beats=beats, cta=cta, caption=ep.title or headline(scenes[0], 90), hashtags=list(c.hashtags))
+    return Brief(hook=headline(scenes[0], 90, 30), beats=beats, cta=cta, caption=ep.title or headline(scenes[0], 90, 30), hashtags=list(c.hashtags))
 
 
 SCRIPT = llm.obj(
