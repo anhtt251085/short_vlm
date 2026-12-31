@@ -37,7 +37,7 @@ def sentences(text: str) -> list[str]:
     return [s.strip(" -•\t") for s in re.split(r"(?<=[.!?…])\s+|\n+", text.strip()) if s.strip(" -•\t")]
 
 
-def headline(sentence: str, most: int = 34, least: int = 16) -> str:
+def headline(sentence: str, most: int = 56, least: int = 16) -> str:
     """A short on-screen line: whole clauses from the start until it says something, cut between words if too long."""
     clauses = re.split(r"(?<=[,;:.!?…–])\s+", sentence.strip())
     s = clauses[0]
