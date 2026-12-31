@@ -100,7 +100,9 @@ SKIRTED = tuple(f"torso_{q}" for q in ("aodai", "dress", "king", "mandarin", "an
 @lru_cache(maxsize=512)
 def part(look, name, colour=""):
     """One picture, with its origin: the hip for clothes, the wrist for hands, the middle of the head for faces."""
-    a = _load(FILES / look / f"{name}.webp")
+    a = _load(FILES / look / f"{'torso_coat' if name == 'over_scarf' else name}.webp")
+    if name == "over_scarf":                                        # the scarf of the coat by itself, for any other clothes
+        a = np.concatenate([a[..., :3], a[..., 3:] * np.clip((a[..., 1:2] - np.maximum(a[..., :1], a[..., 2:3]) - 40) / 24, 0, 1)], -1)
     if colour:
         c = a[..., :3]
         green = np.clip((c[..., 1] - np.maximum(c[..., 0], c[..., 2])) / 48, 0, 1)[..., None]
@@ -452,7 +454,7 @@ class Actor:
                 mouth = speech[(beat * 5 + beat // 3 + int(self.seed)) % len(speech)]
         return shut or eyes, mouth
 
-    def draw(self, frame, base, action, feeling, t, since, talking=False, thing=None):
+    def draw(self, frame, base, action, feeling, t, since, talking=False, thing=None, scarf=""):
         """base takes metres (x right, y up, floor at 0, facing right) to the frame's pixels. thing: a picture to hold."""
         k, f = self.k, FEELINGS[feeling]
         p = pose(action, t, since, self.seed, thing is not None)
@@ -536,6 +538,8 @@ class Actor:
                 self._put(frame, part(self.id, name), head, 1.0)
         if self.outfit in ("aodai", "coat", "king", "mandarin", "ancient"):
             self._put(frame, part(self.id, f"over_{self.outfit}", self.colour), upper, 1.0)
+        if scarf and not k.child and not p.flat and self.outfit != "coat":
+            self._put(frame, part(self.id, "over_scarf", COLOURS[scarf]), upper, 1.0)
         if p.thing_first:
             held()
         for name, x, z in p.after if action not in ("write", "sit", "work") else []:

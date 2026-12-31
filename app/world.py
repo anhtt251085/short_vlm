@@ -133,6 +133,11 @@ SHADES = {"green": "xanh lá|xanh lục|xanh rêu|green", "navy": "xanh đen|xan
           "orange": "cam|orange", "yellow": "vàng|yellow", "purple": "tím|purple", "pink": "hồng|pink", "grey": "xám|ghi|grey|gray", "white": "trắng|white"}
 
 
+def scarf_worn(text: str) -> bool:
+    """Do the words put a scarf round somebody's neck, or only name it?"""
+    return bool(re.search(r"\b(?:quàng|choàng|đeo|vẫn)\b[^.!?]*\bkhăn\b|\bkhăn\b[^.!?]*(?:\bcổ\b|\bvẫn\b)|\b(?:wears?|wearing|wore)\b[^.!?]*\bscarf\b", unicodedata.normalize("NFC", text).lower()))
+
+
 def dyes(text: str) -> dict[str, str]:
     """The colour that the words give to each thing."""
     text, out = unicodedata.normalize("NFC", text).lower(), {}

@@ -604,6 +604,7 @@ def film(brief: Brief, scenes, times, track, sound, parts, has_voice, image=None
 
     told = world.dyes(" . ".join(b.voiceover for b in brief.beats))
     here_told = [world.dyes(s["beat"].voiceover) for s in scenes]
+    scarved = [world.scarf_worn(s["beat"].voiceover) for s in scenes]
     dyed = lambda i, name: here_told[i].get(name) or told.get(name, "")            # the colour of a thing, as this scene or the story says
 
     @lru_cache(maxsize=64)
@@ -654,7 +655,11 @@ def film(brief: Brief, scenes, times, track, sound, parts, has_voice, image=None
                 actors.shadow(frame, base[0, 2] + shift * base[0, 0], base[1, 2] + 6, px * 0.62)
         loud = level[k] > 0.06 or not has_voice
         for a in sorted(here, key=lambda a: -here.index(a)):                       # the first person is in front
-            dressed(a.who.lower(), a.wears, a.colour).draw(frame, turned[a.who], a.action, a.feeling, t, since, a.action in ("talk", "greet") and loud, thing(a.holds, dyed(i, a.holds)) if a.holds else None)
+            coat = (a.wears or roles[a.who.lower()][1].outfit) == "coat"
+            scarf = (dyed(i, "scarf") or "red") if a is here[0] and scarved[i] and not coat else ""
+            held = "" if scarf and a.holds == "scarf" else a.holds
+            dressed(a.who.lower(), a.wears, coat and told.get("scarf") or a.colour).draw(
+                frame, turned[a.who], a.action, a.feeling, t, since, a.action in ("talk", "greet") and loud, thing(held, dyed(i, held)) if held else None, scarf)
         im = scenery.drift(Image.fromarray(scenery.grade(frame, k)), k)
         teller(im, k)
         return im

@@ -160,3 +160,20 @@ def test_a_dyed_thing_shows_that_colour(name):
     assert (a[..., 3] == b[..., 3]).all() and changed.sum() > .3 * (a[..., 3] > 200).sum()
     r, _, blue, _ = b[changed].mean(0)
     assert blue > r + 40
+
+
+def test_a_scarf_is_worn_when_the_words_say_so():
+    from app import world
+    assert all(map(world.scarf_worn, ["Lan quàng khăn cam đi dạo phố.", "Mặc áo dài đỏ, khăn cam vẫn ở cổ.", "She wears a red scarf."]))
+    assert not any(map(world.scarf_worn, ["Lan nhận ra mình có chiếc khăn lụa màu cam.", "Lan vẫn vui. Khăn rất đẹp."]))
+
+
+@pytest.mark.parametrize("look", list(LOOKS))
+def test_a_scarf_goes_with_any_clothes(look):
+    base = np.array([[590., 0, 540], [0, -590., 1500], [0, 0, 1]])
+    def paint(scarf):
+        f = np.full((1920, 1080, 3), 200, np.uint8)
+        actors.Actor(look, "aodai", "blue").draw(f, base, "stand", "happy", 1.0, 1.0, scarf=scarf)
+        return f.astype(int)
+    changed = (np.abs(paint("orange") - paint("")).sum(-1) > 60).sum()
+    assert changed == 0 if LOOKS[look].child else changed > 3000
