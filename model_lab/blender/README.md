@@ -24,6 +24,7 @@ python render_fox.py render --blend out/fox.blend --out out --poses idle happy -
 | `objects.py` | 55 things people talk about |
 | `kit.py` | Building blocks for sets and objects: boxes, turned shapes, tubes, cloth, text |
 | `scene.py` | A test of real 3D shots: the character inside a room, with its light, a moving camera, and acting keys |
+| `trio.py` | The worldwide cast: Pip the penguin, Otto the octopus (with costumes), and Miso the cat; three looks each |
 | `talk.py` | Talking: 8 mouth shapes that blend, eyelids, lip-sync, head and hand movement |
 
 ## Talking
