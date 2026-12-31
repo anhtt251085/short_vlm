@@ -1,4 +1,4 @@
-# Character Bible (v0.4): the cast
+# Character Bible (v0.5): the cast
 
 Purpose: a fixed cast of presenters, each owning one field. Every picture, video, and script must follow this document.
 
@@ -111,6 +111,25 @@ Each pose needs at least 20 consistent images or clips per character for trainin
 | happy | good result | both fists at chest height, eyes closed, big smile |
 | worried | problem statement | both hands on cheeks, raised brows, open mouth |
 | celebrate | call to action, ending | jumping, both fists raised, big open smile |
+
+### Places and things
+
+The set follows the words of the story: a café when the story is in a café, an old street in the evening when it says so. When the words name no place, the character is at home:
+
+| Character | Home set |
+|---|---|
+| Cáo | office |
+| Xu | home |
+| Mực | studio |
+| Bông | classroom |
+| Nghé | village |
+| Vằn | gym |
+| Gấm | wardrobe |
+
+- There are 19 places, each by day and by night, and 63 things. A thing appears when its word is spoken; the important ones fill the screen for a moment.
+- The character stays the sharpest and brightest part of the picture. Sets are softer, and nothing important sits behind the head.
+- Sets look Vietnamese where it matters: lanterns, market stalls, bamboo, a citadel gate, shop signs in Vietnamese.
+- People in a story are named and spoken about. They are not shown acting.
 
 ## 5. Consistency checklist (per character)
 

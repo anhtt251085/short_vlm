@@ -42,7 +42,7 @@ def get(eid: str) -> Episode:
 
 
 def _save(ep: Episode) -> Episode:
-    ep.updated_at = now()
+    ep.updated_at = datetime.now(timezone.utc).isoformat(timespec="milliseconds")     # fine enough to tell two quick changes apart
     write_file(EPISODES / f"{ep.id}.json", ep.model_dump_json(indent=1))
     return ep
 
