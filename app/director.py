@@ -66,7 +66,7 @@ BAD = "không, chưa, chẳng, vắng, lo, buồn, mệt, sai, nợ, lỗ, đau,
 VIEWER = "bạn, hãy, đừng, nhé, chúng ta, mọi người, you, your, let's".split(", ")
 ALONE = {"sleep", "type", "write"}                    # these need the room to themselves
 HELD = {"give", "carry", "sit", "work", "write", "stand", "walk"}
-TOO_BIG = {"house", "scooter", "customer", "sun", "moon", "speech", "question", "chart_up", "robot", "globe", "rocket", "calendar", "cart", "warning", "shield", "scales", "megaphone", "clock", "target", "trophy", "sprout", "card", "lightbulb", "checklist", "heart", "coins"}
+TOO_BIG = {"boat", "dragon", "house", "scooter", "customer", "sun", "moon", "speech", "question", "chart_up", "robot", "globe", "rocket", "calendar", "cart", "warning", "shield", "scales", "megaphone", "clock", "target", "trophy", "sprout", "card", "lightbulb", "checklist", "heart", "coins"}
 AT_PLACE = {"cafe": "coffee", "kitchen": "vegetables", "warehouse": "parcel", "market": "vegetables", "shop": "gift", "classroom": "book", "library": "book", "office": "laptop"}
 
 

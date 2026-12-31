@@ -21,7 +21,7 @@ python render_fox.py render --blend out/fox.blend --out out --poses idle happy -
 | `sprites.py`, `props.py` | The picture library the app builds videos from |
 | `sets.py` | Lights, camera, and pictures of the 21 places, by day and in the evening |
 | `premium.py` | The places themselves: rooms and outdoor scenes with real materials, window views, lamps, and plants |
-| `objects.py` | 53 things people talk about |
+| `objects.py` | 55 things people talk about |
 | `kit.py` | Building blocks for sets and objects: boxes, turned shapes, tubes, cloth, text |
 | `talk.py` | Talking: 8 mouth shapes that blend, eyelids, lip-sync, head and hand movement |
 

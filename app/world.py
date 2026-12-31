@@ -101,6 +101,8 @@ OBJECTS = {
     "conical_hat": ("Nón lá", 2, "nón lá, chiếc nón, nông dân, farmer"),
     "lantern": ("Lantern", 2, "đèn lồng, lồng đèn, trung thu, lễ hội, hội an, lantern, festival"),
     "drum": ("Bronze drum", 2, "trống đồng, đông sơn, bronze drum"),
+    "boat": ("Old boat", 2, "thuyền, đoàn thuyền, thuyền rồng, con thuyền, chiến thuyền, boat, boats, ship, fleet"),
+    "dragon": ("Golden dragon", 2, "rồng, rồng vàng, con rồng, dragon"),
     "peach_blossom": ("Peach blossom", 2, "hoa đào, tết, mùa xuân, blossom, new year"),
     "scooter": ("Scooter", 2, "xe máy, xe, chạy xe, motorbike, scooter"),
     "suitcase": ("Suitcase", 2, "du lịch, vali, chuyến đi, travel, trip"),
@@ -123,6 +125,25 @@ def token(word: str) -> str:
 
 def _phrases(text):
     return [tuple(token(w) if w != "ai" else "ai" for w in p.split()) for p in text.replace("\n", " ").split(",") if p.strip()]
+
+
+# Things that take the colour the words give them: "khăn lụa màu cam", "a red dress"
+DYED = {"scarf": "khăn|scarf", "dress": "váy|đầm|dress", "ao_dai": "áo dài", "handbag": "túi xách|túi|handbag|bag"}
+SHADES = {"green": "xanh lá|xanh lục|xanh rêu|green", "navy": "xanh đen|xanh than|xanh navy|navy", "teal": "xanh ngọc|teal", "blue": "xanh dương|xanh lam|xanh biển|xanh|blue", "red": "đỏ|red",
+          "orange": "cam|orange", "yellow": "vàng|yellow", "purple": "tím|purple", "pink": "hồng|pink", "grey": "xám|ghi|grey|gray", "white": "trắng|white"}
+
+
+def dyes(text: str) -> dict[str, str]:
+    """The colour that the words give to each thing."""
+    text, out = unicodedata.normalize("NFC", text).lower(), {}
+    shade = "|".join(w for v in SHADES.values() for w in v.split("|"))
+    named = {w: k for k, v in SHADES.items() for w in v.split("|")}
+    for name, nouns in DYED.items():
+        after = re.search(rf"\b(?:{nouns})\b(?: (?!và\b|với\b|cùng\b|có\b)\w+){{0,2}}? (?P<c>{shade})\b", text)
+        before = re.search(rf"\b(?P<c>red|orange|yellow|green|teal|blue|navy|purple|pink|gr[ae]y|white)(?: \w+)? (?:{nouns})\b", text)
+        if m := after or before:
+            out[name] = named[m["c"]]
+    return out
 
 
 @lru_cache(maxsize=None)

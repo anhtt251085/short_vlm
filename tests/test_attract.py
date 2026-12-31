@@ -144,3 +144,19 @@ def test_numbers_written_as_words_count_as_given():
 def test_nobody_talks_with_closed_eyes():
     a = actors.Actor("man", "sport", "blue")
     assert {a.face("joy", t / 7, True, "shut") for t in range(40)} == {("shut", "smile")}
+
+
+def test_things_take_the_colour_of_the_words():
+    from app import world
+    assert world.dyes("Lan có chiếc khăn lụa màu cam. Trưa mặc váy xanh, tối mặc áo dài đỏ.") == {"scarf": "orange", "dress": "blue", "ao_dai": "red"}
+    assert world.dyes("She wore a red silk dress") == {"dress": "red"} and world.dyes("Lan mặc váy. Lá vàng rơi.") == {}
+
+
+@pytest.mark.parametrize("name", ["scarf", "dress", "ao_dai", "handbag"])
+def test_a_dyed_thing_shows_that_colour(name):
+    from app.scenery import thing
+    a, b = thing(name).astype(int), thing(name, "blue").astype(int)
+    changed = np.abs(a - b).sum(-1) > 30
+    assert (a[..., 3] == b[..., 3]).all() and changed.sum() > .3 * (a[..., 3] > 200).sum()
+    r, _, blue, _ = b[changed].mean(0)
+    assert blue > r + 40

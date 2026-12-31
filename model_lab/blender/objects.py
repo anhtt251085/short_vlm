@@ -411,6 +411,52 @@ def drum():
             tube([on(.48 * math.cos(a + q), .48 * math.sin(a + q)), on(.54 * math.cos(a + q + .08), .54 * math.sin(a + q + .08))], .014, "#F0C98A", "metal", smooth=False)
 
 
+def boat():
+    """An old royal boat with a dragon-red hull and a square sail."""
+    hull = [(-1.0, .02), (-.86, -.34), (-.6, -.52), (.55, -.52), (.84, -.34), (1.02, .1), (.72, -.08), (-.7, -.08)]
+    plate(hull, .5, "#8E2F22", "shiny", at=(0, 0, -.2), r=.03)
+    tube([(-1.02, -.27, -.16), (-.7, -.27, -.27), (.72, -.27, -.27), (1.04, -.27, -.08)], .035, "#F0C24A", "metal")
+    for x in (-.5, -.2, .1, .4):
+        cyl((x, -.27, -.46), .06, .03, "#F0C24A", "metal", rot=FACE)
+    cyl((0, 0, .38), .035, 1.35, "#6B4429")
+    sheet_pts = [(-.62, .95), (.62, .95), (.7, .5), (.62, .0), (-.62, .0), (-.54, .5)]
+    plate(sheet_pts, .03, "#F6E3B4", "fabric", at=(0, -.08, .0), r=.01)
+    for z in (.95, .64, .32, .0):
+        tube([(-.64, -.12, z), (.66, -.12, z)], .022, "#8A5638")
+    plate([(0, 0), (.42, -.09), (0, -.2)], .02, "#E0463C", "fabric", at=(0, 0, 1.2), r=.005)
+    for i, c in enumerate(("#4FA3C7", "#7CC4DC")):
+        tube([(-1.15 + .1 * i, -.34 - .06 * i, -.7 - .1 * i)] + [(x, -.34 - .06 * i, -.7 - .1 * i + .045 * math.sin(x * 9 + i * 2)) for x in np.linspace(-1.0, 1.0, 22)], .05, c, "shiny")
+
+
+def dragon():
+    """A golden dragon in the long, waving shape of the Lý kings' time, rising to the sky."""
+    t = np.linspace(0, 1, 70)
+    body = [(-.62 + 1.0 * q + .0, .12 * math.cos(q * 15), -.92 + 1.45 * q + .0) for q in t]
+    body = [(x + .36 * math.sin(q * 15.5) * (1 - .35 * q), y, z) for (x, y, z), q in zip(body, t)]
+    tube(body, .16, "#F2B92F", "shiny", taper=[.12, .5, .8, 1, 1.05, 1.0, .95])
+    for k in range(5, 66, 3):                                              # a red crest along the back
+        x, y, z = body[k]; ball((x, y - .02, z + .15 * (.45 + .55 * k / 66)), (.035, .035, .075), "#D8432F", "shiny")
+    hx, hy, hz = body[-1]
+    ball((hx + .06, hy - .05, hz + .08), (.25, .2, .2), "#F2B92F", "shiny"); ball((hx + .29, hy - .09, hz + .03), (.19, .15, .12), "#F7CC55", "shiny")
+    ball((hx + .24, hy - .09, hz - .08), (.15, .11, .05), "#C23A2B", "shiny")
+    for d in (-.07, .07):
+        ball((hx + .43, hy - .16 + d, hz + .1), .03, "#8A5A14")
+    ball((hx + .12, hy - .23, hz + .17), .075, "#FFFFFF", "shiny"); ball((hx + .145, hy - .295, hz + .17), .038, "#1E1712", "shiny")
+    for d in (-.12, .1):
+        tube([(hx - .02, hy + d, hz + .24), (hx - .14, hy + d, hz + .42), (hx - .1, hy + d, hz + .58)], .035, "#FFF0C2", taper=[1.2, .8, .3])
+    for k, (a, c) in enumerate(((.34, .0), (.1, -.14), (-.12, -.2), (-.02, .16))):
+        tube([(hx - .1, hy - .04, hz + .1 + c * .4), (hx - .28, hy - .04, hz + .1 + c), (hx - .42, hy - .04, hz + .2 + c + a * .3)], .05, "#D8432F", taper=[1.2, .8, .15])
+    for d in (-.13, .02):
+        tube([(hx + .4, hy + d - .06, hz + .02), (hx + .56, hy + d - .1, hz - .1), (hx + .5, hy + d - .1, hz - .28)], .018, "#FFF0C2", taper=[1, .8, .3])
+    for k in (24, 46):                                                     # legs
+        x, y, z = body[k]
+        tube([(x, y - .1, z), (x + .16, y - .22, z - .12), (x + .3, y - .24, z - .04)], .055, "#F2B92F", "shiny", taper=[1.2, 1, .7])
+        for e in (-.07, 0, .07):
+            ball((x + .35, y - .24, z - .04 + e), (.05, .02, .018), "#FFF0C2")
+    for x, z, r in ((-.72, -.62, .17), (-.5, -.72, .2), (-.25, -.68, .16), (.62, -.12, .13), (.8, -.16, .16)):
+        ball((x, -.3, z), (r, r * .6, r * .62), "#FFFFFF")
+
+
 def peach_blossom():
     lathe((0, 0, -.95), [(.2, 0), (.34, .3), (.24, .6), (.2, .72), (.17, .72), (.2, .55)], "#3E6E8E", "shiny"); br = [((0, 0, -.3), (-.1, 0, .2), (-.5, 0, .85)), ((0, 0, -.2), (.2, 0, .3), (.6, 0, .7)), ((-.05, 0, .1), (.05, 0, .5), (.02, 0, 1.0)), ((-.2, 0, .35), (-.55, 0, .35), (-.8, 0, .5)), ((.25, 0, .35), (.6, 0, .25), (.85, 0, .3))]
     g = rand("dao")
@@ -464,7 +510,7 @@ def umbrella():
 ALL = {f.__name__: f for f in (
     coffee, noodles, bread, rice, vegetables, apple, water, scarf, earrings, handbag, dress, ao_dai, shoes, sneaker, lipstick, mirror, laptop, robot, lock, camera, shield, warning,
     book, pencil, graduation, calendar, magnifier, speech, dumbbell, heart, moon, lotus, wallet, piggy, card, banknotes, house, parcel, gift, target, rocket, megaphone, scales, sprout,
-    conical_hat, lantern, drum, peach_blossom, scooter, suitcase, globe, sun, umbrella)}
+    conical_hat, lantern, drum, boat, dragon, peach_blossom, scooter, suitcase, globe, sun, umbrella)}
 
 
 def main():

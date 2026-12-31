@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 from . import world
+from .actors import COLOURS
 
 W, H, FPS = 1080, 1920, 30
 ANCHOR = (540, 520)            # the camera closes in on this point, just above the ears, so they never reach the headline
@@ -134,7 +135,7 @@ class Scenery:
 
     # -------------------------------------------------------------- close-ups
 
-    def close_up(self, k, moment, accent):
+    def close_up(self, k, moment, accent, colour=""):
         """The thing being talked about fills the picture, in the same place."""
         first, name, night = self.runs[self.run_at[k]]
         t = self.times[k] - moment.start
@@ -143,12 +144,12 @@ class Scenery:
         g = glow(accent)
         im.paste(g, (W // 2 - g.width // 2, 930 - g.height // 2), g)
         size = 800 * (1 + 0.035 * t) * (1 - 0.16 * (1 - ease(t / 0.22)))
-        self.place_thing(im, moment.name, W / 2, 930 + 9 * math.sin(t * 2.2), size, 4.5 * math.sin(t * 1.5 - 0.5))
+        self.place_thing(im, moment.name, W / 2, 930 + 9 * math.sin(t * 2.2), size, 4.5 * math.sin(t * 1.5 - 0.5), colour)
         return im
 
     @staticmethod
-    def place_thing(im, name, cx, cy, size, degrees):
-        a = thing(name)
+    def place_thing(im, name, cx, cy, size, degrees, colour=""):
+        a = thing(name, colour)
         s = size / a.shape[1]
         c, q = s * math.cos(math.radians(degrees)), s * math.sin(math.radians(degrees))
         n = int(size * 1.12)
@@ -166,13 +167,29 @@ class Scenery:
 
 
 @lru_cache(maxsize=64)
-def thing(name):
-    """A thing's picture with colours multiplied by opacity, or nothing if there is no picture."""
+def thing(name, colour=""):
+    """A thing's picture with colours multiplied by opacity, or nothing if there is no picture. A colour dyes its main colour."""
     f = world.object_file(name)
     if not f.exists():
         return None
     a = np.asarray(Image.open(f).convert("RGBA").resize((720, 720)), np.float32)
+    if colour:
+        a[..., :3] = dye(a, COLOURS[colour])
     return np.concatenate([a[..., :3] * (a[..., 3:] / 255), a[..., 3:]], -1).round().astype(np.uint8)
+
+
+def dye(a, colour):
+    """Gives the main colour of a picture another colour; flowers, trims, light, and folds stay."""
+    hsv = cv2.cvtColor(a[..., :3] / 255, cv2.COLOR_RGB2HSV)
+    strong = (a[..., 3] > 200) & (hsv[..., 1] > .35)
+    count = np.bincount((hsv[..., 0][strong] / 5).astype(int), minlength=72)
+    main = (np.argmax(count + np.roll(count, 1) + np.roll(count, -1)) + .5) * 5
+    away = np.abs((hsv[..., 0] - main + 180) % 360 - 180)
+    share = (np.clip((32 - away) / 10, 0, 1) * np.clip((hsv[..., 1] - .12) / .08, 0, 1))[..., None]
+    grey = hsv[..., 2:] / np.median(hsv[..., 2][strong & (away < 20)])
+    new = np.array([int(colour[i:i + 2], 16) for i in (1, 3, 5)], np.float32) * grey
+    new = np.minimum(new, 255) + np.maximum(new - 255, 0).mean(-1, keepdims=True)
+    return a[..., :3] * (1 - share) + np.minimum(new, 255) * share
 
 
 @lru_cache(maxsize=400)

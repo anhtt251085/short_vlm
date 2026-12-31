@@ -602,6 +602,10 @@ def film(brief: Brief, scenes, times, track, sound, parts, has_voice, image=None
     # Scenes that people act out. Everybody keeps their looks from scene to scene.
     roles = {r.name.lower(): (n, r) for n, r in enumerate(brief.cast)} if actors.ready() else {}
 
+    told = world.dyes(" . ".join(b.voiceover for b in brief.beats))
+    here_told = [world.dyes(s["beat"].voiceover) for s in scenes]
+    dyed = lambda i, name: here_told[i].get(name) or told.get(name, "")            # the colour of a thing, as this scene or the story says
+
     @lru_cache(maxsize=64)
     def dressed(name, wears, colour):
         n, r = roles[name]
@@ -650,7 +654,7 @@ def film(brief: Brief, scenes, times, track, sound, parts, has_voice, image=None
                 actors.shadow(frame, base[0, 2] + shift * base[0, 0], base[1, 2] + 6, px * 0.62)
         loud = level[k] > 0.06 or not has_voice
         for a in sorted(here, key=lambda a: -here.index(a)):                       # the first person is in front
-            dressed(a.who.lower(), a.wears, a.colour).draw(frame, turned[a.who], a.action, a.feeling, t, since, a.action in ("talk", "greet") and loud, thing(a.holds) if a.holds else None)
+            dressed(a.who.lower(), a.wears, a.colour).draw(frame, turned[a.who], a.action, a.feeling, t, since, a.action in ("talk", "greet") and loud, thing(a.holds, dyed(i, a.holds)) if a.holds else None)
         im = scenery.drift(Image.fromarray(scenery.grade(frame, k)), k)
         teller(im, k)
         return im
@@ -701,7 +705,7 @@ def film(brief: Brief, scenes, times, track, sound, parts, has_voice, image=None
         if acting[at[k]]:
             grow, b = grow * 0.8, b.resize((max(1, round(b.width * 0.8)),) * 2, Image.BILINEAR)
         frame.paste(b, (round(spot[0] - b.width / 2), round(y - b.height / 2)), b)
-        scenery.place_thing(frame, m.name, spot[0], y, THING * grow, 3 * math.sin(t * 1.7))
+        scenery.place_thing(frame, m.name, spot[0], y, THING * grow, 3 * math.sin(t * 1.7), dyed(at[k], m.name))
         if m.label and grow > (0.76 if acting[at[k]] else 0.95):
             q = tag(m.label)
             frame.paste(q, (min(spot[0], W - 24 - q.width // 2) - q.width // 2, spot[1] + (148 if acting[at[k]] else 186)), q)
@@ -712,7 +716,7 @@ def film(brief: Brief, scenes, times, track, sound, parts, has_voice, image=None
         spot = PLACE.get(s["beat"].visual.pose, DEFAULT_PLACE)[1]
         full = next((m for a, b, m in closer if a <= t < b), None)
         if full:
-            frame = scenery.close_up(k, full, accent)
+            frame = scenery.close_up(k, full, accent, dyed(i, full.name))
             q = tag(full.label, 62)
             frame.paste(q, ((W - q.width) // 2, 1350), q)
         else:
