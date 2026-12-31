@@ -29,7 +29,7 @@ PLACES = {
     "studio": ("Tech desk", "máy tính, phần mềm, lập trình, trí tuệ nhân tạo, ai, chatbot, livestream, tài khoản, mật khẩu, hacker, computer, software, password"),
     "bank": ("Bank", "ngân hàng, gửi tiết kiệm, vay, lãi suất, khoản vay, trả nợ, bank, loan, interest"),
     "market": ("Market", "chợ, đi chợ, phiên chợ, hàng rong, tiểu thương, rau, market"),
-    "street": ("Old street", "phố, phố cổ, đường phố, dạo phố, đi chơi, vỉa hè, hội an, hà nội, xe máy, street, town"),
+    "street": ("Old street", "phố, phố cổ, đường phố, dạo phố, đi chơi, vỉa hè, hội an, hà nội, đám cưới, tiệc cưới, xe máy, street, town"),
     "village": ("Village and rice fields", "làng, quê, về quê, ruộng, lúa, cánh đồng, đồng lúa, nông dân, miền tây, ông bà, thời xưa, village, farm, rice field"),
     "citadel": ("Old citadel", "kinh thành, huế, thành cổ, di tích, cổng thành, hoàng thành, thăng long, citadel"),
     "palace": ("Royal hall of the past", "vua, nhà vua, triều đình, triều, cung đình, hoàng cung, cung điện, hoàng đế, hoàng hậu, ngai vàng, dâng vua, king, queen, emperor, palace, throne"),

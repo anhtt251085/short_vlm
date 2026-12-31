@@ -15,7 +15,7 @@ from .brief import find_claims
 from .cast import CAST, Character, choose, matches
 from .illustrate import POSES
 from .schemas import Act, Beat, Brief, Episode, Role, Visual
-from .world import OBJECTS, PLACES, scan
+from .world import HOME_OF, OBJECTS, PLACES, scan
 
 log = logging.getLogger(__name__)
 WORDS_PER_SECOND = {"vi": 3.9, "en": 2.6}
@@ -124,14 +124,14 @@ People decide in the first two seconds whether to stay:
 
 The voiceover is read aloud by a speech program: short sentences, everyday words, numbers and symbols written the way they are said, no emoji and no abbreviations.
 The video shows what you say. Set the story in real places and name things people can picture (a cup, a scarf, a parcel, a scooter), not abstract ideas.
-For each scene pick the place and time of day where it happens, and the pose. Change place when the story moves; a scene should not jump between places.
+For each scene pick the place and time of day where it happens, and the pose. Change place when the story moves; a scene should not jump between places. When {c.name} speaks alone and the words name no place, use a place of the story or {c.name}'s own place: {HOME_OF.get(c.id, 'office')}. An evening wedding, party, or festival is in the street (lanterns) at night.
 
 You are also the director: the people in the story act it out while {c.name} tells it.
 - cast: everyone who is seen, at most 6, usually 1 to 3. Give each a short name as the story uses it ("Minh", "khách", "bà ngoại"; never invent a name for someone the story leaves unnamed), and the look, outfit, and shirt colour that fit their age, work, and part in the story. Two people should not share a look.
 - actors: who is in this scene (at most 3), what each one does, how they feel, and what they hold. Use names from cast. The first is the most important one.
 - then: only for a voiceover that turns after a comma ("..., but ...", "..., then ..."): what the same people do from there on. Otherwise empty.
 - Show the change in the story: feelings at the start and the end should differ. Do not give the same person the same action twice in a row.
-- Clothes tell the story too. Outfits: {"; ".join(f"{k}: {v[0].lower() + v[1:]}" for k, v in OUTFITS.items())}. wears and colour: "same" for the usual clothes of that person; choose others when they change, and keep them in the following scenes until they change again. When a scene is about what somebody wears, show them standing, walking, greeting, or cheering: work, type, sit, write, and sleep hide the clothes.
+- Clothes tell the story too. Outfits: {"; ".join(f"{k}: {v[0].lower() + v[1:]}" for k, v in OUTFITS.items())}. wears and colour: "same" for the usual clothes of that person; choose others when they change, and keep them in the following scenes until they change again. The outfit in cast is what they wear in the first scene; clothes the story brings later must not be seen before. When a scene is about what somebody wears, show them standing, walking, greeting, or cheering: work, type, sit, write, and sleep hide the clothes.
 - Pick the exact exercise that is named (squat, stretch, jog, plank, jump, breathe), not just "exercise".
 - When one person speaks, another listens or reacts. "sleep", "type", and "write" need the person alone.
 - {c.name} is never in cast. When {c.name} is a person in the story ("{c.name} saw ..."), leave actors empty in that scene: {c.name} is on screen.
