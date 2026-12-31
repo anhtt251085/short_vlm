@@ -1,8 +1,9 @@
 """The Fox presents: builds a talking video from the picture library, without Blender or a GPU.
 
-The library (assets/character/fox_sprites) holds one picture per pose plus small mouth and eye
-patches. For every frame this module picks the mouth that fits the sound being spoken, adds blinks,
-gentle movement, the scene's prop, a headline, and word-by-word captions.
+The library (assets/character/fox_sprites) holds the Fox in layers: tail, body with in-between frames
+for every arm gesture, head, and patches for the mouth, eyes, and brows. For every frame this module
+blends the mouth pictures nearest to the sound being spoken, moves face, head, and arms gradually from
+one emotion to the next, and adds the scene's prop, a headline, and word-by-word captions.
 """
 
 from __future__ import annotations
@@ -27,7 +28,7 @@ from modellab import lipsync  # noqa: E402
 from .schemas import Brief  # noqa: E402
 
 SPRITES = ROOT / "assets" / "character" / "fox_sprites"
-W, H, FPS, RATE = 1080, 1920, 24, 24000
+W, H, FPS, RATE = 1080, 1920, 30, 24000
 TOP = 398                       # where the top of a pose picture sits on the frame
 LEAD, GAP, TAIL = 0.25, 0.40, 0.80   # silence before, between, and after the scenes (seconds)
 NAVY, WHITE = (28, 34, 71), (255, 255, 255)
@@ -35,12 +36,13 @@ NAVY, WHITE = (28, 34, 71), (255, 255, 255)
 PLACE = {"pointing": (330, (905, 1000)), "celebrate": (380, (905, 650))}
 DEFAULT_PLACE = (395, (895, 720))
 PROP_SIZE = 330
+PAD = 70                        # empty border around moving parts, so turning them never cuts them off
 FONTS = ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
          "/System/Library/Fonts/Supplemental/Arial Bold.ttf", "C:/Windows/Fonts/arialbd.ttf"]
 
 
 def available() -> bool:
-    return (SPRITES / "idle.json").exists()
+    return (SPRITES / "fox.json").exists()
 
 
 @lru_cache(maxsize=None)
@@ -53,41 +55,127 @@ def font(size: int):
 
 # ------------------------------------------------------------------ picture library
 
-class Pose:
-    def __init__(self, name: str):
-        m = json.loads((SPRITES / f"{name}.json").read_text())
-        self.base = Image.open(SPRITES / f"{name}.webp").convert("RGBA")
-        self.center = m["center_x"]
-        self.names = list(m["mouths"])
-        self.vectors = np.array([m["mouths"][k] for k in self.names])
-        self.mouth_box, self.eye_box = m["mouth"], m["eyes"]
-        self.mouths = {k: self._patch(f"{name}_mouth_{k}", self.mouth_box) for k in self.names}
-        self.eyes = {k: self._patch(f"{name}_eyes_{k}", self.eye_box) for k in ("half", "shut")} if self.eye_box else {}
+class Fox:
+    """The layered Fox: tail, body with moving arms, head, and patches for mouth, eyes, and brows."""
+
+    def __init__(self):
+        m = json.loads((SPRITES / "fox.json").read_text())
+        self.center, self.neck, self.tail_at = m["center_x"], m["neck"], m["tail"]
+        self.steps, self.face_steps, self.front = m["steps"], m["face_steps"], set(m["front_hand"])
+        self.expressions, self.moods = m["expressions"], m["moods"]
+        self.boxes = {k: v for f in SPRITES.glob("arms_*.json") for k, v in json.loads(f.read_text()).items()}
+        tail = self._load("tail")
+        box = tail.getbbox()
+        self.tail, self.tail_box = self._pad(tail.crop(box)), (box[0] - PAD, box[1] - PAD)
+        self.head = self._pre("head")
+        self.head_box = m["head"]
+        self.opens, self.lips = np.array(m["opens"]), np.array(m["lips"])
+        self.mouth, self.eyes = self._area(m["mouth"]), self._area(m["eyes"])
+        # mouths[mood][lip shape][jaw opening], from sad to smiling
+        self.moods = sorted(self.moods, key=["sad", "calm", "smile"].index)
+        self.mouths = np.stack([[[self._pre(f"m_{q}_{i}{j}") for j in range(len(self.opens))] for i in range(len(self.lips))] for q in self.moods])
+        self.bites = np.stack([self._pre(f"m_{q}_fv") for q in self.moods])
+        neutral = self.head[self.eyes[0]]
+        self.faces = {e: [neutral] + [self._pre(f"x_{e}_{k}") for k in range(1, self.face_steps + 1)] for e in self.expressions}
+        self.faces["neutral"] = [neutral] * (self.face_steps + 1)
+        self.lids = {e: [(b / 100, self._pre(f"b_{e}_{b}")) for b in m["blinks"]] for e in self.faces}
 
     @staticmethod
-    def _patch(name, box, soft=12):
-        im = Image.open(SPRITES / f"{name}.webp").convert("RGBA")
-        # Fade the patch out at its edges so no seam shows
-        x = np.minimum(np.arange(im.width), np.arange(im.width)[::-1])
-        y = np.minimum(np.arange(im.height), np.arange(im.height)[::-1])
-        edge = np.clip(np.minimum(x[None], y[:, None]) / soft, 0, 1)
-        a = np.asarray(im.getchannel("A")) * edge
-        return im.convert("RGB"), Image.fromarray(a.astype(np.uint8)), tuple(box[:2])
+    def _load(name):
+        return Image.open(SPRITES / f"{name}.webp").convert("RGBA")
 
-    def nearest_mouth(self, v) -> str:
-        d = (self.vectors - v) * np.array([1.0, 2.5, 1.2, 0.3, 0.05, 0.5])
-        return self.names[int(np.argmin((d ** 2).sum(1)))]
+    def _pre(self, name):
+        """Colours multiplied by opacity, so pictures can be mixed without dark edges."""
+        a = np.asarray(self._load(name), np.float32)
+        return np.concatenate([a[..., :3] * (a[..., 3:] / 255), a[..., 3:]], -1).round().astype(np.uint8)
 
-    def draw(self, frame, cx, y, mouth, eyes=None):
+    @staticmethod
+    def _pad(im):
+        out = Image.new("RGBA", (im.width + 2 * PAD, im.height + 2 * PAD))
+        out.paste(im, (PAD, PAD))
+        return out
+
+    def _area(self, box, soft=14):
+        """Where a patch goes inside the head picture, and a mask that fades it out at the edges."""
+        x0, y0 = box[0] - self.head_box[0], box[1] - self.head_box[1]
+        w, h = box[2] - box[0], box[3] - box[1]
+        x, y = np.minimum(np.arange(w), np.arange(w)[::-1]), np.minimum(np.arange(h), np.arange(h)[::-1])
+        mask = np.clip(np.minimum(x[None], y[:, None]) / soft, 0, 1)[..., None].astype(np.float32)
+        return (slice(y0, y0 + h), slice(x0, x0 + w)), mask
+
+    @lru_cache(maxsize=48)
+    def arms(self, name):
+        """A body picture, with a soft shadow under the chin."""
+        im, box = self._load(f"a_{name}"), self.boxes[name]
+        if not name.endswith("_hand"):
+            a = np.asarray(im, np.float32).copy()
+            y, x = np.mgrid[box[1]:box[1] + im.height, box[0]:box[0] + im.width]
+            d = ((x - self.neck[0]) / 170) ** 2 + ((y - self.neck[1] - 50) / 62) ** 2
+            a[..., :3] *= (1 - 0.42 * np.exp(-d))[..., None]
+            im = Image.fromarray(a.astype(np.uint8), "RGBA")
+        return im, (box[0], box[1])
+
+    def mouth_picture(self, v, mood=1.0):
+        """Blend of the pictures around this mouth: jaw opening, lip shape, and mood (-1 sad to 1 smiling)."""
+        op, w = float(np.clip(v[0], 0, self.opens[-1])), float(np.clip(v[1], self.lips[-1], self.lips[0]))
+        j = min(int(np.searchsorted(self.opens, op, "right")) - 1, len(self.opens) - 2)
+        i = min(int((self.lips >= w).sum()) - 1, len(self.lips) - 2)
+        q = min(int(np.clip(mood, -1, 1) + 1), 1)
+        fj = (op - self.opens[j]) / (self.opens[j + 1] - self.opens[j])
+        fi = (self.lips[i] - w) / (self.lips[i] - self.lips[i + 1])
+        fq = float(np.clip(mood, -1, 1)) + 1 - q
+        weights = np.array([a * b * c for a in (1 - fq, fq) for b in (1 - fi, fi) for c in (1 - fj, fj)], np.float32)
+        out = np.tensordot(weights, self.mouths[q:q + 2, i:i + 2, j:j + 2].reshape(8, *self.mouths.shape[3:]).astype(np.float32), 1)
+        b = float(np.clip(v[5] * 1.3 - 0.2, 0, 1))
+        return out if b == 0 else (1 - b) * out + b * ((1 - fq) * self.bites[q] + fq * self.bites[q + 1])
+
+    def eye_picture(self, expression="neutral", amount=1.0, blink=0.0):
+        """Brows, lids, and gaze part of the way into an expression, with a blink on top."""
+        f = float(np.clip(amount, 0, 1)) * self.face_steps
+        k = min(int(f), self.face_steps - 1)
+        a, b = self.faces[expression][k:k + 2]
+        out = a + (f - k) * (b.astype(np.float32) - a)
+        if blink <= 0:
+            return out
+        amount = f / self.face_steps
+        lids = [(0.0, out)] + [(s, (1 - amount) * n + amount * e.astype(np.float32)) for (s, n), (_, e) in zip(self.lids["neutral"], self.lids[expression])]
+        k = next(n for n in range(1, len(lids)) if blink <= lids[n][0] + 1e-6)
+        (s0, p0), (s1, p1) = lids[k - 1], lids[k]
+        return p0 + (blink - s0) / (s1 - s0) * (p1 - p0)
+
+    @staticmethod
+    def _turn(im, pivot, degrees, move=(0.0, 0.0)):
+        """Rotate about a point and shift, by fractions of a pixel, so slow movement stays smooth."""
+        c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+        qx, qy = pivot[0] + move[0], pivot[1] + move[1]
+        return im.transform(im.size, Image.AFFINE, (c, s, pivot[0] - c * qx - s * qy, -s, c, pivot[1] + s * qx - c * qy), Image.BICUBIC)
+
+    def draw(self, frame, cx, y, p):
+        """p: one moment of a performance (see perform)."""
         x = cx - self.center
-        frame.paste(self.base, (x, y), self.base)
-        for im, mask, (px, py) in [self.mouths[mouth]] + ([self.eyes[eyes]] if eyes and self.eyes else []):
-            frame.paste(im, (x + px, y + py), mask)
+        tx, ty = self.tail_box
+        tail = self._turn(self.tail, (self.tail_at[0] - tx, self.tail_at[1] - ty), p["wag"])
+        frame.paste(tail, (x + tx, y + ty), tail)
+        step = round(p["reach"] * self.steps)
+        name = "hub" if step == 0 else f"{p['gesture']}_{step}"
+        body, (bx, by) = self.arms(name)
+        frame.paste(body, (x + bx, y + by), body)
+        head = self.head.copy()
+        for (area, mask), new in ((self.eyes, self.eye_picture(p["face"], p["amount"], p["blink"])), (self.mouth, self.mouth_picture(p["mouth"], p["mood"]))):
+            head[area] = (head[area] * (1 - mask) + new * mask).round()
+        a = np.maximum(head[..., 3:].astype(np.float32), 1) / 255
+        im = self._pad(Image.fromarray(np.concatenate([np.minimum(head[..., :3] / a, 255).astype(np.uint8), head[..., 3:]], -1), "RGBA"))
+        hx, hy = self.head_box[0] - PAD, self.head_box[1] - PAD
+        im = self._turn(im, (self.neck[0] - hx, self.neck[1] - hy), p["tilt"], p["nod"])
+        frame.paste(im, (x + hx, y + hy), im)
+        if step and p["gesture"] in self.front:
+            hand, (bx, by) = self.arms(name + "_hand")
+            frame.paste(hand, (x + bx, y + by), hand)
 
 
-@lru_cache(maxsize=None)
-def pose(name: str) -> Pose:
-    return Pose(name)
+@lru_cache(maxsize=1)
+def character() -> Fox:
+    return Fox()
 
 
 @lru_cache(maxsize=None)
@@ -261,6 +349,75 @@ def pop(t, length=0.38):
     return 1 + 2.7 * x ** 3 + 1.7 * x ** 2
 
 
+# ------------------------------------------------------------------ acting
+
+# For each pose: facial expression, mouth mood (-1 sad to 1 smiling), head angle, head height, tail speed
+ACTING = {
+    "idle": ("neutral", 0.55, 1.0, 0, 1.0), "explain": ("curious", 0.50, -2.0, 0, 1.0), "pointing": ("curious", 0.55, 2.5, 0, 1.0),
+    "thinking": ("think", 0.05, 4.5, 2, 0.7), "happy": ("joy", 1.0, -3.0, -3, 1.7), "worried": ("worry", -0.85, -3.5, 7, 0.4),
+    "celebrate": ("joy", 1.0, 3.0, -5, 2.4),
+}
+
+
+def smooth(x, seconds):
+    """Moving average with soft ends, so a sudden change becomes a gradual one."""
+    k = np.hanning(2 * int(seconds * FPS) + 3)
+    return np.convolve(np.pad(np.asarray(x, float), len(k) // 2, "edge"), k / k.sum(), "valid")
+
+
+def travel(targets, leave, reach, rest=None):
+    """Move from one named state to the next by way of rest. Returns the state and 0..1 progress per frame.
+
+    A change first lets go of the old state, then goes into the new one, so nothing ever jumps.
+    """
+    names, amounts = [], []
+    now, k = targets[0], 0.0 if targets[0] == rest else 1.0
+    for want in targets:
+        if now != want:
+            k -= 1 / (leave * FPS)
+            if k <= 0:
+                now, k = want, 0.0
+        elif now != rest:
+            k = min(1.0, k + 1 / (reach * FPS))
+        names.append(now); amounts.append(max(k, 0.0))
+    k = np.array(amounts)
+    return names, k * k * k * (k * (6 * k - 15) + 10)          # slow start and slow finish
+
+
+def perform(times, poses, level, parts, track, blinks):
+    """Everything the Fox does, frame by frame: face, mouth, head, arms, and tail."""
+    t = np.asarray(times)
+    lead = lambda s: [poses[min(k + int(s * FPS), len(poses) - 1)] for k in range(len(poses))]
+    early = lead(0.18)                                          # the face changes first, then the arms
+    faces = [ACTING[p][0] for p in early]
+    for n, (a, b) in enumerate(parts):
+        if n % 2 == 0:                                          # brows lift as every other phrase starts
+            for k in np.where((t >= a - 0.12) & (t < min(b, a + 0.75)))[0]:
+                if faces[k] == "neutral":
+                    faces[k] = "raised"
+    face, amount = travel(faces, 0.26, 0.34, "neutral")
+    gesture, reach = travel(lead(0.10), 0.34, 0.44)
+    beat = smooth(level, 0.07)
+    stress = beat - smooth(level, 0.45)                         # louder than the speech around it
+    amount = np.clip(amount * (0.86 + 0.05 * np.sin(t * 1.3) + 0.35 * stress), 0, 1)
+    mood = smooth([ACTING[p][1] for p in early], 0.32)
+    lean, dip = np.zeros(len(t)), np.zeros(len(t))
+    for n, (a, b) in enumerate(parts):
+        lean[(t >= a - 0.1) & (t < b + 0.1)] = (1.4, -1.2, 0.8, -1.6)[n % 4]
+        dip += 6 * np.exp(-((t - a - 0.10) / 0.12) ** 2)        # a small nod into each phrase
+    tilt = smooth([ACTING[p][2] for p in early], 0.58) + smooth(lean, 0.32) + 0.6 * np.sin(t * 1.15) + 0.35 * np.sin(t * 2.3 + 1)
+    nod_y = smooth([ACTING[p][3] for p in early], 0.50) + dip - 8 * stress + 1.8 * np.sin(t * 1.7)
+    nod_x = 3.5 * np.sin(t * 0.9) + 1.2 * smooth(lean, 0.4)
+    speed = smooth([ACTING[p][4] for p in poses], 0.5)
+    wag = np.sin(np.cumsum(speed) / FPS * 1.9) * (1.6 + 0.8 * speed)
+    # People blink when their expression changes, so the Fox does too
+    changes = [t[k] for k in range(1, len(t)) if ACTING[early[k]][0] != ACTING[early[k - 1]][0]]
+    blinks = [b for b in blinks if all(abs(b - c) > 0.6 for c in changes)] + [c + 0.14 for c in changes]
+    shut = np.max([np.interp(t - b, [-0.08, 0.0, 0.04, 0.19], [0, 1, 1, 0]) for b in blinks] or [np.zeros(len(t))], 0)
+    return [dict(face=face[k], amount=float(amount[k]), blink=float(shut[k]), mouth=track[k], mood=float(mood[k]), tilt=float(tilt[k]),
+                 nod=(float(nod_x[k]), float(nod_y[k])), gesture=gesture[k], reach=float(reach[k]), wag=float(wag[k])) for k in range(len(t))]
+
+
 # ------------------------------------------------------------------ the video
 
 def plan(brief, lang, work, target_seconds, use_voice, make_voice):
@@ -332,7 +489,19 @@ def render(brief: Brief, lang: str, work: Path, out: Path, target_seconds: int, 
     level = np.convolve(np.interp(times, np.arange(len(sound) // 800) / 30, np.abs(sound[: len(sound) // 800 * 800].reshape(-1, 800)).mean(1)),
                         np.ones(5) / 5, "same")
     level = level / max(level.max(), 1e-6)
-    i, cards, lines, current = 0, {}, {}, None
+    # What happens when: the scene, the pose, and where the Fox stands
+    ends = [s["end"] for s in scenes]
+    at = [min(int(np.searchsorted(ends, t, "right")), len(scenes) - 1) for t in times]
+    poses = [pose_at(scenes[k], k, t)[0] for k, t in zip(at, times)]
+    items = []
+    for k, s in enumerate(scenes):
+        show_photo = photo is not None and (0 < k < len(scenes) - 1 or len(scenes) < 3)
+        items.append((photo if show_photo else prop_picture(s["beat"].visual.sanitized().prop), show_photo))
+    stand = [PLACE.get(scenes[k]["beat"].visual.pose, DEFAULT_PLACE)[0] if items[k][0] else 400 if poses[n] == "pointing" else 540 for n, k in enumerate(at)]
+    stand = smooth(stand, 0.45)
+    acts = perform(times, poses, level, parts if has_voice else [], track, blinks)
+    fox = character()
+    i, cards, lines = 0, {}, {}
     try:
         for k, t in enumerate(times):
             while i + 1 < len(scenes) and t >= scenes[i]["end"]:
@@ -340,20 +509,13 @@ def render(brief: Brief, lang: str, work: Path, out: Path, target_seconds: int, 
                 lines = {}
             s = scenes[i]
             since = t - s["start"]
-            name, posed = pose_at(s, i, t)
-            p = pose(name)
-            prop = s["beat"].visual.sanitized().prop
-            show_photo = photo is not None and (0 < i < len(scenes) - 1 or len(scenes) < 3)
-            item = photo if show_photo else prop_picture(prop)
-            cx, spot = PLACE.get(s["beat"].visual.pose, DEFAULT_PLACE) if item else (540 if name != "pointing" else 400, None)
+            item, show_photo = items[i]
+            spot = PLACE.get(s["beat"].visual.pose, DEFAULT_PLACE)[1]
             frame = back.copy()
-            # The Fox breathes, nods with the voice, and settles in when the pose changes
-            dy = 7 * math.sin(t * 2.1) - 9 * level[k] + 34 * max(0.0, 1 - (t - posed) / 0.20) ** 2 * (t > 0.2)
-            if name == "celebrate":
+            dy = 4 * math.sin(t * 2.1)                     # breathing
+            if poses[k] == "celebrate":
                 dy -= 42 * abs(math.sin(math.pi * since / 0.52)) * math.exp(-since / 1.5)
-            near = min((abs(t - b - 0.03) for b in blinks), default=9)
-            eyes = "shut" if near < 0.045 else "half" if near < 0.095 else None
-            p.draw(frame, cx, TOP + round(dy), p.nearest_mouth(track[k]), eyes)
+            fox.draw(frame, round(stand[k]), TOP + round(dy), acts[k])
             grow = pop(since - 0.18)
             if item and grow > 0.05:
                 base = 414 if show_photo else PROP_SIZE

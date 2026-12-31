@@ -17,18 +17,49 @@ def brief(*beats, **kw):
 
 
 def test_library_covers_every_pose_and_prop_the_brief_can_ask_for():
+    f = fox.character()
     for name in [*POSES, "explain"]:
-        p = fox.pose(name)
-        assert {"rest", "MBP", "A", "O", "U", "E", "FV", "slight"} <= set(p.mouths)
-        assert p.eyes or name == "happy"          # the happy eyes are always closed
+        assert fox.ACTING[name][0] in f.faces
+        for k in range(1, f.steps + 1):
+            assert f"{name}_{k}" in f.boxes and (name not in f.front or f"{name}_{k}_hand" in f.boxes)
     for name in PROPS:
         assert name == "none" or fox.prop_picture(name) is not None
 
 
-def test_mouth_choice_returns_the_shape_itself():
-    p = fox.pose("idle")
-    for name in ("MBP", "A", "O", "U", "E", "FV"):
-        assert p.nearest_mouth(fox.lipsync.vec(name)) == name
+def test_mouth_blends_smoothly_and_hits_the_library_pictures():
+    f = fox.character()
+    exact = [f.opens[3], f.lips[1], 0, 0, 0, 0]
+    for mood, q in ((-1, 0), (0, 1), (1, 2)):
+        assert np.allclose(f.mouth_picture(exact, mood), f.mouths[q, 1, 3], atol=0.01)
+    walk = [f.mouth_picture([o, 0.30, 0, 0, 0, 0], 0.5) for o in np.linspace(0, 1, 41)]
+    steps = [np.abs(b - a).mean() for a, b in zip(walk, walk[1:])]
+    assert max(steps) < 0.12 * sum(steps)
+
+
+def test_expressions_grow_out_of_the_neutral_face():
+    f = fox.character()
+    for e in f.expressions:
+        walk = [f.eye_picture(e, k) for k in np.linspace(0, 1, 13)]
+        assert np.array_equal(walk[0], f.faces["neutral"][0])
+        steps = [np.abs(b - a).mean() for a, b in zip(walk, walk[1:])]
+        assert max(steps) < 0.25 * sum(steps)
+
+
+def test_emotions_and_gestures_never_jump():
+    t = np.arange(0, 12, 1 / fox.FPS)
+    poses = [("idle", "worried", "thinking", "celebrate")[min(int(x // 3), 3)] for x in t]
+    level = 0.5 + 0.5 * np.sin(t * 25)
+    acts = fox.perform(t, poses, level, [(0.3, 2.8), (3.3, 5.8), (6.3, 8.8), (9.3, 11.5)], np.tile(fox.lipsync.vec("rest"), (len(t), 1)), [1.5])
+    get = lambda q: np.array([a[q] for a in acts])
+    assert np.abs(np.diff(get("mood"))).max() < 0.15 and np.ptp(get("mood")) > 1.5
+    assert np.abs(np.diff(get("tilt"))).max() < 0.6 and np.abs(get("tilt")).max() < 9
+    assert np.abs(np.diff(get("nod")[:, 1])).max() < 5
+    for name, amount in (("gesture", "reach"), ("face", "amount")):
+        for a, b in zip(acts, acts[1:]):
+            assert abs(a[amount] - b[amount]) < 0.30
+            if a[name] != b[name]:                       # only ever changes at rest
+                assert max(a[amount], b[amount]) < 0.05
+    assert [a["gesture"] for a in acts][::len(acts) // 4 + 1] and acts[-1]["gesture"] == "celebrate"
 
 
 def test_captions_keep_written_numbers_and_balance_lines():
