@@ -77,7 +77,7 @@ OBJECTS = {
     "question": ("Question mark", 1, "vì sao, tại sao, thắc mắc, why"),
     "lightbulb": ("Light bulb", 1, "ý tưởng, mẹo, bí quyết, cách mới, cách làm, idea, tip, trick"),
     "checklist": ("Checklist", 1, "danh sách, kế hoạch, thói quen, việc cần làm, đầu tiên, list, plan, habit"),
-    "dumbbell": ("Dumbbell", 2, "tạ, tập, tập tạ, thể dục, vận động, squat, workout, exercise, gym"),
+    "dumbbell": ("Dumbbell", 2, "tạ, tập, tập tạ, thể dục, vận động, workout, exercise, gym"),
     "heart": ("Heart", 2, "tim, nhịp tim, trái tim, sức khỏe, khỏe mạnh, heart, health"),
     "moon": ("Moon", 2, "ngủ, giấc ngủ, đi ngủ, mất ngủ, thức khuya, nửa đêm, sleep"),
     "lotus": ("Lotus", 2, "sen, hoa sen, thiền, hít thở, thư giãn, lotus, relax, breathe"),

@@ -8,6 +8,7 @@ from __future__ import annotations
 import logging
 import os
 import re
+import unicodedata
 import subprocess
 import tempfile
 import wave
@@ -23,6 +24,21 @@ from .schemas import Check, Episode
 log = logging.getLogger(__name__)
 SPONSORED = {"vi": "Nội dung có hợp tác quảng cáo.", "en": "Paid partnership."}
 AI_LINE = {"vi": "Nhân vật và giọng nói được tạo bằng AI.", "en": "Character and voice made with AI."}
+
+
+def spelled(text: str) -> set[str]:
+    """Numbers up to 100 that are written as words: "tám tiếng" gives 8."""
+    one = "không một hai ba bốn năm sáu bảy tám chín".split()
+    en = "zero one two three four five six seven eight nine ten eleven twelve".split()
+    say = {str(n): [w] for n, w in enumerate(one)} | {"10": ["mười"], "100": ["một trăm", "one hundred"]}
+    for n in range(11, 100):
+        tens, unit = divmod(n, 10)
+        ends = {1: ["một", "mốt"], 4: ["bốn", "tư"], 5: ["lăm", "nhăm"]}.get(unit, [one[unit]])
+        say[str(n)] = [("mười" if tens == 1 else f"{one[tens]} mươi") + (f" {e}" if unit else "") for e in ends]
+    for n, w in enumerate(en):
+        say[str(n)].append(w)
+    t = " " + " ".join(re.findall(r"\w+", unicodedata.normalize("NFC", text).lower())) + " "
+    return {n for n, ways in say.items() if any(f" {w} " in t for w in ways)}
 
 
 def script_text(ep: Episode) -> str:
@@ -55,7 +71,7 @@ def check_script(ep: Episode) -> list[Check]:
     risky = ep.brief.claims_flags
     out.append(Check(name="Strong claims", ok=not risky, level="look", detail=f"Can you support these? {', '.join(risky)}" if risky else ""))
     given = " ".join([ep.story, ep.context, *ep.sources])
-    numbers = sorted(set(re.findall(r"\d+(?:[.,]\d+)*%?", text)) - set(re.findall(r"\d+(?:[.,]\d+)*%?", given)))
+    numbers = sorted(set(re.findall(r"\d+(?:[.,]\d+)*%?", text)) - set(re.findall(r"\d+(?:[.,]\d+)*%?", given)) - spelled(given))
     if ep.brief_source != "template":
         out.append(Check(name="Numbers come from the story", ok=not numbers, level="look", detail=f"Not in the story or context: {', '.join(numbers)}" if numbers else ""))
     if ep.verify:

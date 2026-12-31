@@ -134,3 +134,13 @@ def test_ai_writer_is_told_how_to_open_and_how_to_dress_people():
     assert "two seconds" in p and all(o in p for o in OUTFITS)
     act = json.dumps(writer.SCRIPT)
     assert '"wears"' in act and '"colour"' in act
+
+
+def test_numbers_written_as_words_count_as_given():
+    from app.review import spelled
+    assert spelled("Tám người, hai mươi lăm nghìn, mười phút, one hour") >= {"8", "25", "10", "1"} and "9" not in spelled("Tám người")
+
+
+def test_nobody_talks_with_closed_eyes():
+    a = actors.Actor("man", "sport", "blue")
+    assert {a.face("joy", t / 7, True, "shut") for t in range(40)} == {("shut", "smile")}

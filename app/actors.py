@@ -444,6 +444,8 @@ class Actor:
         blink = (t + self.seed) % 3.7
         if eyes in ("open", "wide", "half") and blink < .20:
             eyes = "shut" if .05 < blink < .14 else "half"
+        if shut:                                                                    # asleep, or breathing with closed eyes
+            return shut, "smile" if feeling != "worried" else "wavy"
         if talking:
             beat = int(t * 7.5)
             if (beat * 7 + int(self.seed * 3)) % 9 < 7:                            # words, with short breaks
