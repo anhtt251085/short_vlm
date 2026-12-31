@@ -18,7 +18,8 @@ from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fox_model import lin  # noqa: E402
-from kit import ball, box, circle, cyl, lathe, light, paint, plate, rand, rounded, sheet, text, tube  # noqa: E402
+import premium  # noqa: E402
+from kit import ball, box, circle, cyl, gradient, lathe, light, paint, plate, rand, rounded, sheet, text, tube  # noqa: E402
 
 W, H = 1600, 2160              # wider than the video, so the camera can look around
 NIGHT = False
@@ -48,13 +49,7 @@ def sky(low, high):
     """A painted sky: light by itself, so sun and shadows do not touch it."""
     me = bpy.data.meshes.new("sky")
     me.from_pydata([(-13, 9, -.5), (13, 9, -.5), (13, 9, 10), (-13, 9, 10)], [], [(0, 1, 2, 3)])
-    m = bpy.data.materials.new("sky"); m.use_nodes = True
-    n, l = m.node_tree.nodes, m.node_tree.links
-    n.clear()
-    t, x, r, e, o = (n.new("ShaderNode" + k) for k in ("TexCoord", "SeparateXYZ", "ValToRGB", "Emission", "OutputMaterial"))
-    r.color_ramp.elements[0].color, r.color_ramp.elements[1].color = (*lin(low), 1), (*lin(high), 1)
-    l.new(t.outputs["Generated"], x.inputs[0]); l.new(x.outputs["Z"], r.inputs[0]); l.new(r.outputs[0], e.inputs[0]); l.new(e.outputs[0], o.inputs[0])
-    me.materials.append(m)
+    me.materials.append(gradient(low, high))
     bpy.context.scene.collection.objects.link(bpy.data.objects.new("sky", me))
 
 
@@ -640,6 +635,7 @@ def warehouse():
 
 ALL = {f.__name__: f for f in (cafe, shop, office, home, bedroom, wardrobe, kitchen, classroom, library, studio, bank, market, street, village, citadel, gym, park, beach, warehouse)}
 OUTSIDE = {"market", "street", "village", "citadel", "park", "beach"}
+ALL.update(premium.ROOMS | premium.OUTDOORS)
 
 
 def shoot(name, night, out, samples, size=1.0):
@@ -647,13 +643,25 @@ def shoot(name, night, out, samples, size=1.0):
     NIGHT = night
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
+    premium.state["night"] = night
+    fine, golden = name in premium.ROOMS, name in premium.OUTDOORS
     ALL[name]()
     world = bpy.data.worlds.new("w"); sc.world = world; world.use_nodes = True
     b = world.node_tree.nodes["Background"]
     inside = name not in OUTSIDE
     b.inputs[0].default_value = (*lin("#5A6FB5" if night else "#EAF2FF"), 1)
     b.inputs[1].default_value = (0.24 if inside else 0.6) if night else (0.55 if inside else 0.8)
-    if inside:
+    if fine:                                                          # low sun from behind through the windows, soft light from the front, lamps
+        b.inputs[0].default_value = (*lin("#4A5C9A" if night else "#DCE8FA"), 1); b.inputs[1].default_value = .25 if night else .9
+        s = bpy.data.lights.new("sun", "SUN"); s.energy, s.angle, s.color = (.35, .05, lin("#8FA6FF")) if night else (6.5, .02, lin("#FFD9A6"))
+        o = bpy.data.objects.new("sun", s); o.rotation_euler = (math.radians(-52), 0, math.radians(24)); sc.collection.objects.link(o)
+        light((-1.5, -3.9, 3.0), 34 if night else 62, "#FFD9B0" if night else "#FFF1E0", 1.6, aim=(.3, .4, 1.2)); light((1.9, -3.6, 1.6), 10 if night else 18, "#A9BEFF" if night else "#DDE8FF", 1.2, aim=(0, .6, 1.2))
+    elif golden:                                                      # late sun from the side, long shadows, blue sky light
+        b.inputs[0].default_value = (*lin("#4A5CA8" if night else "#BFD8F5"), 1); b.inputs[1].default_value = .32 if night else .75
+        s = bpy.data.lights.new("sun", "SUN"); s.energy, s.angle, s.color = (.5, .05, lin("#93A8FF")) if night else (5.2, .015, lin("#FFCF94"))
+        o = bpy.data.objects.new("sun", s); o.rotation_euler = (math.radians(50), 0, math.radians(-42)); sc.collection.objects.link(o)
+        light((1.6, -4.0, 2.6), 26 if night else 40, "#FFC98C" if night else "#FFE6C8", 2.0, aim=(0, .5, 1.2))
+    elif inside:
         light((-1.2, -3.6, 3.6), 105 if night else 130, "#FFD6A8" if night else "#FFF4E4", 2.0, aim=(0, 0, 1.6))
     else:
         s = bpy.data.lights.new("sun", "SUN"); s.energy, s.angle, s.color = (0.5, .1, lin("#9DB2FF")) if night else (3.4, .06, lin("#FFEFD2"))
@@ -664,7 +672,12 @@ def shoot(name, night, out, samples, size=1.0):
     cam.data.sensor_fit = "VERTICAL"; cam.data.angle = 2 * math.atan(2.3 / 4.2); cam.data.shift_y = 0.09
     r = sc.render
     r.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = samples; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 4
-    sc.view_settings.view_transform = "Standard"
+    if fine or golden:                                                # softer highlights, like film
+        sc.view_settings.view_transform, sc.cycles.max_bounces = "AgX", 6
+        sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = .55 if night else .35
+        sc.cycles.sample_clamp_indirect = 4
+    else:
+        sc.view_settings.view_transform = "Standard"
     r.resolution_x, r.resolution_y, r.resolution_percentage = round(W * size), round(H * size), 100
     r.image_settings.file_format = "PNG"
     f = out / f"{name}{'_night' if night else ''}"

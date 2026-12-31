@@ -126,7 +126,7 @@ The set follows the words of the story: a café when the story is in a café, an
 | Vằn | gym |
 | Gấm | wardrobe |
 
-- There are 19 places, each by day and by night, and 63 things. A thing appears when its word is spoken; the important ones fill the screen for a moment.
+- There are 21 places, each by day and by night, and 63 things. A thing appears when its word is spoken; the important ones fill the screen for a moment.
 - The character stays the sharpest and brightest part of the picture. Sets are softer, and nothing important sits behind the head.
 - Sets look Vietnamese where it matters: lanterns, market stalls, bamboo, a citadel gate, shop signs in Vietnamese.
 
@@ -134,7 +134,7 @@ The set follows the words of the story: a café when the story is in a café, an
 
 - People in a story act it out. They are human, in the same soft toy style, so the seven animals stay the only presenters.
 - The presenter tells the story from a small round window, and fills the picture for the lesson and the goodbye. The people never give the advice.
-- Each person keeps one look, outfit, and shirt colour through the whole video. Two people in a scene never share a look.
+- Each person keeps one face through the whole video. Clothes change only when the story says so. Two people in a scene never share a look.
 - Feelings show in the whole body: brows, eyes, mouth, shoulders, and hands. They change when the sentence changes.
 - Everyday Vietnamese people: apron, office shirt, farmer's brown shirt and conical hat, doctor's coat, school uniform with a red scarf. Nobody is made fun of for age, body, or work.
 

@@ -36,8 +36,8 @@ Looks, outfits, voices, and rules are described in `docs/character-bible.md`.
 
 Minh, his customers, a teacher, grandparents: people in the story act it out, while the character tells it from a small round window. The character fills the picture again for the lesson and the goodbye.
 
-- 8 people: man, woman, uncle, aunt, grandfather, grandmother, boy, girl. 6 outfits and 11 shirt colours. Each person keeps the same look through the whole video.
-- 18 actions (walking in, talking, working at a counter, writing, sleeping, ...) and 8 feelings. Up to three people in a scene.
+- 8 people: man, woman, uncle, aunt, grandfather, grandmother, boy, girl. 13 outfits (everyday, apron, office, áo bà ba, doctor, school, áo dài, dress, coat and scarf, sports, king, court official, clothes of the past) and 11 colours. Each person keeps the same face through the whole video and can change clothes when the story does.
+- 24 actions, with squat, stretch, jog, plank, jumping jacks, and slow breathing shown as themselves (walking in, talking, working at a counter, writing, sleeping, ...) and 8 feelings. Up to three people in a scene.
 - When a sentence turns ("busy on the first day, then empty"), the people change with it.
 
 In the script editor you can change who is seen, what they do, and how they feel. Through the API: `brief.cast`, `visual.actors`, and `visual.then` (after the turn).
@@ -46,7 +46,9 @@ In the script editor you can change who is seen, what they do, and how they feel
 
 Each sentence decides what the viewer sees:
 
-- **Place.** 19 sets, by day and in the evening: café, shop, office, living room, bedroom, dressing room, kitchen, classroom, library, tech desk, bank, market, old street, village, citadel, gym, park, beach, and order warehouse. "Đi làm" moves to the office, "đi chơi" to the old street, and "buổi tối" turns the lights on. If a sentence names no place, the video stays where it was.
+- **Opening.** The first line fills the screen word by word while the camera pulls back. The AI writer has to start in the most surprising moment of the story and hold the answer back until after the middle.
+- **Sound.** Each character has music of their own, written note by note in `app/sound.py`, so nobody else holds rights in it. It is quiet and minor while there is trouble and brighter when things turn out well, and it steps back under the voice. Cuts, things, and feelings have small sounds; the beach has waves and the park has birds. Loudness is about -14 LUFS, which is what phones expect.
+- **Place.** 21 sets, by day and in the evening: café, shop, office, living room, bedroom, dressing room, kitchen, classroom, library, tech desk, bank, market, old street, village, citadel, royal hall, museum, gym, park, beach, and order warehouse. "Đi làm" moves to the office, "đi chơi" to the old street, and "buổi tối" turns the lights on. If a sentence names no place, the video stays where it was.
 - **Things.** 63 objects, from a bowl of phở to a bronze drum. Each one appears as its word is spoken, with its name under it. Now and then one fills the whole picture.
 - **Camera.** It moves slowly, comes closer, and looks at another part of the place from shot to shot. The place moves less than the character, which gives depth.
 
@@ -154,6 +156,8 @@ app/
   director.py      who is in the story, and what they do in each scene
   actors.py        draws the people and moves them
   presenter.py     the video: lip-sync, gestures, captions
+  hook.py          the first seconds, the progress line, and which sound belongs to which moment
+  sound.py         music and effects, composed in code, mixed under the voice
   world.py         places and things, and the words that call for them
   scenery.py       draws the places, the moving camera, evening light, and close-ups
   review.py        all checks, and the text under the video
@@ -174,7 +178,7 @@ model_lab/         3D models (Blender) and model training, a separate project
 - The AI can still add small details of its own. Each AI script is compared with your story before filming and rewritten at most twice; what is left is shown under **Nothing invented**. Read that line before you approve.
 - Lip-sync is built for Vietnamese. English gets approximate mouth shapes and voices.
 - Without an AI key, people, actions, places, things, and gestures are picked from the words alone, so look them over. A thing that is not in the library is not shown.
-- People can do the 18 actions and nothing else: no cooking step by step, no dancing, no hugging. Things in their hands come from the same library of 63.
+- People can do the 24 actions and nothing else: no cooking step by step, no dancing, no hugging. Things in their hands come from the same library of 63.
 - With a voice, the length follows the text, not the requested number of seconds.
 - The voices come from VieNeu-TTS v3 Turbo (Apache-2.0). Its author allows commercial use and states that the speakers agreed.
 - One computer makes one video at a time.

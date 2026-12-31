@@ -24,6 +24,7 @@ from fox_model import lin  # noqa: E402
 from kit import add, ball, box, cyl, lathe, light, plate, sheet, text, tube  # noqa: E402
 
 SAMPLES = 24
+EXTRA = False                   # only the special clothes and hats
 PX = 640                        # pixels per metre
 YAW = 28                        # how far everyone is turned to the right
 CLOTH = "#4FB06A"               # the colour the app replaces
@@ -39,7 +40,14 @@ LOOKS = {
     "boy": dict(skin="#E8B48B", hair="#231917", style="bowl", size=.70, wide=.165, child=True),
     "girl": dict(skin="#F0C19C", hair="#2B1B18", style="tails", size=.68, wide=.155, child=True, female=True),
 }
-ADULT, CHILD = ("casual", "apron", "office", "farmer", "doctor"), ("casual", "school")
+ADULT, CHILD = ("casual", "apron", "office", "farmer", "doctor", "aodai", "coat", "sport", "mandarin", "ancient"), ("casual", "school", "aodai", "sport")
+MEN, WOMEN = ("king",), ("dress",)
+HATS = {"king": "crown", "mandarin": "winged", "ancient": "turban"}
+
+
+def wardrobe(look):
+    return CHILD if look.get("child") else ADULT + (WOMEN if look.get("female") else MEN)
+
 EYES = ("open", "half", "shut", "glad", "wide")
 MOUTHS = ("smile", "flat", "sad", "wavy", "laugh", "small", "wide", "round")
 
@@ -257,6 +265,49 @@ class Head:
         return out
 
 
+    def turban(self, colour="#2C2740", band=None):
+        """Khăn vấn: a long cloth wound round the head."""
+        out = []
+        for i in range(4):
+            k, z = 1.0 + .03 * i, .098 + .026 * i
+            r = lambda a: (.196 * k * math.sin(a), -.186 * k * math.cos(a) + .012 * i, z + .020 * math.cos(a) * (1 - .3 * i))
+            out.append(tube([r(a) for a in np.linspace(0, 2 * math.pi, 48, endpoint=False)], .021, band if band and i == 1 else colour, "cloth", closed=True))
+        return out
+
+    def winged(self):
+        """Mũ cánh chuồn: the black hat of a court official, with two stiff wings."""
+        o = "#1B1922"
+        out = [lathe((0, .01, .085), [(.205, 0), (.212, .03), (.205, .09), (.178, .135), (.0, .15)], o, "shiny"), lathe((0, .06, .19), [(.125, 0), (.13, .07), (.105, .125), (0, .14)], o, "shiny")]
+        out.append(tube([(.209 * math.sin(a), -.209 * math.cos(a) + .01, .098) for a in np.linspace(0, 2 * math.pi, 48, endpoint=False)], .009, "#E5B54A", "metal", closed=True))
+        out.append(ball((0, -.196, .15), (.028, .012, .028), "#E5B54A", "metal")); out.append(ball((0, -.208, .15), (.012, .008, .012), "#C0392B", "shiny"))
+        for s in (-1, 1):
+            wing = [(s * (.19 + .27 * u), .20 + .03 * math.sin(u * math.pi) + .034 * math.sin(math.pi * min(u * 1.1, 1)) * w) for w, us in ((1, np.linspace(0, 1, 12)), (-1, np.linspace(1, 0, 12))) for u in us]
+            out.append(plate(wing, .008, o, "shiny", at=(0, .07, 0), r=.002)); out.append(tube([(x, .07, z) for x, z in wing], .004, "#E5B54A", "metal", closed=True))
+        return out
+
+    def crown(self):
+        """A king's gold hat with a phoenix-tail back, beads, and red stones."""
+        g = "#E9B644"
+        out = [lathe((0, .01, .08), [(.207, 0), (.214, .035), (.206, .10), (.17, .15), (0, .165)], g, "metal"), lathe((0, .065, .20), [(.12, 0), (.125, .08), (.09, .14), (0, .15)], g, "metal")]
+        for z, q in ((.092, .212), (.150, .210)):
+            out.append(tube([(q * math.sin(a), -q * math.cos(a) + .01, z) for a in np.linspace(0, 2 * math.pi, 48, endpoint=False)], .009, "#F6D275", "metal", closed=True))
+        for i, a in enumerate(np.linspace(-1.2, 1.2, 7)):
+            out.append(ball((.214 * math.sin(a), -.214 * math.cos(a) + .01, .121), .016 if i != 3 else .024, "#C0282B" if i % 2 else "#2E8C6A", "shiny"))
+        for s in (-1, 1):
+            out.append(tube([(s * .205, -.03, .09), (s * .213, -.05, -.05), (s * .20, -.05, -.17)], .006, "#C0282B", "cloth")); out.append(ball((s * .20, -.05, -.18), .013, "#F6D275", "metal"))
+        for x, h, c in ((0, .17, "#F6D275"), (-.075, .125, g), (.075, .125, g), (-.135, .08, "#F6D275"), (.135, .08, "#F6D275")):       # flames of gold
+            out.append(plate([(x + q * .040 * math.sin(math.pi * min(t * 1.25, 1)) ** .8 * (1 - .15 * t), .235 + h * t) for q, ts in ((1, np.linspace(0, 1, 12)), (-1, np.linspace(1, 0, 12))) for t in ts], .012, c, "metal", at=(0, -.03, 0), r=.004))
+            out.append(ball((x, -.047, .262), .011, "#C0282B", "shiny"))
+        return out
+
+    def jewels(self):
+        """Earrings that hang below the ears."""
+        out = []
+        for s in (-1,):
+            out.append(ball((s * .206, -.030, -.055), .010, "#F0C766", "metal")); out.append(ball((s * .208, -.034, -.086), (.017, .017, .022), "#FFF4E6", "shiny"))
+        return out
+
+
 # ------------------------------------------------------------------ clothes: the hip is at the origin, the neck at .52
 
 def torso(look, outfit):
@@ -264,7 +315,7 @@ def torso(look, outfit):
     w, fem, belly = look["wide"], look.get("female"), look.get("belly", 0)
     kid = look.get("child")
     waist, hip, deep = (w * .74, w * .92, .115) if fem else (w * .86 + belly, w * .84 + belly * .7, .125)
-    colour = {"doctor": WHITE, "school": WHITE, "farmer": "#7A5238"}.get(outfit, CLOTH)
+    colour = {"doctor": WHITE, "school": WHITE, "farmer": "#7A5238", "king": "#EDB73A", "coat": WHITE, "ancient": "#4B3A57", "mandarin": "#27508C"}.get(outfit, CLOTH)
 
     def body(profile, colour, finish="cloth", grow=0.0, y=0.0, open_front=0.0):
         zs, rx, ry = (np.array(q, float) for q in zip(*profile))
@@ -307,6 +358,72 @@ def torso(look, outfit):
         if kid:
             star = [((.052 if i % 2 == 0 else .024) * math.sin(i * math.pi / 5), .27 + (.052 if i % 2 == 0 else .024) * math.cos(i * math.pi / 5)) for i in range(10)]
             plate(star, .006, "#FFD25A", "cloth", at=(0, -deep * 1.06 - .008, 0), r=.004)
+    front = lambda z: -(float(np.interp(z, zz, ry)) + .008)
+    ring = lambda r, z, c, k=1.0, fin="cloth": tube([(.070 * k * math.cos(a), .066 * k * math.sin(a), z + .010 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 40, endpoint=False)], r, c, fin, closed=True)
+    over = []                                                                  # drawn in front of the neck
+    if outfit == "aodai":                                                       # a stand-up collar, buttons to the armpit, a sprig of lotus
+        for z in np.linspace(.512, .572, 6):
+            over.append(ring(.0085, z, CLOTH, 1.02 - (z - .512) * 1.2))
+        over.append(ball((-.018, -.073, .545), .008, "#F3D58A", "metal"))
+        for t in np.linspace(.05, 1, 7):
+            x = -w * .80 * t; z = .492 - .115 * t ** 1.6
+            ball((x, front(z) * math.sqrt(max(1 - (x / (w * 1.05)) ** 2, .05)) - .004, z), (.0062, .005, .0062), "#F3D58A", "metal")
+    if outfit == "aodai" and fem:
+        f = lambda x, z: (x, front(z) * math.sqrt(max(1 - (x / (w * 1.1)) ** 2, .1)) - .003, z)
+        tube([f(.06 * w / .17, .05), f(.09 * w / .17, .15), f(.055 * w / .17, .25), f(.075 * w / .17, .33)], .0022, "#F3D58A", "cloth")
+        for x, z, k in ((.075, .335, 1.7), (.05, .22, 1.3), (.095, .13, 1.1)):
+            x *= w / .17
+            for a in (-60, -30, 0, 30, 60):
+                q = math.radians(a); ball(f(x + .020 * k * math.sin(q), z + .018 * k * math.cos(q)), (.0085 * k, .004, .0135 * k), "#FFF3DC" if a % 60 else "#FBD9D6", "cloth")
+    if outfit == "dress":                                                       # round neck, narrow belt, pearls
+        ring(.007, .515, CLOTH, 1.02)
+        body([(z, a, b) for z, a, b in base if .10 < z < .145], "#6B3F2A", "shiny", grow=.007); ball((0, front(.12) - .012, .122), (.017, .006, .017), "#F0C766", "metal")
+        for a in np.linspace(-1.35, 1.35, 15):
+            z = .487 - .045 * math.cos(a * 1.1); ball((.098 * math.sin(a), front(z) * .62 * math.cos(a) - .045 * math.cos(a) - .006, z), .0085, "#FFF8EC", "shiny")
+    if outfit == "coat":                                                        # a long camel coat, open over a light knit, with a scarf
+        camel = "#C39A6B"
+        body([(z, a, b) for z, a, b in low + base if z < .505], camel, grow=.018, open_front=.36)
+        for s in (-1, 1):
+            sheet(lambda u, v, s=s: (s * (.046 + .060 * u * np.sin(v * 2.7) + .022 * v), -(deep * 1.04 + .030 - .055 * np.clip(v - .55, 0, 1)), .14 + .34 * v), 6, 18, "#B58A5B", "cloth", thick=.009)
+            for z in (.0, .10):
+                ball((s * .075, front(z) - .026, z), (.009, .005, .009), "#5B3A24", "shiny")
+        for z, k in ((.510, 1.55), (.540, 1.44), (.570, 1.30)):
+            over.append(ring(.030, z, CLOTH, k))
+        sheet(lambda u, v: (.035 + (u - .5) * .075 + .02 * v, -(.112 + .062 * np.sin(np.clip(v * 1.5, 0, 1.57)) + .004 * np.sin(u * 18)), .49 - .27 * v), 14, 16, CLOTH, "cloth", thick=.012)
+    if outfit == "sport":                                                       # a fitted top with light stripes and a zip
+        for s in (-1, 1):
+            sheet(lambda u, v, s=s: (s * np.interp(.0 + .40 * v, zz, rx) * np.cos(.20 + .16 * u) * 1.02, -np.interp(.40 * v, zz, ry) * np.sin(.20 + .16 * u) * 1.05 - .006, .40 * v), 5, 24, WHITE, "cloth", thick=.004)
+        ring(.010, .520, WHITE, 1.0); tube([(0, front(.47) + .022, .505), (0, front(.40) - .003, .40)], .0045, WHITE, "shiny"); ball((0, front(.40) - .007, .392), (.006, .004, .010), "#C9D2DC", "metal")
+    if outfit in ("king", "mandarin", "ancient"):                               # a court robe: crossed collar, wide belt, embroidered panel
+        gold = "#F6D98A" if outfit == "king" else "#E5B54A"
+        ring(.016, .518, "#FBFAF6", 1.03)
+        if outfit != "ancient":
+            for z in (.05, .075, .10):
+                tube([(np.interp(z, zz, rx) * 1.02 * math.cos(a), np.interp(z, zz, ry) * 1.05 * math.sin(a), z) for a in np.linspace(0, 2 * math.pi, 48, endpoint=False)], .0155, "#8E1F2B" if outfit == "king" else "#3A1A22", "cloth", closed=True)
+            for x in (-.06, 0, .06):
+                box((x, front(.075) - .018, .075), (.036, .012, .042), gold, "metal", r=.006); ball((x, front(.075) - .026, .075), (.009, .005, .011), "#C0282B", "shiny")
+        if outfit == "king":                                                    # a dragon curled in a circle, with clouds
+            c = (0, .285); at = lambda x, z: (x, front(z) * math.sqrt(max(1 - (x / (w * 1.12)) ** 2, .1)) - .006, z)
+            tube([at(.088 * math.cos(a), c[1] + .088 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 48, endpoint=False)], .0062, "#C0282B", "cloth", closed=True)
+            tube([at((.066 - .0065 * a) * math.cos(a + 2.2), c[1] + (.066 - .0065 * a) * math.sin(a + 2.2)) for a in np.linspace(0, 7.6, 50)], .0105, "#C0282B", "cloth", taper=(.3, 1, 1, .9))
+            ball(at(.012, c[1]), (.016, .007, .015), "#C0282B", "cloth"); ball(at(.034, c[1] + .052), .009, "#FFF3C9", "shiny")
+            for s in (-1, 1):
+                for i in range(3):
+                    ball(at(s * (.115 + .014 * i) * w / .2, .19 + .012 * (i == 1)), (.012, .005, .009), "#2E8C8A", "cloth")
+        if outfit == "mandarin":                                                # a square badge with a crane and the sun
+            at = lambda x, z: (x, front(z) * math.sqrt(max(1 - (x / (w * 1.15)) ** 2, .1)) - .005, z)
+            sheet(lambda u, v: ((u - .5) * .168, -(np.interp(.205 + .168 * v, zz, ry)) * np.sqrt(1 - ((u - .5) * .168 / (w * 1.15)) ** 2) - .011, .205 + .168 * v), 16, 16, "#7E2230", "cloth", thick=.004)
+            tube([at(x, z) for x, z in ((-.084, .205), (.084, .205), (.084, .373), (-.084, .373))], .0055, gold, "metal", closed=True, smooth=False)
+            tube([at(-.035, .245), at(-.012, .275), at(.012, .31), at(.03, .335)], .009, WHITE, "cloth", taper=(.4, 1.3, .7, .5)); ball(at(.052, .345), .013, "#E98B3A", "shiny")
+            for a in (20, 45, 70):
+                q = math.radians(a); tube([at(-.01, .278), at(-.01 - .055 * math.cos(q), .278 + .055 * math.sin(q))], .0062, WHITE, "cloth", taper=(1, .3))
+        if outfit == "ancient":
+            for t in np.linspace(.05, 1, 5):
+                x = -w * .78 * t; z = .490 - .13 * t ** 1.5; ball((x, front(z) * math.sqrt(max(1 - (x / (w * 1.05)) ** 2, .05)) - .004, z), (.0075, .006, .0075), gold, "metal")
+    if outfit in ("aodai", "king", "mandarin", "ancient"):                      # the cloth closes around the neck
+        over.append(body([(z, min(a, .088), b) for z, a, b in base if z > .40], colour, grow=.003))
+    if outfit in ("king", "mandarin", "ancient"):
+        over.append(ring(.014, .530, "#FBFAF6", 1.0))
     if outfit == "farmer":
         for z in np.linspace(-.05, .42, 6):
             ball((0, -deep * 1.02 - .014 - belly * (1.4 if z < .3 else .4), z), (.0075, .005, .0075), "#E7D2A8", "shiny")
@@ -322,6 +439,7 @@ def torso(look, outfit):
             tube([(s * w * .50, -deep * 1.0, .415), (s * .085, -.06, .505), (s * .05, .05, .53)], .009, "#38506B", "cloth")
         sheet(lambda u, v: ((u - .5) * .15, -(np.interp(.03 + .10 * v, zz, ry) + .036) + .10 * (u - .5) ** 2 * 2, .03 + .10 * v), 14, 8, "#2E435B", "cloth", thick=.008)
         ball((0, -deep * 1.04 - .026, .30), (.026, .006, .026), "#F2B84B", "shiny")
+    return over
 
 
 HANDS = ("relaxed", "open", "fist", "point", "hold", "thumb")
@@ -484,6 +602,11 @@ def heads(name, out):
         sets["glasses"] = h.glasses()
     if not look.get("child"):
         sets["hat"] = h.hat()
+        sets["hat_turban"], sets["hat_winged"] = h.turban(), h.winged()
+        if not look.get("female"):
+            sets["hat_crown"] = h.crown()
+    if look.get("female"):
+        sets["jewels"] = h.jewels()
     every = [o for q in sets.values() for o in q]
     turn_all(every, YAW)
     d = out / name; d.mkdir(parents=True, exist_ok=True)
@@ -492,20 +615,28 @@ def heads(name, out):
         p = bpy.data.objects["hub"].matrix_world @ Vector(h.on(s * .072, .087, .004))
         where[key] = [round(p.x, 4), round(p.z, 4)]
     for key, objects in sets.items():
-        show(every, objects, () if key in ("head", "hat", "glasses") else h.base)
-        shoot(d / key, .86, .92, (0, -.06))
+        show(every, objects, () if key.startswith(("head", "hat", "glasses", "jewels")) else h.base)
+        if EXTRA and not key.startswith(("hat_", "jewels")):
+            continue
+        shoot(d / key, *((1.06, 1.12, (0, .04)) if key.startswith("hat_") else (.86, .92, (0, -.06))))
     (d / "where.json").write_text(json.dumps(where))
     print("head", name, flush=True)
 
 
 def bodies(name, out):
     look = LOOKS[name]
-    for outfit in CHILD if look.get("child") else ADULT:
+    for outfit in wardrobe(look):
+        if EXTRA and outfit not in ("aodai", "coat", "sport", "mandarin", "ancient", "king", "dress"):
+            continue
         fresh(); finishes()
-        torso(look, outfit)
-        turn_all(parts(), YAW)
+        over = torso(look, outfit)
+        every = parts()
+        turn_all(every, YAW)
         shoot(out / name / f"torso_{outfit}", .72, .78, (0, .2))
-    for h in HANDS:
+        if over:
+            show(every, over)
+            shoot(out / name / f"over_{outfit}", .72, .78, (0, .2))
+    for h in () if EXTRA else HANDS:
         fresh(); finishes()
         hand(look["skin"], h)
         shoot(out / name / f"hand_{h}", .3, .3, (0, -.06))
@@ -528,9 +659,10 @@ def main():
     p.add_argument("--only", nargs="+", default=[*LOOKS, "furniture"], choices=[*LOOKS, "furniture"])
     p.add_argument("--samples", type=int, default=24)
     p.add_argument("--part", nargs="+", default=["head", "body"], choices=["head", "body"])
+    p.add_argument("--extra", action="store_true", help="only the special clothes, hats, and jewels")
     a = p.parse_args()
-    global SAMPLES
-    SAMPLES = a.samples
+    global SAMPLES, EXTRA
+    SAMPLES, EXTRA = a.samples, a.extra
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     for name in a.only:
         if name == "furniture":

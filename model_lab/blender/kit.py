@@ -14,17 +14,76 @@ from mathutils import Vector
 from fox_model import lin, material, spline
 
 FINISH = {"matt": dict(rough=0.65), "shiny": dict(rough=0.3, coat=0.5), "metal": dict(rough=0.25, metal=0.85, coat=0.3), "glow": dict(rough=0.5, emit=2.2),
-          "soft": dict(rough=0.6, emit=0.6), "lit": dict(rough=0.6, emit=0.85), "fabric": dict(rough=0.9, sheen=0.4, fabric=0.12), "glass": dict(rough=0.05, coat=1.0)}
+          "soft": dict(rough=0.6, emit=0.6), "lit": dict(rough=0.6, emit=0.85), "fabric": dict(rough=0.9, sheen=0.4, fabric=0.12), "glass": dict(rough=0.05, coat=1.0), "mirror": dict(rough=0.04, metal=1.0)}
+
+
+# Finishes with a pattern, for sets that should look built and not painted.
+# (pattern, stretch in x y z, how much darker and lighter, roughness, metal, coat, bump)
+TEXTURED = {
+    "wood": ("grain", (14, 14, .9), (.62, 1.16), .42, 0, .15, .10), "woodx": ("grain", (.9, 14, 14), (.62, 1.16), .42, 0, .15, .10), "woody": ("grain", (14, .9, 14), (.62, 1.16), .30, 0, .35, .06),
+    "marble": ("veins", (1.5, 1.5, 1.5), (.55, 1.0), .12, 0, .6, 0), "terrazzo": ("chips", (26, 26, 26), (.55, 1.12), .22, 0, .4, 0), "stone": ("cloud", (5, 5, 5), (.72, 1.12), .8, 0, 0, .5),
+    "plaster": ("cloud", (1.6, 1.6, 1.6), (.93, 1.04), .85, 0, 0, .10), "concrete": ("cloud", (2.4, 2.4, 2.4), (.8, 1.08), .7, 0, 0, .15), "brass": ("cloud", (6, 6, 6), (.9, 1.05), .24, 1, 0, 0),
+    "velvet": ("cloud", (9, 9, 9), (.75, 1.15), .85, 0, 0, .15), "leather": ("chips", (60, 60, 60), (.86, 1.05), .38, 0, .25, .25), "linen": ("cloud", (70, 70, 70), (.88, 1.05), .95, 0, 0, .25),
+    "leafy": ("cloud", (4, 4, 4), (.6, 1.25), .4, 0, .2, 0), "lacquer": ("cloud", (3, 3, 3), (.85, 1.1), .12, 0, 1, 0)}
+
+
+def textured(name, colour, finish):
+    kind, stretch, (low, high), rough, metal, coat, bump = TEXTURED[finish]
+    m = material(name, lin(colour), rough=rough, metal=metal, coat=coat, sheen={"velvet": .5, "linen": .12}.get(finish, 0))
+    n, l = m.node_tree.nodes, m.node_tree.links
+    b = next(x for x in n if x.type == "BSDF_PRINCIPLED")
+    co, info, shift, mp = (n.new("ShaderNode" + k) for k in ("TexCoord", "ObjectInfo", "VectorMath", "Mapping"))
+    mul = n.new("ShaderNodeVectorMath"); mul.operation = "SCALE"; mul.inputs[0].default_value = (7.3, 5.1, 9.7)
+    l.new(info.outputs["Random"], mul.inputs["Scale"])                         # no two boards have the same grain
+    l.new(co.outputs["Object"], shift.inputs[0]); l.new(mul.outputs[0], shift.inputs[1]); l.new(shift.outputs[0], mp.inputs["Vector"])
+    mp.inputs["Scale"].default_value = stretch
+    z = n.new("ShaderNodeTexVoronoi" if kind == "chips" else "ShaderNodeTexNoise")
+    z.inputs["Scale"].default_value = 1
+    if kind != "chips":
+        z.inputs["Detail"].default_value = 7 if kind != "cloud" else 4
+        z.inputs["Distortion"].default_value = {"grain": .7, "veins": 1.6}.get(kind, 0)
+    l.new(mp.outputs[0], z.inputs["Vector"])
+    fac = z.outputs["Color"] if kind == "chips" else z.outputs["Fac"] if "Fac" in z.outputs else z.outputs[0]
+    ramp = n.new("ShaderNodeValToRGB"); e = ramp.color_ramp.elements
+    c = np.array(lin(colour), float)
+    at = {"grain": (.32, .68), "veins": (.485, .55), "chips": (0, 1), "cloud": (.3, .7)}[kind]
+    e[0].position, e[1].position = at
+    e[0].color, e[1].color = (*np.clip(c * low, 0, 1), 1), (*np.clip(c * high, 0, 1), 1)
+    if kind == "veins":                                                        # thin dark lines in a light stone
+        k = e.new(.43); k.color = (*np.clip(c * high, 0, 1), 1)
+    l.new(fac, ramp.inputs[0])
+    tone = n.new("ShaderNodeHueSaturation")
+    if kind == "grain":
+        r = n.new("ShaderNodeMapRange"); r.inputs["To Min"].default_value, r.inputs["To Max"].default_value = .78, 1.16
+        l.new(info.outputs["Random"], r.inputs[0]); l.new(r.outputs[0], tone.inputs["Value"])
+    l.new(ramp.outputs[0], tone.inputs["Color"]); l.new(tone.outputs[0], b.inputs["Base Color"])
+    if bump:
+        u = n.new("ShaderNodeBump"); u.inputs["Strength"].default_value, u.inputs["Distance"].default_value = bump, .01
+        l.new(fac, u.inputs["Height"]); l.new(u.outputs[0], b.inputs["Normal"])
+    return m
 
 
 def paint(colour, finish="matt"):
     name = f"{colour}_{finish}"
     if name in bpy.data.materials:
         return bpy.data.materials[name]
+    if finish in TEXTURED:
+        return textured(name, colour, finish)
     m = material(name, lin(colour), **FINISH[finish])
     if finish == "glass":
         b = next(x for x in m.node_tree.nodes if x.type == "BSDF_PRINCIPLED")
         b.inputs["Alpha"].default_value = 0.25
+    return m
+
+
+def gradient(low, high):
+    """A material that gives its own light, from one colour at the bottom to another at the top."""
+    m = bpy.data.materials.new("sky"); m.use_nodes = True
+    n, l = m.node_tree.nodes, m.node_tree.links
+    n.clear()
+    t, x, r, e, o = (n.new("ShaderNode" + k) for k in ("TexCoord", "SeparateXYZ", "ValToRGB", "Emission", "OutputMaterial"))
+    r.color_ramp.elements[0].color, r.color_ramp.elements[1].color = (*lin(low), 1), (*lin(high), 1)
+    l.new(t.outputs["Generated"], x.inputs[0]); l.new(x.outputs["Z"], r.inputs[0]); l.new(r.outputs[0], e.inputs[0]); l.new(e.outputs[0], o.inputs[0])
     return m
 
 

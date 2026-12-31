@@ -20,6 +20,8 @@ PEOPLE = {
     ("ông", "ông nội", "ông ngoại", "cụ ông", "grandfather", "grandpa", "old man"): ("grandpa", ""), ("bà", "bà nội", "bà ngoại", "cụ bà", "bà cụ", "grandmother", "grandma", "old woman"): ("grandma", ""),
     ("bố", "cha", "người bố", "người cha", "chú", "bác", "father", "dad", "uncle"): ("uncle", ""), ("mẹ", "người mẹ", "dì", "hàng xóm", "mother", "mom", "aunt", "neighbour", "neighbor"): ("aunt", ""),
     ("cô giáo", "giáo viên", "teacher"): ("aunt", "office"), ("thầy", "thầy giáo", "sếp", "giám đốc", "quản lý", "boss", "manager"): ("uncle", "office"),
+    ("vua", "nhà vua", "hoàng đế", "đức vua", "king", "emperor"): ("uncle", "king"), ("hoàng hậu", "công chúa", "hoàng thái hậu", "queen", "princess"): ("woman", "aodai"),
+    ("quan lại", "vị quan", "ông quan", "các quan", "triều thần", "sứ giả", "trạng nguyên", "official", "officials", "envoy"): ("grandpa", "mandarin"), ("dân làng", "người xưa", "người dân", "thần dân", "thợ thủ công", "nghệ nhân", "villagers", "craftsman"): ("man", "ancient"),
     ("bác sĩ", "doctor"): ("uncle", "doctor"), ("y tá", "nurse"): ("woman", "doctor"), ("nông dân", "bác nông dân", "farmer"): ("uncle", "farmer"),
     ("chị", "cô gái", "người vợ", "vợ", "cô ấy", "chị ấy", "woman", "wife", "girlfriend"): ("woman", ""), ("anh", "chàng trai", "người chồng", "chồng", "sinh viên", "anh ấy", "shipper", "man", "husband", "student"): ("man", ""),
     ("nhân viên", "đồng nghiệp", "employee", "colleague"): ("woman", "office"), ("bà chủ", "chủ quán", "chủ shop", "người bán", "người bán hàng", "seller"): ("aunt", "apron"), ("ông chủ", "owner"): ("uncle", "apron"),
@@ -29,7 +31,7 @@ PEOPLE = {
 }
 NOT_PEOPLE = """áo bà ba, bà con, ông trời, cô đơn, cô đọng, chú ý, chú trọng, bác bỏ, anh hùng, nước anh, tiếng anh, bé nhỏ, bé xíu, chị em, đông khách, vắng khách, hết khách, thu hút khách, hút khách, khách sạn, hành khách,
 du khách, chính thầy, khách quan, chú thích, mẹ thiên nhiên, bà mẹ, con người, man hinh"""
-TITLES = {"ông": "grandpa", "bà": "grandma", "chú": "uncle", "bác": "uncle", "cô": "aunt", "dì": "aunt", "thầy": "uncle", "anh": "man", "chị": "woman", "bé": "", "em": "", "cậu": "man", "bạn": ""}
+TITLES = {"ông": "grandpa", "bà": "grandma", "chú": "uncle", "bác": "uncle", "cô": "aunt", "dì": "aunt", "thầy": "uncle", "vua": "uncle", "anh": "man", "chị": "woman", "bé": "", "em": "", "cậu": "man", "bạn": ""}
 SHE = set("hà lan mai hoa linh trang hương thảo ngọc vy my nga thu hằng yến nhi huyền phương thủy thuỷ dung loan oanh quyên hạnh hiền vân trinh tuyết diệp ngân châu trâm thư quỳnh đào sen lý nhung liên tâm my mary anna lisa sarah emma".split())
 HE = set("minh nam hùng tuấn dũng long khoa huy đức sơn quân phong hải bình tùng cường việt trung kiên bảo khang thành tú tiến hưng quang vinh lâm phúc thắng hoàng duy đạt an toàn tín john david tom peter jack ben".split())
 PLACE_AFTER = set("nội an sơn phòng nẵng giang gòn long nam bắc trung đông tây hồng cổ".split())       # Hà Nội, Hội An, Đông Sơn, ...
@@ -51,12 +53,14 @@ DOING = [
     ("point", "surprised", "chỉ lên, chỉ vào, chỉ tay, chỉ cho, nhìn thấy, trông thấy, point, pointed"),
     ("write", "neutral", "viết, ghi, ghi lại, ghi chép, học bài, đọc sách, học, tính toán, lên danh sách, ghi sổ, write, wrote, study, read"),
     ("work", "happy", "pha, nấu, nấu ăn, rửa, đóng gói, cắt, nướng, làm bánh, dọn, pha chế, may, sửa, bán hàng, làm nhanh hơn, cook, bake, pack, brew"),
-    ("exercise", "happy", "tập, tập thể dục, chạy bộ, tập tạ, squat, gập bụng, exercise, workout, run"),
+    ("exercise", "happy", "tập, tập thể dục, tập tạ, nâng tạ, exercise, workout"), ("squat", "happy", "squat, gập gối, đứng lên ngồi xuống, ngồi xổm, squats"),
+    ("stretch", "happy", "giãn cơ, kéo giãn, vươn vai, vươn người, duỗi, duỗi người, nghiêng người, stretch, stretched, stretching"), ("jog", "happy", "chạy bộ, chạy, chạy nhanh, run, running, jog, jogging, ran"),
+    ("plank", "neutral", "plank, chống đẩy, hít đất, gập bụng, push-up"), ("jump", "joy", "bật nhảy, nhảy dây, nhảy tại chỗ, jumping"), ("breathe", "happy", "hít thở, hít sâu, thở sâu, thở đều, thiền, yoga, breathe, breathing, meditate"),
     ("sleep", "tired", "ngủ, đi ngủ, ngủ quên, ngủ thiếp, nằm, sleep, slept"), ("sleep", "worried", "mất ngủ, trằn trọc"),
     ("walk", "neutral", "đi, bước vào, đến quán, đi đến, đến nơi, về nhà, đi bộ, ghé, đi chơi, đi làm, trở về, quay lại, ra ruộng, ra đồng, ra chợ, ra công viên, walk, went, came, arrive, visit"),
     ("stand", "happy", "thử, mặc, quàng, đeo, tô son, chọn, khoác, wear, try, choose, chose"),
 ]
-NOT_DOING = """nằm trong, nằm ở, không quay lại, cũng nói, đi đầu, chỉ đổi, học phí, ra sao, ra đời, hóa ra, thật ra, tìm ra, nói chung, ăn mặc, tính năng, tính cách, nhất định, cố định, ổn định, bàn chân, đi kèm, vui lòng, lo liệu, đồ ăn, món ăn, thức ăn, nước uống, quán ăn, cửa hàng,
+NOT_DOING = """chạy xe, chạy quảng cáo, bán chạy, quảng cáo chạy, chạy đơn, thở dài ngao ngán, nằm trong, nằm ở, không quay lại, cũng nói, đi đầu, chỉ đổi, học phí, ra sao, ra đời, hóa ra, thật ra, tìm ra, nói chung, ăn mặc, tính năng, tính cách, nhất định, cố định, ổn định, bàn chân, đi kèm, vui lòng, lo liệu, đồ ăn, món ăn, thức ăn, nước uống, quán ăn, cửa hàng,
 không vui, tuy nhiên, mất phí, tính toán lại, mặc dù, học sinh, sinh viên, đại học, trường học, bài học, máy tính tiền, gọi là, có nghĩa, bán hàng rong, mặc cả, trở lại đây"""
 BAD = "không, chưa, chẳng, vắng, lo, buồn, mệt, sai, nợ, lỗ, đau, ế, thất bại, quá lâu, than, not, never, no, bad, sad, hard".split(", ")
 VIEWER = "bạn, hãy, đừng, nhé, chúng ta, mọi người, you, your, let's".split(", ")
@@ -66,9 +70,16 @@ TOO_BIG = {"house", "scooter", "customer", "sun", "moon", "speech", "question", 
 AT_PLACE = {"cafe": "coffee", "kitchen": "vegetables", "warehouse": "parcel", "market": "vegetables", "shop": "gift", "classroom": "book", "library": "book", "office": "laptop"}
 
 
-ROOM = {"sleep": "bedroom", "sit": "home", "write": "home", "type": "office", "work": "kitchen", "exercise": "gym"}    # where an action belongs when the scene is somewhere odd
+ACTIVE = {"exercise", "squat", "stretch", "jog", "plank", "jump", "breathe"}
+WEARS = {("áo dài", "ao dai"): "aodai", ("váy", "đầm", "chiếc váy", "dress"): "dress", ("áo khoác", "măng tô", "khăn choàng", "khăn len", "coat"): "coat", ("đồ thể thao", "sportswear"): "sport", ("áo vest", "áo blazer", "blazer", "vest"): "office"}
+PAST = " thời xưa | ngày xưa | thuở xưa | thế kỷ | triều | nhà vua | vua | kinh đô | long ago | century | dynasty ".split("|")
+
+
+ROOM = {"sleep": "bedroom", "sit": "home", "write": "home", "type": "office", "work": "kitchen", "exercise": "gym", "squat": "home", "plank": "home", "jump": "park", "jog": "park"}    # where an action belongs when the scene is somewhere odd
 ODD = {"sleep": None, "sit": {"bedroom", "wardrobe", "studio", "gym", "warehouse", "bank", "street", "citadel"}, "write": {"bedroom", "wardrobe", "kitchen", "gym", "street", "bank", "citadel"},
-       "type": {"bedroom", "wardrobe", "kitchen", "gym", "street", "park", "beach", "village", "citadel"}, "work": {"bedroom", "wardrobe", "gym", "bank", "citadel", "street", "park", "beach"}, "exercise": {"cafe", "shop", "bank", "kitchen", "wardrobe", "classroom", "library"}}
+       "type": {"bedroom", "wardrobe", "kitchen", "gym", "street", "park", "beach", "village", "citadel"}, "work": {"bedroom", "wardrobe", "gym", "bank", "citadel", "street", "park", "beach"}, "exercise": {"cafe", "shop", "bank", "kitchen", "wardrobe", "classroom", "library"},
+       "squat": {"cafe", "shop", "bank", "kitchen", "library"}, "plank": {"cafe", "shop", "bank", "kitchen", "library", "street", "market"}, "jump": {"cafe", "shop", "bank", "kitchen", "library", "office"},
+       "jog": {"cafe", "shop", "bank", "kitchen", "library", "classroom", "office", "home", "bedroom", "wardrobe", "studio", "museum"}}
 
 
 def _norm(p):
@@ -125,7 +136,7 @@ def mentions(words, skip=()):
         look = TITLES.get(before) or ("woman" if name.lower() in SHE else "man")
         if before in ("bé",) or (before == "em" and i > 1 and token(words[i - 2]) == "bé"):
             look = "girl" if name.lower() in SHE else "boy"
-        found.append((i, name, look, "")); taken |= {i, i - 1} if before in TITLES else {i}
+        found.append((i, name, look, "king" if before == "vua" else "")); taken |= {i, i - 1} if before in TITLES else {i}
     for i, n, (look, outfit) in _find(words, _PEOPLE):
         if taken & set(range(i, i + n)) or token(words[i]) in skip:
             continue
@@ -142,12 +153,21 @@ def clothes(look, story, first):
     words = story.split()
     places = {p for _, _, p in scan(words, "place")}
     low = f" {story.lower()} "
+    past = any(f" {p.strip()} " in low for p in PAST) and not re.search(r"hôm nay|bảo tàng|du khách|today|museum", low)
     if LOOKS[look].child:
+        if past:
+            return "aodai"
+        if places & {"gym"}:
+            return "sport"
         return "school" if places & {"classroom", "library"} or " trường" in low else "casual"
     if "village" in places and look in ("grandpa", "grandma", "uncle", "aunt"):
         return "farmer"
     if first and places & {"cafe", "shop", "kitchen", "market"} and re.search(r"(quán|cửa hàng|tiệm|sạp|shop)[^.!?]{0,20} của |mở (một |cái )?(quán|cửa hàng|tiệm|shop)| chủ | bán (hàng|bánh|cà phê|phở|rau|đồ)|(her|his) (café|cafe|shop)| owns ", low):
         return "apron"
+    if past:
+        return "ancient"
+    if first and any(q[2][0] in ACTIVE for q in _find(words, _DOING)):
+        return "sport"
     if first and places & {"office", "bank"}:
         return "office"
     return "casual"
@@ -190,7 +210,7 @@ def stage(brief: Brief, story: str, skip=()) -> None:
         if name.lower() in by_name:
             looks.setdefault(look, by_name[name.lower()])
     who = lambda name, look: by_name.get(name.lower()) or looks.get(look)
-    place_now, lead = "", None
+    place_now, lead, dressed = "", None, {}
     for k, beat in enumerate(brief.beats):
         words = beat.voiceover.split()
         place_now = beat.visual.place or find_place(words, place_now) or place_now
@@ -222,10 +242,18 @@ def stage(brief: Brief, story: str, skip=()) -> None:
             acts.append(Act(who=r.name, action=other[0], feeling=other[1]))
         if things and acts[0].action in HELD:
             acts[0].holds = things[0]
+        for r in people[:1]:                                # new clothes stay on until the next change
+            new = next((o for keys, o in WEARS.items() if any(f" {q} " in f" {' '.join(token(w) for w in words)} " for q in keys)), "")
+            if new and any(q[2][0] in ("stand", "greet", "cheer") for q in _find(words, _DOING)) and not {"không", "chưa", "cất"} & {token(w) for w in words} and not (new == "dress" and not LOOKS[r.look].female):
+                dressed[r.name] = new
+        for a in acts:
+            a.wears = dressed.get(a.who, "")
         beat.visual.actors = acts
         if after:                                           # the sentence turns: so do the people
             beat.visual.then = [Act(who=acts[0].who, action=after[0], feeling=after[1], holds=next((o for _, _, o in scan(words[turn:], "object") if o not in TOO_BIG and after[0] in HELD), ""))] + [
                 Act(who=a.who, action=a.action, feeling=after[1] if a.action == "stand" else a.feeling) for a in acts[1:]]
+            for a in beat.visual.then:
+                a.wears = dressed.get(a.who, "")
     repair(brief)
 
 
@@ -260,6 +288,12 @@ def _fit(wanted, roles, place, last):
     if acts and acts[0].action == "sleep":
         acts = acts[:1]
     for i, a in enumerate(acts[:MOST]):
+        if a.action in ACTIVE - {"exercise"}:                          # free hands
+            a.holds = ""
+        if a.holds == "scarf" and (a.wears or roles[a.who.lower()].outfit) == "coat":       # already round the neck
+            a.holds = ""
+        if a.wears == "dress" and not LOOKS[roles[a.who.lower()].look].female:
+            a.wears = ""
         if i and a.action in ALONE | {"work", "sit"}:                  # one piece of furniture is enough
             a.action = "stand"
         if a.holds not in OBJECTS or a.holds in TOO_BIG or (a.holds == "conical_hat" and roles[a.who.lower()].outfit == "farmer"):     # not for hands, or already on the head
@@ -271,6 +305,6 @@ def _fit(wanted, roles, place, last):
     # The same person doing the same thing twice in a row looks stuck
     key = [(a.who, a.action) for a in acts]
     if key and key == last:
-        swap = {"talk": "point", "stand": "talk", "think": "write", "worry": "tired", "tired": "worry", "cheer": "greet", "walk": "stand", "work": "stand", "phone": "think", "type": "think", "sit": "think", "write": "think"}
+        swap = {"talk": "point", "stand": "talk", "think": "write", "worry": "tired", "tired": "worry", "cheer": "greet", "squat": "stretch", "stretch": "breathe", "jog": "stretch", "plank": "breathe", "jump": "stretch", "breathe": "stretch", "exercise": "stretch", "walk": "stand", "work": "stand", "phone": "think", "type": "think", "sit": "think", "write": "think"}
         acts[0].action = "carry" if acts[0].holds and acts[0].action == "stand" else swap.get(acts[0].action, "stand")
     return acts[:MOST]

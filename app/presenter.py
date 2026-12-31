@@ -28,10 +28,11 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT / "model_lab"))  # lip-sync lives with the model tools
 from modellab import lipsync  # noqa: E402
 
-from . import actors, world  # noqa: E402
+from . import actors, hook, world  # noqa: E402
 from .cast import CAST  # noqa: E402
 from .scenery import Scenery, bubble, ease, thing  # noqa: E402
 from .schemas import Brief  # noqa: E402
+from .sound import mix  # noqa: E402
 
 cv2.setNumThreads(1)          # frames are drawn side by side instead
 
@@ -46,7 +47,7 @@ PLACE = {"pointing": (330, (846, 1105)), "celebrate": (400, (846, 760))}
 DEFAULT_PLACE = (365, (846, 770))
 THING = 346                     # size of a thing in its round window
 PAD = 70                        # empty border around moving parts, so turning them never cuts them off
-FONTS = ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+FONTS = [str(ROOT / "assets" / "fonts" / "BeVietnamPro_800ExtraBold.ttf"), "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
          "/System/Library/Fonts/Supplemental/Arial Bold.ttf", "C:/Windows/Fonts/arialbd.ttf"]
 
 
@@ -563,6 +564,9 @@ INSET = (150, 590, 214)                 # the round window with the presenter: m
 MARKS = {1: ((430, 1),), 2: ((285, 1), (850, -1)), 3: ((215, 1), (570, 1), (885, -1))}     # where people stand, and which way they look
 
 
+WIDE = {"walk": 430, "cheer": 430, "exercise": 430, "squat": 400, "stretch": 430, "jog": 430, "jump": 430, "breathe": 430, "plank": 430}      # actions that need room, and where
+
+
 def marks(acts):
     """(pixels per metre, floor, where each stands). One person is seen from closer than three."""
     first, n = acts[0].action, len(acts)
@@ -570,7 +574,7 @@ def marks(acts):
         return 545, 1660, ((560, 1),)
     if n == 1:
         wide = first in ("type", "write", "sit", "work")
-        return (680, 1840, ((345, 1),)) if wide else (730, 1890, ((370 if first != "tired" else 320, 1),)) if first not in ("walk", "cheer", "exercise") else (630, 1790, ((430, 1),))
+        return (680, 1840, ((345, 1),)) if wide else (730, 1890, ((370 if first != "tired" else 320, 1),)) if first not in WIDE else (630, 1790, ((WIDE[first], 1),))
     px, floor, spots = (590, 1800, MARKS[2]) if n == 2 else (520, 1760, MARKS[3])
     if all(a.action == "walk" for a in acts):                           # side by side, all going the same way
         spots = tuple((x, 1) for x, _ in spots)
@@ -596,7 +600,12 @@ def film(brief: Brief, scenes, times, track, sound, parts, has_voice, image=None
         found = [] if photos[k] else world.moments(s["words"], s["end"], s["beat"].visual.sanitized().prop, s["start"], seen=seen)
         things.append([m for m in found if thing(m.name) is not None])
     # Scenes that people act out. Everybody keeps their looks from scene to scene.
-    roles = {r.name.lower(): actors.Actor(r.look, r.outfit, r.colour, n) for n, r in enumerate(brief.cast)} if actors.ready() else {}
+    roles = {r.name.lower(): (n, r) for n, r in enumerate(brief.cast)} if actors.ready() else {}
+
+    @lru_cache(maxsize=64)
+    def dressed(name, wears, colour):
+        n, r = roles[name]
+        return actors.Actor(r.look, wears or r.outfit, colour or r.colour, n)
     known = lambda acts_: [a for a in acts_ if a.who.lower() in roles]
     acting = []                                                     # for each scene: [(from this time on, who does what)]
     for k, s in enumerate(scenes):
@@ -611,7 +620,10 @@ def film(brief: Brief, scenes, times, track, sound, parts, has_voice, image=None
     # Room is made from the first thing in a scene to the last, so the character does not go back and forth
     aside = [photos[k] or bool(things[k]) and things[k][0].start - 0.25 <= t < things[k][-1].end for k, t in zip(at, times)]
     stand = smooth([PLACE.get(scenes[k]["beat"].visual.pose, DEFAULT_PLACE)[0] if a else 540 for a, k in zip(aside, at)], 0.45)
-    scenery = Scenery(world.shots(scenes, brief.presenter), times, smooth, np.asarray(backdrop(brief)))
+    shots = world.shots(scenes, brief.presenter)
+    scenery = Scenery(shots, times, smooth, np.asarray(backdrop(brief)))
+    big = hook.title(scenes[0]["beat"].on_screen, accent, font, wrap)
+    big_end = min(hook.HOLD, scenes[0]["end"] - 0.1)
     acts = perform(times, poses, level, parts if has_voice else [], track, blinks)
     who = character(brief.presenter, brief.outfit)
     cards = [headline(s["beat"].on_screen, accent) for s in scenes]
@@ -638,7 +650,7 @@ def film(brief: Brief, scenes, times, track, sound, parts, has_voice, image=None
                 actors.shadow(frame, base[0, 2] + shift * base[0, 0], base[1, 2] + 6, px * 0.62)
         loud = level[k] > 0.06 or not has_voice
         for a in sorted(here, key=lambda a: -here.index(a)):                       # the first person is in front
-            roles[a.who.lower()].draw(frame, turned[a.who], a.action, a.feeling, t, since, a.action in ("talk", "greet") and loud, thing(a.holds) if a.holds else None)
+            dressed(a.who.lower(), a.wears, a.colour).draw(frame, turned[a.who], a.action, a.feeling, t, since, a.action in ("talk", "greet") and loud, thing(a.holds) if a.holds else None)
         im = scenery.drift(Image.fromarray(scenery.grade(frame, k)), k)
         teller(im, k)
         return im
@@ -713,15 +725,24 @@ def film(brief: Brief, scenes, times, track, sound, parts, has_voice, image=None
             elif photos[i] and grow > 0.05:
                 im = photo if grow == 1 else photo.resize([max(1, round(q * grow)) for q in photo.size], Image.BILINEAR)
                 frame.paste(im, (spot[0] - im.width // 2, round(spot[1] - im.height / 2 + 9 * math.sin(t * 2.6))), im)
-        c, slide = cards[i], 1 - pop(since - 0.02, 0.30)
-        frame.paste(c, ((W - c.width) // 2, 135 + max(0, (300 - c.height) // 2) - round(420 * max(slide, 0))), c)
+        if t < 0.8:                                                # the video opens close up
+            z = hook.punch(t)
+            m = np.array([[z, 0, 540 * (1 - z)], [0, z, 900 * (1 - z)]])
+            frame = Image.fromarray(cv2.warpAffine(np.asarray(frame), m, (W, H), flags=cv2.INTER_LINEAR))
+        if t < big_end:
+            hook.lay_title(frame, big, t, big_end)
+        else:
+            c, slide = cards[i], 1 - pop((since if i else t - big_end) - 0.02, 0.30)
+            frame.paste(c, ((W - c.width) // 2, 135 + max(0, (300 - c.height) // 2) - round(420 * max(slide, 0))), c)
         # Captions: the group being spoken, kept until the next one starts
         started = [q for q, g in enumerate(s["captions"]) if t >= g[0][1] - 0.08]
         if started and t < s["captions"][started[-1]][-1][2] + 0.5:
             words = s["captions"][started[-1]]
             c = line(i, started[-1], max([q for q, w in enumerate(words) if t >= w[1] - 0.04] or [0]))
             frame.paste(c, (0, 1530), c)
+        hook.progress(frame, (t + 1 / FPS) / times[-1] if times[-1] else 1, accent)
         return frame
+    picture.heard = hook.listen(scenes, acting, things, closer, shots, float(times[-1]) + 1 / FPS)
     return picture
 
 
@@ -729,12 +750,12 @@ def render(brief: Brief, lang: str, work: Path, out: Path, target_seconds: int, 
     """Write the MP4. Returns whether it has a voice."""
     scenes, times, track, sound, parts, has_voice = plan(brief, lang, work, target_seconds, use_voice, make_voice)
     picture = film(brief, scenes, times, track, sound, parts, has_voice, image)
-    write_wav(work / "sound.wav", sound)
+    mix(sound, RATE, *picture.heard, brief.presenter, work, work / "sound.wav")
     out.parent.mkdir(parents=True, exist_ok=True)
     ff = subprocess.Popen(
         ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
          "-i", str(work / "sound.wav"), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
-         "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", str(out)],
+         "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(out)],
         stdin=subprocess.PIPE, stderr=subprocess.PIPE)
     pool, ahead, drawn = ThreadPoolExecutor(4), deque(), 0
     try:

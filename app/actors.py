@@ -41,7 +41,9 @@ LOOKS = {
     "grandpa": Look("Old man, white beard", "#D49C74", .195, .95, 1.0, .94), "grandma": Look("Old woman, grey bun", "#DDA981", .18, .88, .96, .92, True),
     "boy": Look("Boy of about 9", "#E8B48B", .165, .70, .92, 1.05, child=True), "girl": Look("Girl of about 8", "#F0C19C", .155, .68, .90, 1.0, True, True),
 }
-OUTFITS = {"casual": "Everyday clothes", "apron": "Apron: shop, café, or kitchen", "office": "Jacket: office or meeting", "farmer": "Brown áo bà ba", "doctor": "Doctor's coat", "school": "School shirt and red scarf"}
+OUTFITS = {"casual": "Everyday clothes", "apron": "Apron: shop, café, or kitchen", "office": "Jacket: office or meeting", "farmer": "Brown áo bà ba", "doctor": "Doctor's coat", "school": "School shirt and red scarf",
+           "aodai": "Áo dài in their colour: Tết, weddings, ceremonies, traditional elegance", "dress": "Dress in their colour, belt and pearls (women)", "coat": "Long camel coat with a scarf in their colour: cool days, travel, street style",
+           "sport": "Sports clothes in their colour: gym, running, stretching", "king": "Golden dragon robe and crown: a Vietnamese king of the past (men)", "mandarin": "Blue court robe and winged hat: officials and envoys of the past", "ancient": "Dark tunic and turban: ordinary people of the past"}
 COLOURS = {"red": "#D9534A", "orange": "#EE8F3C", "yellow": "#EFC04A", "green": "#4C9F70", "teal": "#2E8C94", "blue": "#3F74C4", "navy": "#33456F", "purple": "#8263B8", "pink": "#E88BA4", "grey": "#7D8796", "white": "#F1EEE8"}
 # feeling: eyes, resting mouth, mouths while talking, brow lift (m), brow slant (degrees, + lifts the inner end), head tilt
 FEELINGS = {
@@ -54,6 +56,7 @@ ACTIONS = {
     "stand": "Stands and listens", "walk": "Walks into the picture", "talk": "Talks with their hands", "greet": "Waves hello", "think": "Thinks, hand on the chin", "worry": "Holds their head in worry",
     "cheer": "Jumps for joy", "phone": "Looks at a phone", "type": "Works at a laptop", "sit": "Sits at a table (with an object on it)", "tired": "Slumps, sighs", "give": "Hands an object over", "carry": "Carries an object",
     "point": "Points at something", "write": "Writes at a table", "work": "Works at a counter (with an object on it)", "exercise": "Lifts weights, bends the knees", "sleep": "Sleeps in bed",
+    "squat": "Does squats, arms forward", "stretch": "Stretches arms up and bends to the side", "jog": "Runs", "plank": "Holds a plank on the floor", "jump": "Does jumping jacks", "breathe": "Sits cross-legged, breathes slowly",
 }
 NEEDS_THING = {"give": "gift", "carry": "parcel", "phone": "phone", "exercise": "dumbbell"}      # what is held if nothing is named
 
@@ -91,6 +94,9 @@ def _multiplied(a):
     return np.concatenate([a[..., :3] * (a[..., 3:] / 255), a[..., 3:]], -1).round().astype(np.uint8)
 
 
+SKIRTED = tuple(f"torso_{q}" for q in ("aodai", "dress", "king", "mandarin", "ancient"))
+
+
 @lru_cache(maxsize=512)
 def part(look, name, colour=""):
     """One picture, with its origin: the hip for clothes, the wrist for hands, the middle of the head for faces."""
@@ -100,7 +106,9 @@ def part(look, name, colour=""):
         green = np.clip((c[..., 1] - np.maximum(c[..., 0], c[..., 2])) / 48, 0, 1)[..., None]
         light = (c[..., 1:2] / CLOTH[1]) ** 1.0
         a = np.concatenate([c * (1 - green) + np.clip(rgb(colour) * light, 0, 255) * green, a[..., 3:]], -1)
-    origin = (.43, .40) if name.startswith(("head", "eyes", "mouth", "brow", "glasses", "hat")) else (.36, .59) if name.startswith("torso") else (.15, .09)
+    if name in SKIRTED:                                             # fades into the skirt below, so no seam shows
+        a[..., 3] *= np.clip((.625 - np.arange(len(a)) / PX) / .055, 0, 1)[:, None]
+    origin = (.53, .60) if name.startswith("hat_") else (.43, .40) if name.startswith(("head", "eyes", "mouth", "brow", "glasses", "hat", "jewels")) else (.36, .59) if name.startswith(("torso", "over")) else (.15, .09)
     return _trim(_multiplied(a), origin[0] * PX, origin[1] * PX)
 
 
@@ -151,8 +159,9 @@ def lay(frame, p, x0, y0):
     cv2.add(cv2.multiply(spot, left, scale=1 / 255), p[..., :3], dst=spot)
 
 
-def limb(frame, m, points, widths, colours, light=(-.42, -.62, .66)):
-    """A soft tube through the points, in metres. widths: [(share of the length, radius)], colours: [(up to this share, colour)]."""
+def limb(frame, m, points, widths, colours, light=(-.42, -.62, .66), hem=False):
+    """hem: the end is cut like the edge of a skirt instead of round.
+    A soft tube through the points, in metres. widths: [(share of the length, radius)], colours: [(up to this share, colour)]."""
     pts = (m[:2] @ np.c_[points, np.ones(len(points))].T).T
     size = math.sqrt(abs(np.linalg.det(m[:2, :2])))
     seg = np.diff(pts, axis=0)
@@ -179,6 +188,13 @@ def limb(frame, m, points, widths, colours, light=(-.42, -.62, .66)):
     coarse = np.dstack([far - r, pick(ex) / r, pick(ey) / r, share]).astype(np.float32)
     q = cv2.warpAffine(coarse, np.array([[step, 0, 0], [0, step, 0.0]]), (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     alpha = np.clip(.5 - q[..., 0], 0, 1)
+    if hem:
+        way = seg[-1] / length[-1]
+        yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+        past = (xx - pts[-1, 0]) * way[0] + (yy - pts[-1, 1]) * way[1]
+        side = (xx - pts[-1, 0]) * way[1] - (yy - pts[-1, 1]) * way[0]
+        r = r_at[-1]
+        alpha = alpha * np.clip(.5 + r * .16 * np.sqrt(np.clip(1 - (side / r) ** 2, 0, 1)) - past, 0, 1)
     nx, ny = q[..., 1], q[..., 2]
     nz = np.sqrt(np.clip(1 - nx * nx - ny * ny, 0, 1))
     shine = .80 + .27 * (nx * light[0] + ny * light[1] + nz * light[2]) - .10 * (1 - nz) ** 2
@@ -237,6 +253,7 @@ class Pose:
     after: list = field(default_factory=list)     # furniture in front
     table_thing: tuple | None = None          # (x, height, size)
     eyes: str = ""
+    crossed: bool = False                     # sits on the floor with crossed legs
 
 
 def wave(t, hz, phase=0.0):
@@ -339,6 +356,41 @@ def pose(action, t, since, seed=0.0, thing=False):
         p.near, p.far = (-.06, .56 + .29 * s), (.23, .56 + .29 * s)
         p.near_hand = p.far_hand = "fist"; p.near_angle = p.far_angle = 180; p.near_side, p.far_side, p.over_face = -1, 1, True
         p.thing = (.085, .575 + .31 * s, .46, -12); p.thing_first = True
+    elif action == "squat":
+        s = soft(.5 + .5 * wave(since, .40, -math.pi / 2))                                       # down slowly, up again
+        p.hip -= .27 * s; p.lean += 4 + 15 * s; p.turn -= 10 * s
+        p.near_foot, p.far_foot = (-.15, 0, 0), (.16, 0, 0)
+        p.near, p.far, p.far_front = (.10 + .24 * s, .12 + .26 * s), (.22 + .22 * s, .12 + .27 * s), True
+        p.near_hand = p.far_hand = "fist"
+    elif action == "stretch":
+        s = wave(since, .20)
+        p.lean += 15 * s; p.turn += 5 * s; p.near_foot, p.far_foot = (-.13, 0, 0), (.14, 0, 0)
+        up = soft(since / .8)
+        p.near, p.far = (-.12 + .07 * up, .50 + .37 * up), (.20 - .08 * up, .50 + .37 * up)
+        p.near_hand = p.far_hand = "open"; p.near_angle = p.far_angle = 180; p.near_side, p.far_side, p.over_face = -1, 1, True
+    elif action == "jog":
+        s, c = wave(t, 1.2), wave(t, 1.2, math.pi / 2)
+        p.y = .035 * abs(c); p.lean += 9; p.hip -= .03
+        p.near_foot = (.25 * s, .24 * max(c, 0) ** 1.2 * (.8 - .2 * s), -34 * max(-s, 0) + 12 * max(s, 0))
+        p.far_foot = (-.25 * s, .24 * max(-c, 0) ** 1.2 * (.8 + .2 * s), -34 * max(s, 0) + 12 * max(-s, 0))
+        p.near, p.far = (.02 - .20 * s, .19 + .05 * abs(s)), (.20 + .20 * s, .20 + .05 * abs(s))
+        p.near_hand = p.far_hand = "fist"
+    elif action == "plank":
+        p.hip = .385 + .006 * b; p.lean = 72; p.turn = -24 + 2 * wave(t, .3); p.x = -.05
+        p.near_foot, p.far_foot = (-.455, .05, -58), (-.42, .05, -58)
+        floor = lambda x: tuple((spin(p.lean) @ np.array([x, -p.hip + .045, 1.0]))[:2])          # hands stay on the floor
+        p.near, p.far = floor(.40), floor(.47); p.near_angle, p.far_angle = 72 + 40, 72 + 40
+    elif action == "jump":
+        s = .5 - .5 * math.cos(2 * math.pi * .9 * since)
+        p.y = .09 * abs(math.sin(2 * math.pi * .9 * since)); p.hip -= .02
+        p.near_foot, p.far_foot = (-.06 - .20 * s, 0, 0), (.06 + .20 * s, 0, 0)
+        p.near = (-.20 - .34 * math.sin(math.pi * s) + .04 * s, .02 + .82 * s); p.far = (.25 + .34 * math.sin(math.pi * s) - .04 * s, .02 + .82 * s)
+        p.near_hand = p.far_hand = "open"; p.near_side, p.far_side, p.over_face = -1, 1, True
+    elif action == "breathe":
+        s = .5 + .5 * wave(since, .16, -math.pi / 2)
+        p.hip = .125; p.crossed = True; p.eyes = "shut"; p.lean = 0; p.turn = 2 - 3 * s
+        p.near, p.far = (-.27, .055 + .012 * s), (.32, .055 + .012 * s); p.near_side, p.far_side = -1, 1
+        p.near_hand = p.far_hand = "relaxed"; p.near_angle, p.far_angle, p.far_front = -35, 40, True
     elif action == "sleep":
         p = Pose(hip=0, turn=0, near=(.05, .0), far=(.12, .05), flat=True, eyes="shut", y=.405, x=0)
         p.lean = .5 * b
@@ -356,21 +408,32 @@ class Actor:
 
     def __init__(self, look="man", outfit="casual", colour="blue", seed=0):
         self.id, self.k = look if look in LOOKS else "man", LOOKS.get(look, LOOKS["man"])
-        allowed = ("casual", "school") if self.k.child else ("casual", "apron", "office", "farmer", "doctor")
-        self.outfit = outfit if outfit in allowed else "casual"
+        allowed = ("casual", "school", "aodai", "sport") if self.k.child else ("casual", "apron", "office", "farmer", "doctor", "aodai", "coat", "sport", "mandarin", "ancient", "dress" if self.k.female else "king")
+        self.outfit = outfit if outfit in allowed else {"king": "ancient", "mandarin": "aodai", "ancient": "aodai"}.get(outfit, "casual")
         self.colour, self.seed = COLOURS.get(colour, COLOURS["blue"]), seed * 1.7
         cloth, skin = self.colour, self.k.skin
-        long = {"office": cloth, "doctor": "#FBFAF6", "farmer": "#7A5238"}.get(self.outfit)
+        long = {"office": cloth, "doctor": "#FBFAF6", "farmer": "#7A5238", "aodai": cloth, "coat": "#C39A6B", "king": "#EDB73A", "mandarin": "#27508C", "ancient": "#4B3A57"}.get(self.outfit)
         sleeve = "#FBFAF6" if self.outfit == "school" else cloth
         r = self.k.limb
         self.arm_wide = [(0, .058 * r), (.42, .054 * r), (.43, (.054 if long else .043) * r), (.92, (.043 if long else .034) * r), (1, .036 * r)]
+        if self.outfit in ("king", "mandarin", "ancient"):                              # wide court sleeves
+            q = {"king": .098, "mandarin": .092}.get(self.outfit, .064)
+            self.arm_wide = [(0, .060 * r), (.45, .062 * r), (.90, q), (.92, q), (.93, .034 * r), (1, .034 * r)]
         self.arm_paint = [(.93, long), (2, skin)] if long else [(.40, sleeve), (2, skin)]
-        shorts = self.k.child
-        trousers = {"farmer": "#2C2A33", "doctor": "#4C6B8A", "school": "#2F4470", "office": "#363E54"}.get(self.outfit, "#3C4A68" if seed % 2 == 0 else "#5B5148")
+        shorts = self.k.child and self.outfit != "aodai"
+        trousers = {"farmer": "#2C2A33", "doctor": "#4C6B8A", "school": "#2F4470", "office": "#363E54", "aodai": "#F4EFE4", "sport": "#2B3145", "king": "#8E1F2B", "mandarin": "#F1EBDD", "ancient": "#EDE6D6", "coat": "#33394C", "dress": skin}.get(self.outfit, "#3C4A68" if seed % 2 == 0 else "#5B5148")
         self.leg_wide = [(0, .092 * r), (.45, .074 * r), (.46, (.050 if shorts else .073) * r), (.95, (.044 if shorts else .060) * r), (1, .05 * r)]
         self.leg_paint = [(.44, trousers), (.88, skin), (2, "#FBFAF6")] if shorts else [(.95, trousers), (2, skin)]
-        self.shoe = {"farmer": "sandal", "school": "dark", "office": "brown", "doctor": "dark"}.get(self.outfit, "red" if shorts else "brown" if seed % 2 else "dark")
-        self.hat = self.outfit == "farmer"
+        self.shoe = {"farmer": "sandal", "school": "dark", "office": "brown", "doctor": "dark", "sport": "red", "aodai": "sandal" if self.k.female else "dark", "king": "dark", "mandarin": "dark", "ancient": "sandal", "dress": "brown"}.get(self.outfit, "red" if shorts else "brown" if seed % 2 else "dark")
+        self.hat = {"farmer": "hat", "king": "hat_crown", "mandarin": "hat_winged", "ancient": "hat_turban"}.get(self.outfit, "hat_turban" if self.outfit == "aodai" and self.id in ("uncle", "grandpa") else "")
+        if self.outfit == "dress":
+            self.leg_wide = [(0, .080 * r), (.5, .056 * r), (.95, .040 * r), (1, .040 * r)]
+        if self.outfit == "aodai":                                                    # wide silk trousers
+            self.leg_wide = [(0, .080 * r), (.5, .078 * r), (.95, .092 * r), (.96, .04 * r), (1, .04 * r)]
+        # Below the hip: (how far down the legs, half width at the top and at the hem, colour)
+        w = self.k.wide
+        self.skirt = {"aodai": (.84, w * .88, w * .80, cloth), "dress": (.52, w * .92, w * 1.42, cloth), "coat": (.60, w * .98, w * 1.12, "#C39A6B"), "king": (.91, w * .98, w * 1.32, "#EDB73A"),
+                      "mandarin": (.89, w * .98, w * 1.26, "#27508C"), "ancient": (.68, w * .94, w * 1.06, "#4B3A57")}.get(self.outfit)
 
     def tall(self):
         return (.665 + .515) * self.k.body + .45 * self.k.head
@@ -418,10 +481,21 @@ class Actor:
             limb(frame, upper, line, self.arm_wide, self.arm_paint)
             self._put(frame, part(self.id, f"hand_{shape}"), upper @ move(*end) @ spin(way + 90 if angle is None else angle), .92 * max(k.limb, .9))
 
+        legs = {}
+
         def draw_leg(x, foot):
             fx, fz, turn = foot
+            if p.crossed:                                                          # shins on the floor, one over the other
+                way = 1 if x < 0 else -1
+                u = np.linspace(0, 1, 9)[:, None]
+                a, j, e = np.array([x, -.01]), np.array([x - way * .40, -.055]), np.array([x + way * .10, -.075 - .012 * way])
+                line = (1 - u) ** 2 * a + 2 * u * (1 - u) * j + u ** 2 * e
+                limb(frame, me, line, self.leg_wide, self.leg_paint)
+                self._put(frame, furniture(f"shoe_{self.shoe}"), me @ move(*e) @ spin(-8 * way) @ grow(.8 * way, .8), 1.0)
+                return
             ground = -p.hip if not p.flat else -.68
             _line, end, _ = bend((x, -.02), (fx, ground + .088 + fz), .295, .285, -1)
+            legs[x] = _line
             limb(frame, me, _line, self.leg_wide, self.leg_paint)
             self._put(frame, furniture(f"shoe_{self.shoe}"), me @ move(*end) @ spin(turn), 1.0)
 
@@ -432,6 +506,19 @@ class Actor:
         if not p.far_front and not p.over_face:
             draw_arm(far, far_end, far_dir, p.far_angle, p.far_hand)
         draw_leg(.072, p.far_foot); draw_leg(-.072, p.near_foot)
+        if self.skirt and len(legs) == 2:                                          # cloth that hangs between the two legs and moves with them
+            down, top, wide, colour = self.skirt
+            a, b_ = legs.values()
+            mid, apart = (a + b_) / 2, np.hypot(*(a - b_).T) / 2
+            along = np.r_[0, np.cumsum(np.hypot(*np.diff(mid, axis=0).T))]
+            at = np.linspace(0, down * along[-1], 9)
+            line = np.c_[np.interp(at, along, mid[:, 0]), np.interp(at, along, mid[:, 1])]
+            half = np.maximum(np.linspace(top, wide, 9) ** 1.0, 0 if self.outfit == "aodai" and p.hip > .6 else np.interp(at, along, apart) + .062 * k.limb)
+            line[0, 1] += .05
+            border = {"king": "#2E7F8C", "mandarin": "#B8433C"}.get(self.outfit)
+            limb(frame, me, line, list(zip(np.linspace(0, 1, 9), half)), [(.80, colour), (.825, "#F0CF7C"), (.95, border), (2, "#F0CF7C")] if border else [(2, colour)], hem=True)
+            if self.outfit == "coat":                                               # open in front
+                limb(frame, me, line + np.array([.012, 0]), [(0, .022), (1, .034)], [(2, "#2C3142")], hem=True)
         self._put(frame, part(self.id, f"torso_{self.outfit}", self.colour), upper, 1.0)
         # The head
         lift, slant, tilt = f[3], f[4], f[5]
@@ -442,9 +529,11 @@ class Actor:
         for name, way in (("brow_far", -1), ("brow_near", 1)):
             x, z = brows(self.id)[name]
             self._put(frame, part(self.id, name), head @ move(x, z + lift) @ spin(way * slant) @ move(-x, -z), 1.0)
-        for name, on in (("glasses", self.id == "uncle"), ("hat", self.hat and not p.flat)):
+        for name, on in (("glasses", self.id == "uncle" and self.outfit not in ("king", "mandarin", "ancient")), (self.hat, self.hat and not p.flat), ("jewels", k.female and self.outfit in ("aodai", "dress", "coat"))):
             if on:
                 self._put(frame, part(self.id, name), head, 1.0)
+        if self.outfit in ("aodai", "coat", "king", "mandarin", "ancient"):
+            self._put(frame, part(self.id, f"over_{self.outfit}", self.colour), upper, 1.0)
         if p.thing_first:
             held()
         for name, x, z in p.after if action not in ("write", "sit", "work") else []:

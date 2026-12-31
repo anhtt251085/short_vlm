@@ -104,8 +104,8 @@ SCRIPT = llm.obj(
     cast=llm.list_of(llm.obj(name=llm.STR, look=one_of(LOOKS), outfit=one_of(OUTFITS), colour=one_of(COLOURS))),
     beats=llm.list_of(llm.obj(on_screen=llm.STR, voiceover=llm.STR, pose={"type": "string", "enum": list(POSES)}, prop={"type": "string", "enum": ["auto", "none", *OBJECTS]},
                               place={"type": "string", "enum": ["auto", *PLACES]}, time={"type": "string", "enum": ["auto", "day", "night"]},
-                              actors=llm.list_of(llm.obj(who=llm.STR, action=one_of(ACTIONS), feeling=one_of(FEELINGS), holds=one_of(["none", *OBJECTS]))),
-                              then=llm.list_of(llm.obj(who=llm.STR, action=one_of(ACTIONS), feeling=one_of(FEELINGS), holds=one_of(["none", *OBJECTS]))))),
+                              actors=llm.list_of(llm.obj(who=llm.STR, action=one_of(ACTIONS), feeling=one_of(FEELINGS), holds=one_of(["none", *OBJECTS]), wears=one_of(["same", *OUTFITS]), colour=one_of(["same", *COLOURS]))),
+                              then=llm.list_of(llm.obj(who=llm.STR, action=one_of(ACTIONS), feeling=one_of(FEELINGS), holds=one_of(["none", *OBJECTS]), wears=one_of(["same", *OUTFITS]), colour=one_of(["same", *COLOURS]))))),
     caption=llm.STR, hashtags=llm.list_of(llm.STR), claims_to_verify=llm.list_of(llm.STR))
 
 
@@ -114,7 +114,14 @@ def system_prompt(c: Character) -> str:
     return f"""You write scripts for {c.name}, a cartoon {c.species.lower()} who presents short vertical videos about {c.domain.lower()}.
 {c.name}'s way of speaking: {c.persona}
 
-Tell the story you are given; do not replace it with general advice. Open with the most surprising or relatable moment, not a greeting. Build to one clear idea the viewer can use today.
+Tell the story you are given; do not replace it with general advice. Build to one clear idea the viewer can use today.
+
+People decide in the first two seconds whether to stay:
+- The first scene is one short sentence (at most 12 words) that drops them into the most surprising, tense, or relatable moment of this story, or asks the question it answers. No greeting, no introduction, no "today I will tell you". Something in it must be unresolved.
+- on_screen of the first scene fills the screen in huge letters: at most 28 characters, a line that makes people curious ("8/10 khách nói cùng một điều"). It must be true to the story.
+- Every scene makes the next one wanted: turn, reveal, or raise the stakes. Hold the answer back until after the middle.
+- The scene before the last gives the answer or the useful idea in words worth saving. If it fits, let the last line lead back to the first.
+
 The voiceover is read aloud by a speech program: short sentences, everyday words, numbers and symbols written the way they are said, no emoji and no abbreviations.
 The video shows what you say. Set the story in real places and name things people can picture (a cup, a scarf, a parcel, a scooter), not abstract ideas.
 For each scene pick the place and time of day where it happens, and the pose. Change place when the story moves; a scene should not jump between places.
@@ -124,6 +131,8 @@ You are also the director: the people in the story act it out while {c.name} tel
 - actors: who is in this scene (at most 3), what each one does, how they feel, and what they hold. Use names from cast. The first is the most important one.
 - then: only for a voiceover that turns after a comma ("..., but ...", "..., then ..."): what the same people do from there on. Otherwise empty.
 - Show the change in the story: feelings at the start and the end should differ. Do not give the same person the same action twice in a row.
+- Clothes tell the story too. Outfits: {"; ".join(f"{k}: {v[0].lower() + v[1:]}" for k, v in OUTFITS.items())}. wears and colour: "same" for the usual clothes of that person; choose others when they change, and keep them in the following scenes until they change again.
+- Pick the exact exercise that is named (squat, stretch, jog, plank, jump, breathe), not just "exercise".
 - When one person speaks, another listens or reacts. "sleep", "type", and "write" need the person alone.
 - {c.name} is never in cast. When {c.name} is a person in the story ("{c.name} saw ..."), leave actors empty in that scene: {c.name} is on screen.
 - Leave actors empty when {c.name} speaks to the viewer: the lesson, and always the last scene. At least half of the scenes should have actors.
@@ -158,7 +167,7 @@ The last scene invites people to follow, close to: "{c.cta if ep.language == "vi
     if note and ep.brief:
         ask += f"\n\nThe current script:\n{ep.brief.model_dump_json(include={'hook', 'cast', 'beats', 'caption'})}\n\nRewrite it to follow this note from the reviewer: {note}"
     d = llm.ask(system_prompt(c), ask, SCRIPT)
-    acts = lambda q: [Act(who=a["who"][:40], action=a["action"], feeling=a["feeling"], holds=a["holds"].replace("none", "")) for a in q[:3]]
+    acts = lambda q: [Act(who=a["who"][:40], action=a["action"], feeling=a["feeling"], holds=a["holds"].replace("none", ""), wears=a.get("wears", "same").replace("same", ""), colour=a.get("colour", "same").replace("same", "")) for a in q[:3]]
     beats = [Beat(on_screen=b["on_screen"][:120], voiceover=b["voiceover"][:400], visual=Visual(pose=b["pose"], prop=b["prop"], place=b["place"].replace("auto", ""), time=b["time"].replace("auto", ""),
                   actors=acts(b["actors"]), then=acts(b["then"]))) for b in d["beats"][:12]]
     tags = ["#" + re.sub(r"[^\w]", "", h) for h in d["hashtags"] if re.sub(r"[^\w]", "", h)]

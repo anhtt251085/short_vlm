@@ -89,7 +89,7 @@ def test_every_action_is_drawn_and_moves_smoothly(action):
     assert (frames[0] != 210).any(-1).mean() > 0.05
     steps = [actors.pose(action, 2 + k / 30, 2 + k / 30) for k in range(150)]
     for a, b in itertools.pairwise(steps):                                                      # no hand, hip, or foot ever jumps
-        assert max(abs(np.subtract(p, q)).max() for p, q in ((a.near, b.near), (a.far, b.far), (a.near_foot[:2], b.near_foot[:2]), ((a.hip, a.x, a.y), (b.hip, b.x, b.y)))) < 0.06
+        assert max(abs(np.subtract(p, q)).max() for p, q in ((a.near, b.near), (a.far, b.far), (a.near_foot[:2], b.near_foot[:2]), ((a.hip, a.x, a.y), (b.hip, b.x, b.y)))) < (0.09 if action in ("jog", "jump") else 0.06)
 
 
 def test_people_can_leave_the_picture():

@@ -44,10 +44,13 @@ class Act(BaseModel):
     action: str = "stand"
     feeling: str = "neutral"
     holds: str = ""     # one of world.OBJECTS, in the hands or on the table
+    wears: str = ""     # other clothes than usual in this scene, one of actors.OUTFITS
+    colour: str = ""    # and their colour, one of actors.COLOURS
 
     @model_validator(mode="after")
     def _known(self) -> "Act":
         self.action, self.feeling, self.holds = _one_of(self.action, ACTIONS, "stand"), _one_of(self.feeling, FEELINGS, "neutral"), _one_of(self.holds, OBJECTS, "")
+        self.wears, self.colour = _one_of(self.wears, OUTFITS, ""), _one_of(self.colour, COLOURS, "")
         return self
 
 
