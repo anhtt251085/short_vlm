@@ -777,7 +777,7 @@ def flowers(points, colours=("#F3B6C0", "#FFFFFF", "#F2C14E", "#B79BE0"), h=.22)
 
 
 def silk_lantern(x, y, z, colour, k=1.0, top=None):
-    lathe((x, y, z), [(.05 * k, -.18 * k), (.13 * k, -.12 * k), (.185 * k, 0), (.13 * k, .12 * k), (.05 * k, .18 * k)], colour, "glow" if night() else "soft", n=16)
+    lathe((x, y, z), [(.05 * k, -.18 * k), (.13 * k, -.12 * k), (.185 * k, 0), (.13 * k, .12 * k), (.05 * k, .18 * k)], colour, "lamp" if night() else "soft", n=16)
     for s in (-1, 1):
         cyl((x, y, z + s * .19 * k), .055 * k, .03 * k, "#4A2E1C", "wood")
     tube([(x, y, z - .2 * k), (x, y, z - .40 * k)], .014 * k, "#C0392B")
@@ -805,7 +805,7 @@ def shophouse(x, y, w, h, colour, face=0, shutter="#35625A", key=0):
         o = cyl(p(q, .13, h + .05), .05, .3, "#A9563A", "stone", rot=(78, 0, 0) if face == 0 else (0, -78 * face, 0), bevel=.004)
     for z in np.arange(2.62, h - .5, 1.05):
         for u in (-w * .24, w * .24):
-            b(u, .0, z, .44, .06, .86, "#FFCB7E" if n else "#3A454C", "lit" if n else "shiny", 0); b(u, .03, z + .46, .56, .1, .05, "#EFE3CC", "plaster"); b(u, .06, z - .46, .56, .16, .05, "#EFE3CC", "plaster")
+            b(u, .0, z, .44, .06, .86, "#F0983A" if n else "#3A454C", "ember" if n else "shiny", 0); b(u, .03, z + .46, .56, .1, .05, "#EFE3CC", "plaster"); b(u, .06, z - .46, .56, .16, .05, "#EFE3CC", "plaster")
             for s in (-1, 1):
                 b(u + s * .30, .05, z, .2, .035, .84, shutter, "wood")
                 for i in range(7):
@@ -817,7 +817,7 @@ def shophouse(x, y, w, h, colour, face=0, shutter="#35625A", key=0):
                     q = p(u + g.uniform(-.21, .21), .15 + g.uniform(-.05, .09), z - .36 + g.uniform(0, .10)); leaf(q, g.uniform(.05, .08), g.uniform(-20, 60), g.uniform(0, 360), str(g.choice(["#5B8C4A", "#6FA552", "#47763C"])), .5)
                 for i in range(12):
                     ball(p(u + g.uniform(-.20, .20), .17 + g.uniform(-.02, .09), z - .30 + g.uniform(-.05, .07)), (.021, .021, .018), pink)
-    b(0, .0, .93, w * .8, .06, 1.8, "#FFC77A" if n else "#4A3226", "lit" if n else "wood", 0)
+    b(0, .0, .93, w * .8, .06, 1.8, "#E58A34" if n else "#4A3226", "ember" if n else "wood", 0)
     for u in np.linspace(-w * .4, w * .4, 6):
         b(u, .04, .93, .035, .05, 1.8, "#5E3B26", "wood", .003)
     c = str(g.choice(["#A8583A", "#2F6B5E", "#D9A94E"]))
@@ -826,7 +826,7 @@ def shophouse(x, y, w, h, colour, face=0, shutter="#35625A", key=0):
     else:
         sheet(lambda u, v: (x - face * (.05 + .55 * v), y - w * .46 + w * .92 * u, 1.92 - .32 * v + .012 * np.sin(u * 40)), 60, 6, c, "linen", thick=.012)
     if n:
-        light(p(0, .5, 1.5), 9, "#FFB868", .2)
+        light(p(0, .5, 1.5), 5, "#FFB868", .2)
 
 
 def cobbles(x0, x1, y0, y1, colour="#A79B8C", s=.26):
@@ -887,7 +887,7 @@ def village():
     for i in range(5):
         for q in np.arange(.75, 3.0, .035):
             tube([(q + g.uniform(-.01, .01), .62 + i * .17, 1.76 + i * .17), (q, .92 + i * .17, 2.03 + i * .17)], .022, str(g.choice(["#C39A55", "#B0863F", "#D0AC68"])), "linen", smooth=False)
-    box((1.55, .94, .85), (.62, .05, 1.35), "#5E3B26", "wood", r=.006); box((2.25, .94, 1.1), (.5, .05, .6), "#FFC772" if night() else "#4A3226", "lit" if night() else "wood", r=.006)
+    box((1.55, .94, .85), (.62, .05, 1.35), "#5E3B26", "wood", r=.006); box((2.25, .94, 1.1), (.5, .05, .6), "#F0983A" if night() else "#4A3226", "ember" if night() else "wood", r=.006)
     for e in (-.18, -.06, .06, .18):
         box((2.25 + e, .905, 1.1), (.025, .03, .6), "#7A5232", "wood", r=.003)
     for x in (1.02, 2.0):

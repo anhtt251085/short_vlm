@@ -14,7 +14,7 @@ from mathutils import Vector
 from fox_model import lin, material, spline
 
 FINISH = {"matt": dict(rough=0.65), "shiny": dict(rough=0.3, coat=0.5), "metal": dict(rough=0.25, metal=0.85, coat=0.3), "glow": dict(rough=0.5, emit=2.2),
-          "soft": dict(rough=0.6, emit=0.6), "lit": dict(rough=0.6, emit=0.85), "fabric": dict(rough=0.9, sheen=0.4, fabric=0.12), "glass": dict(rough=0.05, coat=1.0), "mirror": dict(rough=0.04, metal=1.0)}
+          "soft": dict(rough=0.6, emit=0.6), "lit": dict(rough=0.6, emit=0.85), "ember": dict(rough=0.7, emit=0.34), "lamp": dict(rough=0.6, emit=0.62), "fabric": dict(rough=0.9, sheen=0.4, fabric=0.12), "glass": dict(rough=0.05, coat=1.0), "mirror": dict(rough=0.04, metal=1.0)}
 
 
 # Finishes with a pattern, for sets that should look built and not painted.
