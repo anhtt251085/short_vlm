@@ -202,16 +202,22 @@ def tree(at, h, colour="#6FA552", trunk="#6B4C36"):
     g = rand("tree", at[0], at[1]); x, y, z = at
     tube([(x, y, z), (x + g.uniform(-.1, .1), y, z + h * .35), (x + g.uniform(-.15, .15), y, z + h * .62)], .035 * h, trunk, "stone", taper=[1.3, .9, .6])
     crowns = [((x + g.uniform(-.24, .24) * h, y + g.uniform(-.15, .15) * h, z + h * g.uniform(.58, .9)), h * g.uniform(.15, .23)) for _ in range(7)] + [((x, y, z + h * .78), h * .25)]
-    bm = bmesh.new()
-    for c, r in crowns:
-        ball(c, r * .72, "#3C6B38" if colour[1] in "5678" else colour, "leafy")
-        for _ in range(1500):
-            d = g.normal(size=3); d /= np.linalg.norm(d)
-            p = np.array(c) + d * r * g.uniform(.66, 1.12); a = g.normal(size=3); a = np.cross(a, d); a /= np.linalg.norm(a) + 1e-6
-            b = np.cross(d, a) + d * g.uniform(-.6, .6); s = .024 * h ** .5
-            bm.faces.new([bm.verts.new(p + a * s * i + b * s * j) for i, j in ((-1, 0), (0, -.55), (1, 0), (0, .55))])
-    me = bpy.data.meshes.new("leaves"); bm.to_mesh(me); bm.free()
-    add(me, colour, "leafy", smooth=False)
+    tone = lambda k: "#" + "".join(f"{min(int(int(colour[i:i + 2], 16) * k), 255):02X}" for i in (1, 3, 5))
+    for c, r in crowns:                                              # only a dark heart, so no smooth ball shows between the leaves
+        ball(c, r * .58, tone(.42), "matt")
+    for shade_, share in ((colour, 1100), (tone(.78), 900), (tone(1.16), 500)):
+        bm = bmesh.new()
+        for c, r in crowns:
+            n = share
+            d = g.normal(size=(n, 3)); d /= np.linalg.norm(d, axis=1)[:, None]
+            p = np.array(c) + d * (r * (1 - .48 * g.random(n) ** 1.6) * g.uniform(.96, 1.14, n))[:, None]
+            u = np.cross(g.normal(size=(n, 3)), d + .7 * g.normal(size=(n, 3))); u /= np.linalg.norm(u, axis=1)[:, None] + 1e-6
+            v = np.cross(d + .5 * g.normal(size=(n, 3)), u); v /= np.linalg.norm(v, axis=1)[:, None] + 1e-6
+            k = (.027 * h ** .5 * g.uniform(.7, 1.2, n))[:, None]
+            for q in np.stack([p - u * k, p - v * k * .5, p + u * k, p + v * k * .5], 1):
+                bm.faces.new([bm.verts.new(e) for e in q])
+        me = bpy.data.meshes.new("leaves"); bm.to_mesh(me); bm.free()
+        add(me, shade_, "leafy", smooth=False)
 
 
 def lampshade(x, y, z, r=.17, colour=BRASS, drop=None, power=1.0, kind="dome"):
