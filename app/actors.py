@@ -409,7 +409,7 @@ class Actor:
     def __init__(self, look="man", outfit="casual", colour="blue", seed=0):
         self.id, self.k = look if look in LOOKS else "man", LOOKS.get(look, LOOKS["man"])
         allowed = ("casual", "school", "aodai", "sport") if self.k.child else ("casual", "apron", "office", "farmer", "doctor", "aodai", "coat", "sport", "mandarin", "ancient", "dress" if self.k.female else "king")
-        self.outfit = outfit if outfit in allowed else {"king": "ancient", "mandarin": "aodai", "ancient": "aodai"}.get(outfit, "casual")
+        self.outfit = outfit if outfit in allowed else "aodai" if outfit in ("king", "mandarin", "ancient") else "casual"
         self.colour, self.seed = COLOURS.get(colour, COLOURS["blue"]), seed * 1.7
         cloth, skin = self.colour, self.k.skin
         long = {"office": cloth, "doctor": "#FBFAF6", "farmer": "#7A5238", "aodai": cloth, "coat": "#C39A6B", "king": "#EDB73A", "mandarin": "#27508C", "ancient": "#4B3A57"}.get(self.outfit)
