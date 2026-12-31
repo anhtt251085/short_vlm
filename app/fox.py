@@ -14,10 +14,12 @@ import math
 import subprocess
 import sys
 import wave
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
 
+import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -27,13 +29,15 @@ from modellab import lipsync  # noqa: E402
 
 from .schemas import Brief  # noqa: E402
 
+cv2.setNumThreads(1)          # frames are drawn side by side instead
+
 SPRITES = ROOT / "assets" / "character" / "fox_sprites"
 W, H, FPS, RATE = 1080, 1920, 30, 24000
 TOP = 398                       # where the top of a pose picture sits on the frame
 LEAD, GAP, TAIL = 0.25, 0.40, 0.80   # silence before, between, and after the scenes (seconds)
 NAVY, WHITE = (28, 34, 71), (255, 255, 255)
 # Where the Fox stands (x of its centre) and where the prop goes (centre x, y), with a prop on screen
-PLACE = {"pointing": (330, (905, 1000)), "celebrate": (380, (905, 650))}
+PLACE = {"pointing": (330, (905, 1000)), "celebrate": (425, (915, 640))}
 DEFAULT_PLACE = (395, (895, 720))
 PROP_SIZE = 330
 PAD = 70                        # empty border around moving parts, so turning them never cuts them off
@@ -66,7 +70,7 @@ class Fox:
         self.boxes = {k: v for f in SPRITES.glob("arms_*.json") for k, v in json.loads(f.read_text()).items()}
         tail = self._load("tail")
         box = tail.getbbox()
-        self.tail, self.tail_box = self._pad(tail.crop(box)), (box[0] - PAD, box[1] - PAD)
+        self.tail, self.tail_box = self._pad(self._multiply(tail.crop(box))), (box[0] - PAD, box[1] - PAD)
         self.head = self._pre("head")
         self.head_box = m["head"]
         self.opens, self.lips = np.array(m["opens"]), np.array(m["lips"])
@@ -84,16 +88,18 @@ class Fox:
     def _load(name):
         return Image.open(SPRITES / f"{name}.webp").convert("RGBA")
 
-    def _pre(self, name):
-        """Colours multiplied by opacity, so pictures can be mixed without dark edges."""
-        a = np.asarray(self._load(name), np.float32)
+    @staticmethod
+    def _multiply(im):
+        """Colours multiplied by opacity, so pictures can be mixed and turned without dark edges."""
+        a = np.asarray(im, np.float32)
         return np.concatenate([a[..., :3] * (a[..., 3:] / 255), a[..., 3:]], -1).round().astype(np.uint8)
 
+    def _pre(self, name):
+        return self._multiply(self._load(name))
+
     @staticmethod
-    def _pad(im):
-        out = Image.new("RGBA", (im.width + 2 * PAD, im.height + 2 * PAD))
-        out.paste(im, (PAD, PAD))
-        return out
+    def _pad(a):
+        return np.pad(a, ((PAD, PAD), (PAD, PAD), (0, 0)))
 
     def _area(self, box, soft=14):
         """Where a patch goes inside the head picture, and a mask that fades it out at the edges."""
@@ -144,18 +150,29 @@ class Fox:
         return p0 + (blink - s0) / (s1 - s0) * (p1 - p0)
 
     @staticmethod
-    def _turn(im, pivot, degrees, move=(0.0, 0.0)):
+    def _turn(im, pivot, degrees, move=(0.0, 0.0), how=cv2.INTER_CUBIC):
         """Rotate about a point and shift, by fractions of a pixel, so slow movement stays smooth."""
         c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
         qx, qy = pivot[0] + move[0], pivot[1] + move[1]
-        return im.transform(im.size, Image.AFFINE, (c, s, pivot[0] - c * qx - s * qy, -s, c, pivot[1] + s * qx - c * qy), Image.BICUBIC)
+        m = np.array([[c, -s, qx - c * pivot[0] + s * pivot[1]], [s, c, qy - s * pivot[0] - c * pivot[1]]])
+        out = cv2.warpAffine(im, m, (im.shape[1], im.shape[0]), flags=how)
+        return np.minimum(out, out[..., 3:])                    # sharpening must not make a colour stronger than its opacity
+
+    @staticmethod
+    def _lay(frame, im, x, y):
+        """Lay a turned picture over the frame."""
+        x0, y0, x1, y1 = max(x, 0), max(y, 0), min(x + im.shape[1], frame.width), min(y + im.shape[0], frame.height)
+        im = im[y0 - y:y1 - y, x0 - x:x1 - x]
+        under = np.asarray(frame.crop((x0, y0, x1, y1)), np.uint16)
+        out = im[..., :3] + (under * (255 - im[..., 3:].astype(np.uint16)) + 127) // 255
+        frame.paste(Image.fromarray(np.minimum(out, 255).astype(np.uint8)), (x0, y0))
 
     def draw(self, frame, cx, y, p):
         """p: one moment of a performance (see perform)."""
         x = cx - self.center
         tx, ty = self.tail_box
-        tail = self._turn(self.tail, (self.tail_at[0] - tx, self.tail_at[1] - ty), p["wag"])
-        frame.paste(tail, (x + tx, y + ty), tail)
+        tail = self._turn(self.tail, (self.tail_at[0] - tx, self.tail_at[1] - ty), p["wag"], how=cv2.INTER_LINEAR)
+        self._lay(frame, tail, x + tx, y + ty)
         step = round(p["reach"] * self.steps)
         name = "hub" if step == 0 else f"{p['gesture']}_{step}"
         body, (bx, by) = self.arms(name)
@@ -163,11 +180,9 @@ class Fox:
         head = self.head.copy()
         for (area, mask), new in ((self.eyes, self.eye_picture(p["face"], p["amount"], p["blink"])), (self.mouth, self.mouth_picture(p["mouth"], p["mood"]))):
             head[area] = (head[area] * (1 - mask) + new * mask).round()
-        a = np.maximum(head[..., 3:].astype(np.float32), 1) / 255
-        im = self._pad(Image.fromarray(np.concatenate([np.minimum(head[..., :3] / a, 255).astype(np.uint8), head[..., 3:]], -1), "RGBA"))
         hx, hy = self.head_box[0] - PAD, self.head_box[1] - PAD
-        im = self._turn(im, (self.neck[0] - hx, self.neck[1] - hy), p["tilt"], p["nod"])
-        frame.paste(im, (x + hx, y + hy), im)
+        head = self._turn(self._pad(head), (self.neck[0] - hx, self.neck[1] - hy), p["tilt"], p["nod"])
+        self._lay(frame, head, x + hx, y + hy)
         if step and p["gesture"] in self.front:
             hand, (bx, by) = self.arms(name + "_hand")
             frame.paste(hand, (x + bx, y + by), hand)
@@ -501,6 +516,18 @@ def render(brief: Brief, lang: str, work: Path, out: Path, target_seconds: int, 
     stand = smooth(stand, 0.45)
     acts = perform(times, poses, level, parts if has_voice else [], track, blinks)
     fox = character()
+    began = [scenes[q]["start"] for q in at]
+
+    def stage(k):
+        """The background with the Fox on it."""
+        t, frame = times[k], back.copy()
+        dy = 4 * math.sin(t * 2.1)                         # breathing
+        if poses[k] == "celebrate":
+            since = t - began[k]
+            dy -= 42 * abs(math.sin(math.pi * since / 0.52)) * math.exp(-since / 1.5)
+        fox.draw(frame, round(stand[k]), TOP + round(dy), acts[k])
+        return frame
+    pool, ahead, drawn = ThreadPoolExecutor(4), deque(), 0
     i, cards, lines = 0, {}, {}
     try:
         for k, t in enumerate(times):
@@ -511,11 +538,10 @@ def render(brief: Brief, lang: str, work: Path, out: Path, target_seconds: int, 
             since = t - s["start"]
             item, show_photo = items[i]
             spot = PLACE.get(s["beat"].visual.pose, DEFAULT_PLACE)[1]
-            frame = back.copy()
-            dy = 4 * math.sin(t * 2.1)                     # breathing
-            if poses[k] == "celebrate":
-                dy -= 42 * abs(math.sin(math.pi * since / 0.52)) * math.exp(-since / 1.5)
-            fox.draw(frame, round(stand[k]), TOP + round(dy), acts[k])
+            while drawn < min(k + 12, len(times)):         # keep a few Foxes ahead, drawn side by side
+                ahead.append(pool.submit(stage, drawn))
+                drawn += 1
+            frame = ahead.popleft().result()
             grow = pop(since - 0.18)
             if item and grow > 0.05:
                 base = 414 if show_photo else PROP_SIZE
@@ -539,6 +565,7 @@ def render(brief: Brief, lang: str, work: Path, out: Path, target_seconds: int, 
     except BrokenPipeError:
         pass
     finally:
+        pool.shutdown(cancel_futures=True)
         ff.stdin.close()
         err = ff.stderr.read().decode()
         if ff.wait() != 0:

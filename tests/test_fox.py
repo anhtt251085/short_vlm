@@ -45,6 +45,18 @@ def test_expressions_grow_out_of_the_neutral_face():
         assert max(steps) < 0.25 * sum(steps)
 
 
+def test_turning_keeps_the_neck_in_place_and_moves_by_the_nod():
+    im = np.zeros((101, 101, 4), np.uint8)
+    im[48:53, 48:53] = 255
+    out = fox.Fox._turn(im, (50, 50), 30, (4, -7))[..., 3].astype(float)
+    y, x = np.mgrid[:101, :101]
+    assert abs((out * x).sum() / out.sum() - 54) < 0.1 and abs((out * y).sum() / out.sum() - 43) < 0.1
+    im = np.zeros((101, 101, 4), np.uint8)
+    im[18:23, 48:53] = 255                       # a point above the pivot leans to the right
+    out = fox.Fox._turn(im, (50, 50), 10)[..., 3].astype(float)
+    assert (out * x).sum() / out.sum() > 54
+
+
 def test_emotions_and_gestures_never_jump():
     t = np.arange(0, 12, 1 / fox.FPS)
     poses = [("idle", "worried", "thinking", "celebrate")[min(int(x // 3), 3)] for x in t]
