@@ -68,6 +68,14 @@ def test_a_thing_named_last_still_gets_time():
     assert [x.name for x in m] == ["scarf"] and m[0].end - m[0].start == pytest.approx(1.8)
 
 
+def test_new_things_come_before_repeated_ones():
+    words = said("Trước khi giảm giá hãy hỏi khách một câu")
+    assert moments(words, 3.0, "auto")[0].name == "megaphone"
+    assert "speech" in [m.name for m in moments(words, 3.0, "auto", seen=frozenset({"megaphone", "customer"}))]
+    m = [world.Moment(t, t + 3, "scarf", "khăn", True) for t in (3, 15)]
+    assert len(presenter.close_ups([[m[0]], [m[1]]], [False, False])) == (1 if presenter.thing("scarf") is not None else 0)
+
+
 def test_crowded_sentences_do_not_flicker():
     m = moments(said("Phở bún cơm rau nước cà phê bánh mì trà sữa váy giày gương sách"), 6.0, "auto")
     assert all(b.start - a.start >= 1.6 for a, b in zip(m, m[1:]))

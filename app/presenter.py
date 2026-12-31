@@ -517,13 +517,13 @@ def pose_at(scene, index, t):
 
 
 def close_ups(things, photos, first=2.4, apart=6.0, longest=2.1):
-    """Which things fill the whole picture for a moment, as (start, end, moment). Never at the very start, and not too often."""
+    """Which things fill the whole picture for a moment, as (start, end, moment). Never at the very start, not too often, and each thing once."""
     out = []
     for moments, photo in zip(things, photos):
         done = False
         for m in moments:
             length = min(m.end - m.start, longest)
-            if m.strong and m.label and not photo and not done and length >= 1.4 and m.start >= (out[-1][1] + apart if out else first) and thing(m.name) is not None:
+            if m.strong and m.label and not photo and not done and m.name not in [c[2].name for c in out] and length >= 1.4 and m.start >= (out[-1][1] + apart if out else first) and thing(m.name) is not None:
                 out.append((m.start, m.start + length, m))
                 done = True
     return out
@@ -555,8 +555,11 @@ def film(brief: Brief, scenes, times, track, sound, parts, has_voice, image=None
     at = [min(int(np.searchsorted(ends, t, "right")), len(scenes) - 1) for t in times]
     poses = [pose_at(scenes[k], k, t)[0] for k, t in zip(at, times)]
     photos = [photo is not None and (0 < k < len(scenes) - 1 or len(scenes) < 3) for k in range(len(scenes))]
-    things = [[] if photos[k] else [m for m in world.moments(s["words"], s["end"], s["beat"].visual.sanitized().prop, s["start"]) if thing(m.name) is not None]
-              for k, s in enumerate(scenes)]
+    things = []
+    for k, s in enumerate(scenes):
+        seen = frozenset(m.name for before in things for m in before)
+        found = [] if photos[k] else world.moments(s["words"], s["end"], s["beat"].visual.sanitized().prop, s["start"], seen=seen)
+        things.append([m for m in found if thing(m.name) is not None])
     closer = close_ups(things, photos)
     # Room is made from the first thing in a scene to the last, so the character does not go back and forth
     aside = [photos[k] or bool(things[k]) and things[k][0].start - 0.25 <= t < things[k][-1].end for k, t in zip(at, times)]

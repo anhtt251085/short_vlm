@@ -69,7 +69,7 @@ OBJECTS = {
     "pencil": ("Pencil", 2, "viết, ghi chú, ghi lại, cây bút, ghi, write, notes"),
     "graduation": ("Graduation cap", 2, "tốt nghiệp, đại học, bằng cấp, kỳ thi, thi, sinh viên, graduate, university, exam"),
     "calendar": ("Calendar", 1, "tuần, tháng, mỗi ngày, hằng ngày, ba ngày, bảy ngày, lịch, week, month, every day"),
-    "clock": ("Clock", 1, "phút, giờ, thời gian, lâu, quá lâu, chờ, muộn, minute, hour, time, wait"),
+    "clock": ("Clock", 1, "phút, giờ, thời gian, lâu, quá lâu, chờ, chờ nước, chờ món, chờ đợi, muộn, minute, hour, time, wait"),
     "magnifier": ("Magnifying glass", 1, "tìm, tìm hiểu, kiểm tra, nghiên cứu, tìm kiếm, search, check, find"),
     "speech": ("Speech bubble", 1, "hỏi, câu hỏi, trò chuyện, nói chuyện, tin nhắn, nhắn tin, trả lời, phản hồi, ask, answer, message, talk"),
     "question": ("Question mark", 1, "vì sao, tại sao, thắc mắc, why"),
@@ -215,8 +215,9 @@ class Moment:
     strong: bool               # a real thing, good enough to fill the screen
 
 
-def moments(words: list[tuple], end: float, prop: str, start: float = 0.0, apart: float = 1.6, longest: float = 3.4) -> list[Moment]:
-    """When things appear in one scene: at the word that names them."""
+def moments(words: list[tuple], end: float, prop: str, start: float = 0.0, apart: float = 1.6, longest: float = 3.4,
+            seen: frozenset = frozenset()) -> list[Moment]:
+    """When things appear in one scene: at the word that names them. Things already seen in the video give way to new ones."""
     found = [(i, n, o) for i, n, o in scan([w[0] for w in words], "object")]
     label = lambda i, n: re.sub(r"^\W+|\W+$", "", " ".join(w[0] for w in words[i:i + n]))
     if prop == "none":
@@ -226,7 +227,7 @@ def moments(words: list[tuple], end: float, prop: str, start: float = 0.0, apart
         at = words[hit[0]][1] - 0.1 if hit else start + 0.18
         return [Moment(at, end, prop, label(*hit) if hit else "", OBJECTS[prop][1] == 2)]
     picked = []
-    for i, n, o in sorted(found, key=lambda q: (-OBJECTS[q[2]][1], -q[1], q[0])):
+    for i, n, o in sorted(found, key=lambda q: (q[2] in seen, -OBJECTS[q[2]][1], -q[1], q[0])):
         at = max(min(words[i][1] - 0.1, end - 1.8), start + 0.2)     # named at the very end: a little early, so there is time to look
         if end - at > 0.9 and all(abs(at - p.start) >= apart and o != p.name for p in picked):
             picked.append(Moment(at, end, o, label(i, n), OBJECTS[o][1] == 2))
