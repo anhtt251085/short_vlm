@@ -37,7 +37,7 @@ def sentences(text: str) -> list[str]:
     return [s.strip(" -•\t") for s in re.split(r"(?<=[.!?…])\s+|\n+", text.strip()) if s.strip(" -•\t")]
 
 
-def headline(sentence: str, most: int = 46, least: int = 16) -> str:
+def headline(sentence: str, most: int = 34, least: int = 16) -> str:
     """A short on-screen line: whole clauses from the start until it says something, cut between words if too long."""
     clauses = re.split(r"(?<=[,;:.!?…–])\s+", sentence.strip())
     s = clauses[0]
@@ -144,7 +144,7 @@ def ai_script(ep: Episode, note: str = "") -> tuple[Brief, str, list[str]]:
 </sources>
 
 Language: {"Vietnamese" if ep.language == "vi" else "English"}. About {count} spoken words in total, in 4 to 6 scenes.
-on_screen: at most 46 characters. title: at most 90 characters. 3 to 6 hashtags.
+on_screen: at most 34 characters. title: at most 90 characters. 3 to 6 hashtags.
 The last scene invites people to follow, close to: "{c.cta if ep.language == "vi" else c.cta_en}\""""
     if note and ep.brief:
         ask += f"\n\nThe current script:\n{ep.brief.model_dump_json(include={'hook', 'beats', 'caption'})}\n\nRewrite it to follow this note from the reviewer: {note}"
