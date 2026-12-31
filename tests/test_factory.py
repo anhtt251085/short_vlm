@@ -196,6 +196,7 @@ def test_listening_check_names_the_missed_words():
     share, missed = review.compare("xin chào các bạn hôm nay trời đẹp", "Xin chào các bạn, hôm nay trời rất đẹp!")
     assert missed == ["rất"] and share == pytest.approx(8 / 9)
     assert review.compare("", "một hai")[0] == 0
+    assert review.compare("dành 10 phút, ghi 3 việc", "dành mười phút, ghi ba việc") == (1, [])
 
 
 def test_ai_approves_only_when_the_owner_allows_it(monkeypatch):
@@ -355,3 +356,11 @@ def test_expired_token_is_renewed_and_replaced(monkeypatch):
     items = publish._read(); items[0]["until"] = 0; publish._write(items)
     platform(monkeypatch, lambda q, n: httpx.Response(200, json={"access_token": "A2", "refresh_token": "R2", "expires_in": 7200}))
     assert publish._access(items[0]) == "A2" and publish._read()[0]["refresh"] == "R2"
+
+
+def test_portrait_is_a_small_picture_of_the_face():
+    from io import BytesIO
+    from PIL import Image
+    im = Image.open(BytesIO(client.get("/api/characters/fox/portrait").content))
+    assert im.size == (320, 320) and len(im.getcolors(200000)) > 2000
+    assert client.get("/api/characters/wolf/portrait").status_code == 404

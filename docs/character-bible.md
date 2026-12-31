@@ -1,40 +1,43 @@
-# Character Bible (v0.3): the Mentor Cast
+# Character Bible (v0.4): the cast
 
-Purpose: a fixed cast of five presenter characters, each owning one business or education topic. Every image, clip, and training example must follow this document. A fine-tuned model can only be as consistent as the references it learns from.
+Purpose: a fixed cast of presenters, each owning one field. Every picture, video, and script must follow this document.
 
-Status: concepts chosen (generated with ChatGPT), stored in `assets/character/concepts/`. **Launch decision: Fox first**; the other four follow as each topic proves itself. Final designs still need a 3D model per character and an IP check. The earlier flat-vector presenter (`assets/character/*.svg`, `app/illustrate.py`) stays as a fallback.
+Status: seven characters are modelled in 3D and talk in the app. This version replaces the earlier plan of five animals in the same suit. The Owl, Bear, and Otter from that plan are parked; their concept sheets stay in `assets/character/concepts/`.
+
+| Where | What it holds |
+|---|---|
+| `app/cast.py` | name, field, way of speaking, voice, rules, hashtags |
+| `model_lab/blender/looks.py` | colours, fur pattern, ears, eyes, makeup |
+| `model_lab/blender/outfits.py` | clothes |
+| `assets/character/<id>_sprites/` | the finished picture library |
 
 ---
 
 ## 1. The cast at a glance
 
-| Character | Topic (domain) | Role in stories | Personality | Signature prop | Suggested voice type |
-|---|---|---|---|---|---|
-| **Fox** | Marketing, sales, branding | The strategist | Smart, quick, persuasive, always honest | phone (social media) | presenter-male-warm |
-| **Owl** | Education and learning skills; Business 101 basics | The teacher | Patient, wise, clear | book or pointer (new prop) | mentor-older-calm |
-| **Raccoon** | Personal finance, budgeting, saving | The resourceful saver | Clever with money, practical, funny | coins (piggy bank later) | young-energetic |
-| **Bear** | Investing and risk | The careful investor | Calm, protective, steady | chart_up | presenter-male-warm (deeper) |
-| **Otter** | Teamwork, leadership, productivity, soft skills | The team player | Friendly, social, organised | checklist | presenter-female-bright |
+| Character | Field | Personality | Clothes and signature details | Voice |
+|---|---|---|---|---|
+| **Cáo**, fox | Business, sales, startups | Calm, sharp, warm | navy blazer, grey turtleneck, square glasses, amber pin | Phạm Tuyên |
+| **Xu**, raccoon | Personal finance | Thrifty, funny about their own mistakes | green quarter-zip, gold zip, old-coin pin, amber beanie | Minh Đức |
+| **Mực**, tuxedo cat | Technology and AI | Quick, dry-humoured, tests before talking | violet and black hoodie, headphones, cyan graphic liner and nails | VOICE_CAT |
+| **Bông**, lop rabbit | Study skills, languages | Gentle, encouraging | coral cable cardigan, Peter Pan collar, navy bow, round gold glasses, soft blush | VOICE_RABBIT |
+| **Nghé**, buffalo calf | Vietnamese history and culture | Slow, deep, a storyteller from the delta | indigo áo bà ba, red checked khăn rằn | Đức Trí (southern) |
+| **Vằn**, tiger | Healthy habits, exercise | Upbeat coach, celebrates small wins | teal retro track jacket, headband, whistle | Thanh Bình |
+| **Gấm**, clouded leopard | Fashion, beauty, lifestyle | Stylish older sister, kindly honest | camel trench, silk scarf, gold hoops and bangles, winged liner, berry lips and nails; second outfit: crimson brocade áo dài | VOICE_LEOPARD |
 
-Each video normally has one host, chosen by topic. Two characters can appear together for a story conflict, for example Raccoon wants to spend everything and Bear explains the risk.
+Xu means coin. Mực is ink, and a common name for a black cat or dog. Bông is cotton. Nghé is a buffalo calf. Vằn is stripes. Gấm is brocade, and the clouded leopard is *báo gấm* in Vietnamese.
 
-## 2. Shared "uniform" (identical for the whole cast)
+## 2. What everybody shares
 
-The shared outfit makes the five characters read as one series:
-
-- navy suit jacket and trousers, white shirt, red tie
-- brown leather shoes
-- chestnut-brown swept hair (quiff)
-- glasses
-- stylised 3D toon render, soft fur or feathers, soft studio lighting
-- light-blue reference background (about #97C7FD)
-- the same six poses with the same expressions (section 4)
-
-Each character adds one or two details so viewers can tell them apart instantly, even as a small thumbnail.
+- One skeleton, one set of mouth shapes, emotions, and gestures, so a new character needs a look and not a new system.
+- **Eyes:** relaxed upper lids that rest on the iris, a flatter lid line, a smaller pupil, a slight almond shape, and a detailed iris with two small lights. Wide-open round eyes look naive; lids that are too low look sly or sleepy.
+- Fine, visible fur and hair strands.
+- Emotions flow: the face changes first, then the arms. Nothing jumps.
+- The clothes tell the field before a word is spoken. No two characters share an outfit, a main colour, or an ear shape.
 
 ## 3. Characters
 
-### 3.1 Fox — Marketing, sales, branding
+### 3.1 Cáo, the Fox: business, sales, startups
 
 - **Look:** red fox, taller and slimmer (about 1 head to 3 body height); orange fur (about #EA7930) with cream muzzle, ear insides, and tail tip (about #EAD2CC); big bushy tail
 - **Distinct details:** grey waistcoat (about #7C6660), red pocket square, dark brown rounded-rectangle glasses
@@ -59,33 +62,42 @@ Each character adds one or two details so viewers can tell them apart instantly,
 - **Face to standardise:** the turnaround face is slightly narrower and older-looking than the rounder face in the mouth and expression sheets. Use the rounder face as the canonical one, and ask the 3D artist to match it
 - **Rules:** foxes are often seen as sly, so this fox is always open and honest. No smirks or side-eyes, and never "trick the customer" stories. Keep it clearly different from well-known film foxes: no green shirts or loose ties
 
-### 3.2 Owl — Education and learning skills
+### 3.2 Xu, the raccoon: personal finance
 
-- **Look:** brown and cream feathers, yellow beak, large round dark-brown glasses, chunky round body, feathered "hands" with fingers
-- **Distinct details:** feather tufts on the head under the quiff; round glasses larger than anyone else's
-- **Topics:** how to learn, study methods, explaining concepts, business basics for beginners
-- **Rules:** in Vietnamese folk belief an owl's call is a bad omen, so keep the owl warm and cheerful, never spooky, never at night scenes. Test with Vietnamese viewers before launch
+- **Rules:** the face mask can suggest a bandit, so no jokes about stealing, hiding money, or free money. Never recommends a specific investment.
 
-### 3.3 Raccoon — Personal finance, budgeting, saving
+### 3.3 Mực, the cat: technology and AI
 
-- **Look:** grey-beige fur with a dark eye mask, striped grey-brown tail, round gold glasses, chunky body, brown belt
-- **Distinct details:** face mask and striped tail
-- **Topics:** budgeting, saving, avoiding debt, smart spending, side income
-- **Rules:** the face mask can suggest a "bandit", so never use stealing, hiding money, or "free money" jokes. The raccoon is resourceful and honest
+- **Rules:** tests before talking, explains without jargon, never shows how to get round security.
 
-### 3.4 Bear — Investing and risk
+### 3.4 Bông, the rabbit: study skills and languages
 
-- **Look:** warm caramel-brown soft fur (felt texture), round ears, round gold-brown glasses, the chunkiest body in the cast
-- **Distinct details:** biggest, roundest silhouette; plush texture
-- **Topics:** investing basics, risk, diversification, long-term thinking, market downturns
-- **Rules:** "bear market" means falling prices. We use that on purpose: the bear is the cautious voice who explains risk and protects savings. It never promises returns or tells people what to buy
+- **Rules:** one idea per video, praises effort, never promises scores.
 
-### 3.5 Otter — Teamwork, leadership, productivity
+### 3.5 Nghé, the buffalo: Vietnamese history and culture
 
-- **Look:** brown fur with a cream face, whiskers, thin gold round glasses, flat tail, compact body
-- **Distinct details:** whiskers and flat tail; a slightly smaller height than the others
-- **Topics:** working in teams, leading people, communication, productivity, using tools and AI at work
-- **Rules:** consider making the otter female, so the cast is not all male. The outfit can switch the tie for a red scarf or bow while keeping the navy suit
+- **Rules:** needs a source for dates, names, and numbers. Says when something is a legend. The rural clothes are worn with pride and never played for laughs.
+
+### 3.6 Vằn, the tiger: healthy habits
+
+- **Rules:** beginner moves only. No diagnosis, medicine, supplements, weight-loss promises, or comments on bodies.
+
+### 3.7 Gấm, the clouded leopard: fashion and lifestyle
+
+- **Outfits:** the trench is the everyday look. The áo dài appears by itself when the story is about Tết, weddings, silk, brocade, or tradition.
+- **Makeup:** plum shadow, a thin wing, berry lips and matching nails, warm blush. Polished, never heavy: the eyes must stay easy to read on a phone.
+- **Rules:** never shames bodies, skin colour, or age. Says when something is sponsored.
+
+### 3.8 Where the clothes and makeup come from
+
+- Trench coats and silk scarves: [Who What Wear, spring/summer 2026](https://www.whowhatwear.com/fashion/spring/fashion-week-trends-spring-summer-2026), [W Magazine, fall 2026](https://wmagazine.com/fashion/fall-2026-fashion-trends)
+- Brocade, the reworked áo dài, and the return of the áo bà ba: [Tiền Phong](https://tienphong.vn/ao-dai-kim-sa-ao-ba-ba-thang-the-trong-tu-do-my-nhan-viet-dip-tet-binh-ngo-post1821992.html), [Asia News Network](https://asianews.network/vietnamese-fashion-steps-into-the-global-spotlight/)
+- Áo bà ba with khăn rằn: [VOH](https://voh.com.vn/dep/ao-ba-ba-thoi-trang-duyen-dang-cua-con-gai-mien-tay-song-nuoc-341407.html)
+- Blush and coloured or graphic liner: [Marie Claire](https://www.marieclaire.com/beauty/makeup/best-makeup-trends-2026/), [Who What Wear](https://www.whowhatwear.com/beauty/makeup/makeup-trends-2026)
+- The quarter-zip: [KUNC](https://www.kunc.org/2025-12-05/gen-z-turns-the-quarter-zip-into-tiktoks-coolest-menswear-staple). Streamer hoodies: [Geek Vibes Nation](https://geekvibesnation.com/what-streamers-are-wearing-comfort-style-for-long-gaming-sessions/). Peter Pan collar: [AOL](https://www.aol.com/articles/peter-pan-collar-blouses-poised-231557759.html)
+- Clouded leopard: [Smithsonian National Zoo](https://nationalzoo.si.edu/animals/clouded-leopard)
+
+The tiger's track jacket and the closure of the áo dài come from general knowledge, without a source.
 
 ## 4. Poses and expressions (same for every character)
 
@@ -100,30 +112,25 @@ Each pose needs at least 20 consistent images or clips per character for trainin
 | worried | problem statement | both hands on cheeks, raised brows, open mouth |
 | celebrate | call to action, ending | jumping, both fists raised, big open smile |
 
-Fix from the concept sheets: the owl winks in the celebrate pose; the final design should use the open smile like the others.
-
 ## 5. Consistency checklist (per character)
 
 A design passes only if all are true:
 
 - [ ] Same glasses, hair, and outfit in all six poses
-- [ ] Signature details present in every image (waistcoat for Fox, mask and striped tail for Raccoon, and so on)
+- [ ] Signature details present in every image (section 1)
 - [ ] Recognisable at phone size (1080 x 1920, character about 40% of the frame height)
 - [ ] Each pose understandable without text
 - [ ] No expression that undermines trust (sly, smug, scary)
 - [ ] Clearly distinct from existing well-known characters
 
-## 6. What this means for training and cost
+## 6. Adding a character
 
-- **One trigger phrase per character** in captions, for example "mntr fox", "mntr owl", "mntr raccoon", "mntr bear", "mntr otter". The video LoRA can learn the whole cast at once, with each trigger selecting a character.
-- **Data per character:** a turnaround (front, three-quarter, side, back), a mouth-shape sheet for talking, and about 180 posed images plus 100 to 300 short clips from its 3D model.
-- **Cost:** the 3D models, references, and voice work scale with the number of characters. Five characters cost roughly five times one.
-- **Launch plan:** Fox launches first (marketing, sales, branding). Its 3D model, references, voice, and video LoRA come first. Raccoon (personal finance) is the suggested second character; Owl needs an audience test before launch.
+1. Add a look in `looks.py`, and a garment in `outfits.py` if none fits.
+2. Build it: `python render_fox.py build --character <id> --out <folder>`.
+3. Render its library: `python sprites.py face ...` and `python sprites.py arms ...` (about 35 minutes together on 4 processor cores).
+4. Add an entry in `app/cast.py` with its field, way of speaking, voice, and rules.
 
 ## 7. Open decisions
 
-1. Which character follows the Fox (Raccoon suggested).
-2. Names for each character (short, easy to say in Vietnamese and English).
-3. Whether the otter (or another character) is female.
-4. Who builds the 3D models (an artist is recommended).
-5. OpenAI's terms for commercial use of the concept images, and an IP check of the final designs.
+1. Test the cast with Vietnamese viewers before spending on advertising.
+2. An IP check of the final designs, and OpenAI's terms for the early concept images. Those images stay research-only until then.

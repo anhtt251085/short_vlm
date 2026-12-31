@@ -16,12 +16,12 @@
   @media (min-width:960px) { main { grid-template-columns:minmax(0,5fr) minmax(0,6fr); } #cast { grid-column:1/-1; } }
   section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; min-width:0; }
   #people { display:grid; grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); gap:10px; }
-  .who { border:2px solid var(--line); border-radius:12px; padding:0 0 8px; background:none; color:inherit; font:inherit; text-align:center; cursor:pointer; overflow:hidden; margin:0; }
+  .who { border:2px solid var(--line); border-radius:12px; padding:0 0 8px; background:none; color:inherit; font:inherit; text-align:center; cursor:pointer; overflow:hidden; margin:0; display:flex; flex-direction:column; justify-content:flex-start; }
   .who[aria-pressed=true] { border-color:var(--accent); background:var(--soft); }
   .who:disabled { opacity:.45; cursor:default; }
   .who img, .who .none { display:block; width:100%; aspect-ratio:1; object-fit:cover; }
   .who .none { display:grid; place-items:center; font-size:13px; color:#fff; }
-  .who b { display:block; margin-top:6px; } .who span { display:block; font-size:12px; line-height:1.3; color:var(--muted); padding:0 6px; }
+  .who > * { flex:none; } .who b { margin-top:6px; } .who span { display:block; font-size:12px; line-height:1.3; color:var(--muted); padding:0 6px; }
   label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; } label.in { display:flex; gap:8px; align-items:flex-start; color:var(--text); }
   input, select, textarea { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; background:var(--card); color:var(--text); }
   input[type=checkbox] { width:auto; margin-top:4px; } textarea { min-height:70px; resize:vertical; }

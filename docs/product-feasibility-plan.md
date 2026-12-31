@@ -53,8 +53,8 @@ Sources: [Runway and vendor listings aggregated by ModelsLab](https://modelslab.
 
 ### 1.4 Platform and legal constraints (unchanged, still critical)
 
-- **TikTok Content Posting API:** unaudited clients can only post privately, with a 5-user cap per 24 hours. Passing the audit lifts the restriction for new posts only. ([TikTok guidelines](https://developers.tiktok.com/docs/en/content-sharing-guidelines))
-- **YouTube Data API:** an upload costs 1,600 quota units against a default of 10,000 per day, about six uploads. More requires a quota extension. ([YouTube quota](https://developers.google.com/youtube/v3/determine_quota_cost))
+- **TikTok Content Posting API:** sending a video to the owner's TikTok inbox allows up to [5 unfinished videos in 24 hours](https://developers.tiktok.com/doc/content-posting-api-reference-upload-video); the owner adds the caption and posts. The documentation names no audit for this, which still has to be confirmed with a real app. Direct posting stays private-only until TikTok audits the app, with at most 5 users in 24 hours. TikTok [does not accept tools made only for your own accounts](https://developers.tiktok.com/doc/content-sharing-guidelines), so the audit makes sense once this is a SaaS.
+- **YouTube Data API:** [100 uploads a day](https://developers.google.com/youtube/v3/docs/videos/insert) per project. Since 2 November 2026, uploads from unverified projects are [no longer locked to private](https://developers.google.com/youtube/v3/revision_history).
 - **AI disclosure:** TikTok and YouTube require labelling of realistic AI-generated content. The app already adds a disclosure line to post text.
 - **Advertising claims:** the app flags words such as "best" and "guaranteed". Vietnam's advertising law applies to product ads, so a human must still approve claims.
 - **Voice:** do not clone real people's voices without written consent.
@@ -269,13 +269,13 @@ Team assumption: 2 engineers part-time, and you as product owner and first custo
 ### Phase 0: Done (current)
 
 - MVP app: brief, illustrated story scenes, voice, camera move, QA, post text, web UI.
-- Tests: 9 passing.
+- Video factory: seven characters with their own field, story in, checks, approval, scheduling, and YouTube and TikTok posting (tested with stand-ins, not yet with real accounts). See `README.md`.
 - Cost per illustrated video measured at about 6 seconds of render time on a small machine.
 
 ### Phase 1: Own-channel production (weeks 1 to 3)
 
 - Produce 20 story videos for your channel; record watch time and retention.
-- Improve the presenter art: more poses, better hands, and a second character option.
+- Improve the presenter art: more poses, and see which of the seven characters viewers follow.
 - gTTS is replaced by VieNeu-TTS on our own CPU. Compare it with a paid provider before launch.
 - Add the optional music bed from licensed sources.
 - **Exit:** a measured comparison of your channel's results before and after.

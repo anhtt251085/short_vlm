@@ -75,13 +75,17 @@ def _listener():
     return WhisperModel(os.environ.get("LISTEN_MODEL", "small"), compute_type="int8", cpu_threads=4)
 
 
-def _plain(text: str) -> list[str]:
+def _plain(text: str, language: str = "vi") -> list[str]:
+    """Lower-case words, with numbers written out the way they are said."""
+    if language == "vi":
+        from .presenter import read_aloud
+        text = read_aloud(text)
     return re.findall(r"\w+", unicodedata.normalize("NFC", text).lower())
 
 
-def compare(said: str, wanted: str) -> tuple[float, list[str]]:
+def compare(said: str, wanted: str, language: str = "vi") -> tuple[float, list[str]]:
     """Share of the wanted words that were heard, in order, and the ones that were not."""
-    a, b = _plain(wanted), _plain(said)
+    a, b = _plain(wanted, language), _plain(said, language)
     table = np.zeros((len(a) + 1, len(b) + 1), int)
     for i in range(len(a) - 1, -1, -1):
         for j in range(len(b) - 1, -1, -1):
@@ -111,7 +115,7 @@ def check_voice(ep: Episode, video: Path) -> Check | None:
     except Exception:
         log.exception("The listening check failed")
         return Check(name="Voice says the script", ok=False, level="look", detail="The listening check did not run. Please listen yourself.")
-    share, missed = compare(heard, " ".join(b.voiceover for b in ep.brief.beats))
+    share, missed = compare(heard, " ".join(b.voiceover for b in ep.brief.beats), ep.language)
     note = f"{share:.0%} of the words were recognised." + (f" Listen for: {', '.join(dict.fromkeys(missed[:12]))}" if missed else "")
     return Check(name="Voice says the script", ok=share >= 0.9, level="must" if share < 0.7 else "look", detail=note)
 

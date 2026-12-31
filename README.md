@@ -1,51 +1,115 @@
-# Short Video Studio
+# Short Video Factory
 
-A small web app that turns a topic or product into a 9:16 story video. The Fox, a 3D cartoon presenter, speaks the script with matching lips, poses, and props, with Vietnamese or English voiceover and word-by-word captions. The app also writes caption text to post yourself.
+Hand in a story and its context. One of seven 3D cartoon characters tells it in a 9:16 video with matching lips, gestures, outfit, and voice. The video is checked, you approve it, and it goes to YouTube or TikTok.
 
-## What it does
+## How it works
 
-1. **Topic:** enter a name, description, language, tone, and optional product photo.
-2. **Story brief:** the Brief Agent writes a story with five scenes: problem, idea, action, result, and call to action. Each scene has a presenter pose and a prop. It uses an LLM if `ANTHROPIC_API_KEY` is set, otherwise a rule-based template. Everything can be edited.
-3. **Render:** the Fox speaks each scene, assembled from a ready-made picture library (`assets/character/fox_sprites`), so it needs no GPU and no Blender. A 20-second video takes well under a minute. Output is a 1080×1920 MP4. Choosing "Simple drawn character" uses the older flat style.
-4. **Check:** technical QA (aspect ratio, duration, audio track, file size).
-5. **Post text:** caption and hashtags to paste into TikTok, YouTube Shorts, or Reels. The app does not post for you.
+```
+story + context  ->  script  ->  video  ->  checks  ->  approval  ->  YouTube / TikTok
+(person or AI)      (AI or     (this      (technical,  (you, or AI   (now or at a
+                    as written) computer)  rules, AI)   if allowed)   set time)
+```
 
-Risky advertising words ("best", "guaranteed", "cures", and Vietnamese equivalents) are flagged for review.
+1. **Story:** type it in the dashboard, or send it through the API. Name a character or let the story choose one.
+2. **Script:** with an AI key, Claude writes scenes in the character's own way of speaking. Without a key, your story is spoken word for word. You can stop here to read and edit.
+3. **Video:** made on this computer from ready-made pictures. No GPU and no Blender needed.
+4. **Checks:** size, length, and sound; the field's rules (for example, no investment tips from the finance raccoon); strong claims; numbers that are not in your story; whether the voice says every word (optional); and an AI look at the frames (with a key).
+5. **Approval:** a person decides. Changing the script cancels an earlier approval.
+6. **Posting:** at once or scheduled. A post with an unclear result is never sent again on its own.
 
-**Not yet built:** generated (text-to-video) clips and a VLM check of clips against the narration. Full 3D clips of the Fox are made separately with `model_lab/blender/`. See `docs/product-feasibility-plan.md`.
+## The cast
 
-## Run locally
+| Character | Field |
+|---|---|
+| Cáo, fox | business, sales, startups |
+| Xu, raccoon | personal finance |
+| Mực, tuxedo cat | technology and AI |
+| Bông, rabbit | study skills, languages |
+| Nghé, buffalo | Vietnamese history and culture |
+| Vằn, tiger | healthy habits, exercise |
+| Gấm, clouded leopard | fashion, beauty, lifestyle (trench coat, or áo dài when the story calls for it) |
 
-Requirements: Python 3.10+, ffmpeg (with ffprobe) on PATH, internet access on first use to download the voice model.
+Looks, outfits, voices, and rules are described in `docs/character-bible.md`.
+
+## Run it
+
+You need Python 3.10+ and ffmpeg (with ffprobe). The first video downloads the voice model.
 
 ```bash
 pip install -r requirements.txt
-uvicorn app.main:app --reload
 ```
 
-Open http://127.0.0.1:8000.
+```bash
+uvicorn app.main:app
+```
 
-Optional environment variables:
+Open http://localhost:8000. The older one-off studio for product videos is at `/studio`.
+
+For the AI writer and reviewer:
+
+```bash
+export ANTHROPIC_API_KEY=...
+```
+
+For the check that listens to the voice and names words it did not recognise (downloads a speech model once):
+
+```bash
+pip install faster-whisper
+```
+
+## Settings
 
 | Variable | Purpose | Default |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | Enables the LLM brief | unset (template brief) |
-| `BRIEF_MODEL` | Model for the brief | `claude-haiku-5-5` |
-| `ANTHROPIC_BASE_URL` | API base URL | `https://api.anthropic.com` |
-| `DATA_DIR` | Where projects and videos are stored | `./data` |
+| `ANTHROPIC_API_KEY` | turns on the AI writer and reviewer | off |
+| `BRIEF_MODEL`, `REVIEW_MODEL` | Claude models for writing and reviewing | `claude-haiku-5-5` |
+| `OWNER_PIN` | asked for when approving, posting, deleting, and connecting accounts. **Set it when AI agents or other people can reach the app** (letters and digits) | off |
+| `ALLOW_AI_APPROVAL` | `1` lets the AI reviewer approve episodes sent with `"reviewer": "ai"`. Sponsored videos always need a person | off |
+| `PUBLIC_URL` | the address the platforms send you back to after signing in | `http://localhost:8000` |
+| `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` | your Google app | off |
+| `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET` | your TikTok app | off |
+| `TIKTOK_MODE` | `inbox`: the video lands in your TikTok app and you finish it there. `direct`: posted at once | `inbox` |
+| `FOX_VOICE` | another built-in voice for the Fox | Phạm Tuyên |
+| `DATA_DIR` | where episodes, videos, and account tokens are kept | `./data` |
 
-## Presenter poses and props
+The app has no user accounts. Keep it on your own computer or behind a login.
 
-- **Poses:** idle, thinking, pointing, happy, worried, celebrate
-- **Props:** none, lightbulb, chart_up, checklist, coins, phone, question, cart, clock, customer, trophy
+## Connect YouTube
 
-Add a prop by writing a function in `app/illustrate.py` and registering it in `PROP_FUNCS`.
+1. In [Google Cloud Console](https://console.cloud.google.com/), create a project and enable **YouTube Data API v3**.
+2. Set up the OAuth consent screen. While its status is "Testing", Google ends the sign-in [after 7 days](https://developers.google.com/identity/protocols/oauth2); publish it to avoid signing in every week.
+3. Create an OAuth client of type "Web application" with the redirect address `http://localhost:8000/api/connect/youtube/callback`.
+4. Set the two `YOUTUBE_` variables, restart, and press **Connect YouTube**.
 
-To draw a fresh presenter image, run:
+Google allows [100 uploads a day](https://developers.google.com/youtube/v3/docs/videos/insert) per project, and since November 2026 uploads from unverified projects are [no longer locked to private](https://developers.google.com/youtube/v3/revision_history). Videos are declared "not made for kids", because the talks are for adults; YouTube may judge cartoon animals differently.
+
+## Connect TikTok
+
+1. At [TikTok for Developers](https://developers.tiktok.com/), create an app, choose the Desktop platform, and add Login Kit and the Content Posting API.
+2. Register the redirect address `http://localhost:8000/api/connect/tiktok/callback` and ask for the scopes `user.info.basic` and `video.upload` (`video.publish` for direct mode).
+3. Set the two `TIKTOK_` variables, restart, and press **Connect TikTok**.
+
+**Inbox mode is the practical one for your own channel.** The video arrives in your TikTok app, where you paste the caption and post. At most [5 unfinished videos in 24 hours](https://developers.tiktok.com/doc/content-posting-api-reference-upload-video). Direct mode posts [only privately until TikTok has audited the app](https://developers.tiktok.com/doc/content-sharing-guidelines), and TikTok does not accept tools that only serve your own accounts.
+
+An account can belong to one character or to all of them, so each character can have its own channel.
+
+## For AI agents
+
+Interactive documentation is at `/docs`. The main calls:
 
 ```bash
-python scripts/make_character.py character.png
+curl -X POST localhost:8000/api/episodes -H 'Content-Type: application/json' -d '{"story": "...", "context": "...", "sources": ["..."], "character": "auto", "created_by": "my-agent"}'
 ```
+
+| Call | Does |
+|---|---|
+| `GET /api/characters` | who there is, with their fields and rules |
+| `POST /api/episodes`, `POST /api/episodes/batch` | hand in one story, or up to 50 |
+| `GET /api/episodes/{id}` | state, script, checks, post text |
+| `PUT /api/episodes/{id}/script`, `POST .../rewrite` | change the script |
+| `POST /api/episodes/{id}/film` | film it (again) |
+| `POST /api/episodes/{id}/approve`, `.../reject`, `.../post` | decide and post (approve and post need the PIN, if set) |
+| `POST /api/ideas` | new story ideas for a character (AI key needed) |
 
 ## Tests
 
@@ -53,32 +117,32 @@ python scripts/make_character.py character.png
 python -m pytest -q tests
 ```
 
+The 3D model has its own tests in `model_lab/tests`.
+
 ## Layout
 
 ```
 app/
-  main.py        FastAPI routes
-  brief.py       Brief Agent (story template, LLM with fallback, claims check)
-  illustrate.py  Presenter poses and props (Pillow)
-  fox.py         The Fox video: voice timing, lip-sync, poses, props, captions
-  render.py      The simple drawn style (ffmpeg)
-  voice.py       The Fox's male voice (VieNeu-TTS, runs on the CPU)
-  qa.py          Technical checks via ffprobe
-  schemas.py     Pydantic models
-static/index.html    Single-page UI
-scripts/make_character.py   Draws the default presenter as a PNG
-tests/                API and render tests
-docs/product-feasibility-plan.md   Feasibility, business plan, architecture, implementation plan (rev. 2)
-model_lab/          Separate project: fine-tuning our own video, speech, and voice models
+  cast.py          who the characters are: field, voice, way of speaking, rules
+  writer.py        story -> script (Claude, or word for word)
+  factory.py       the production line and the posting clock
+  presenter.py     the video: lip-sync, gestures, props, captions
+  review.py        all checks, and the text under the video
+  publish.py       YouTube and TikTok
+  factory_api.py   web API            store.py   episodes on disk
+  llm.py           calls to Claude    voice.py   speech, on this computer
+  main.py, brief.py, render.py, illustrate.py, qa.py   the older studio and shared parts
+static/index.html  the dashboard      static/studio.html   the older studio
+assets/character/  picture libraries, one folder per character
+model_lab/         3D models (Blender) and model training, a separate project
 ```
 
 ## Known limits
 
-- The Fox holds still poses; only the mouth, eyes, props, and captions move, plus a gentle bob. Smooth full-body movement needs the Blender version.
-- Lip-sync is built for Vietnamese. English gets approximate mouth shapes.
-- The voice is "Phạm Tuyên" from VieNeu-TTS v3 Turbo (Apache-2.0; its author allows commercial use and states that the speakers consented). Set `FOX_VOICE` to use another built-in voice. If the voice fails, the video has captions only.
-- With voiceover, the video length follows the narration, so it can be shorter than the target length.
-- No generated video clips yet. A text-to-video adapter is planned.
-- No frame-level AI check yet; QA is technical only.
-- Single user, no login, local file storage.
-- Posting is manual. Automatic posting needs platform API approval first.
+- Posting has been tested only against stand-ins for YouTube and TikTok, not with real accounts.
+- The AI writer and reviewer have not yet run with a real key.
+- Lip-sync is built for Vietnamese. English gets approximate mouth shapes and voices.
+- Without an AI key, props and gestures are picked from single words, so look them over.
+- With a voice, the length follows the text, not the requested number of seconds.
+- The voices come from VieNeu-TTS v3 Turbo (Apache-2.0). Its author allows commercial use and states that the speakers agreed.
+- One computer makes one video at a time.

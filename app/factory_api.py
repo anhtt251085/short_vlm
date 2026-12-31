@@ -74,7 +74,7 @@ def _portrait(cid: str) -> bytes:
     from PIL import Image
     from . import presenter
     im = Image.new("RGB", (1080, 1920), CAST[cid].background)
-    calm = dict(wag=0, reach=0, gesture="idle", face="neutral", amount=0, blink=0, mouth=[0.0] * 6, mood=1.0, tilt=0, nod=0)
+    calm = dict(wag=0, reach=0, gesture="idle", face="neutral", amount=0, blink=0, mouth=[0.0] * 6, mood=1.0, tilt=0, nod=(0, 0))
     who = presenter.character(cid)
     who.draw(im, 540, presenter.TOP, calm)
     x0, y0, x1, y1 = who.head_box

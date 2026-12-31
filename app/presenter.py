@@ -26,6 +26,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT / "model_lab"))  # lip-sync lives with the model tools
 from modellab import lipsync  # noqa: E402
+from modellab.textnorm_vi import normalize as read_aloud  # noqa: E402,F401
 
 from .cast import CAST  # noqa: E402
 from .schemas import Brief  # noqa: E402
