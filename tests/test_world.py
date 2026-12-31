@@ -63,6 +63,11 @@ def test_things_appear_when_they_are_named():
     assert moments(words, 5.0, "piggy", 1.0)[0].start == pytest.approx(1.18)                # not named: shown from the start
 
 
+def test_a_thing_named_last_still_gets_time():
+    m = moments(said("Đi làm thì Hà quàng thêm một chiếc khăn lụa"), 3.2, "auto")
+    assert [x.name for x in m] == ["scarf"] and m[0].end - m[0].start == pytest.approx(1.8)
+
+
 def test_crowded_sentences_do_not_flicker():
     m = moments(said("Phở bún cơm rau nước cà phê bánh mì trà sữa váy giày gương sách"), 6.0, "auto")
     assert all(b.start - a.start >= 1.6 for a, b in zip(m, m[1:]))

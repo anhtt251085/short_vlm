@@ -31,7 +31,7 @@ PLACES = {
     "market": ("Market", "chợ, đi chợ, phiên chợ, hàng rong, tiểu thương, rau, market"),
     "street": ("Old street", "phố, phố cổ, đường phố, dạo phố, đi chơi, vỉa hè, hội an, hà nội, xe máy, street, town"),
     "village": ("Village and rice fields", "làng, quê, về quê, ruộng, lúa, cánh đồng, đồng lúa, nông dân, miền tây, ông bà, thời xưa, village, farm, rice field"),
-    "citadel": ("Old citadel", "vua, triều đình, triều, kinh thành, cung đình, hoàng cung, hoàng đế, huế, thành cổ, di tích, king, citadel, palace"),
+    "citadel": ("Old citadel", "vua, triều đình, triều, kinh thành, cung đình, hoàng cung, hoàng đế, huế, thành cổ, di tích, bảo tàng, king, citadel, palace"),
     "gym": ("Gym", "tập, phòng gym, phòng tập, tập thể dục, thể dục, tạ, squat, giãn cơ, vận động, gym, workout, exercise, stretch"),
     "park": ("Park", "công viên, đi bộ, chạy bộ, bờ hồ, đi dạo, cây xanh, ngoài trời, park, walk, running"),
     "beach": ("Beach", "biển, bãi biển, du lịch, kỳ nghỉ, nghỉ mát, beach, holiday, travel"),
@@ -45,14 +45,14 @@ OBJECTS = {
     "coffee": ("Coffee", 2, "cà phê, trà, trà sữa, đồ uống, coffee, tea"),
     "noodles": ("Bowl of phở", 2, "phở, bún, mì, hủ tiếu, noodles"),
     "bread": ("Bánh mì", 2, "bánh mì, sandwich"),
-    "rice": ("Bowl of rice", 2, "cơm, bữa cơm, gạo, lúa, hạt gạo, rice"),
+    "rice": ("Bowl of rice", 2, "cơm, bữa cơm, gạo, hạt gạo, rice"),
     "vegetables": ("Vegetables", 2, "rau, rau củ, củ quả, rau xanh, vegetables"),
     "apple": ("Apple", 2, "trái cây, hoa quả, quả táo, fruit, apple"),
     "water": ("Glass of water", 2, "nước, uống nước, ly nước, cốc nước, water"),
     "scarf": ("Silk scarf", 2, "khăn, khăn lụa, lụa, khăn choàng, scarf, silk"),
     "earrings": ("Earrings", 2, "hoa tai, bông tai, khuyên tai, trang sức, earrings, jewellery"),
     "handbag": ("Handbag", 2, "túi xách, chiếc túi, giỏ xách, handbag"),
-    "dress": ("Dress", 2, "váy, đầm, quần áo, tủ đồ, bộ đồ, dress, clothes"),
+    "dress": ("Dress", 2, "váy, đầm, quần áo, bộ đồ, dress, clothes"),
     "ao_dai": ("Áo dài", 2, "áo dài"),
     "shoes": ("High heels", 2, "giày cao gót, đôi giày, giày, guốc, heels, shoes"),
     "sneaker": ("Running shoe", 2, "giày thể thao, giày chạy, đi bộ, chạy bộ, sneakers, running, walk"),
@@ -227,8 +227,8 @@ def moments(words: list[tuple], end: float, prop: str, start: float = 0.0, apart
         return [Moment(at, end, prop, label(*hit) if hit else "", OBJECTS[prop][1] == 2)]
     picked = []
     for i, n, o in sorted(found, key=lambda q: (-OBJECTS[q[2]][1], -q[1], q[0])):
-        at = words[i][1] - 0.1
-        if at < end - 0.9 and all(abs(at - p.start) >= apart and o != p.name for p in picked):
+        at = max(min(words[i][1] - 0.1, end - 1.8), start + 0.2)     # named at the very end: a little early, so there is time to look
+        if end - at > 0.9 and all(abs(at - p.start) >= apart and o != p.name for p in picked):
             picked.append(Moment(at, end, o, label(i, n), OBJECTS[o][1] == 2))
     picked.sort(key=lambda m: m.start)
     for a, b in zip(picked, picked[1:] + [None]):

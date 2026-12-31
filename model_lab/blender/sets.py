@@ -60,8 +60,8 @@ def sky(low, high):
 
 def hills(x, z, w, h, items, colour="#8CC57A", y=-.035):
     """Rounded bushes cut off at the window sill."""
-    for dx, r in items:
-        plate([(r * w * math.cos(a), r * h * math.sin(a)) for a in np.linspace(0, math.pi, 24)], .004, colour, at=(x + dx * w, y, z), r=0)
+    for i, (dx, r) in enumerate(items):
+        plate([(r * w * math.cos(a), r * h * math.sin(a)) for a in np.linspace(0, math.pi, 24)], .004, colour, at=(x + dx * w, y - .006 * i, z), r=0)
 
 
 def outdoors(ground="#9CCB6B", day=("#BFE4F7", "#6DB8EC"), night=("#33437A", "#131A3C")):
@@ -432,6 +432,9 @@ def market():
                 for _ in range(16):
                     a, r = g.uniform(0, 6.28), .17 * g.uniform(0, 1) ** .5
                     ball((bx + r * math.cos(a), y + r * math.sin(a), z + .15 + .10 * (1 - r / .17)), f[1], f[0], "shiny")
+    if NIGHT:                                                                                                 # bulbs over the stalls
+        for x in (-1.25, -.75, .75, 1.25):
+            tube([(x, -.3, 3.0), (x, -.3, 2.35)], .006, "#2B2B2B", smooth=False); ball((x, -.3, 2.3), .06, "#FFE9B8", "glow"); light((x, -.35, 2.2), 22, "#FFC878", .1)
     person(-.1, 1.5, 0, "#F2B84B", k=1.12); person(.42, 2.6, 0, "#3E8EA8", k=1.1); person(-.62, 3.3, 0, "#C2475A", k=1.1)
     lathe((-.1, 1.5, 1.66), [(.36, 0), (.01, .22)], "#F1DDB0", "fabric"); lathe((-.62, 3.3, 1.64), [(.36, 0), (.01, .22)], "#F1DDB0", "fabric")                                             # nón lá
     for x, c, h in ((-2.4, "#F2C879", 3.6), (-.9, "#E9A66B", 4.3), (.8, "#A9CBB7", 3.9), (2.4, "#F0D9B5", 4.6)):
@@ -531,6 +534,10 @@ def citadel():
         for s, y0 in ((1, 0),):
             sheet(lambda u, v: ((2 * u - 1) * w * (1.0 - .32 * v), 2.1 + .95 * v, z + .55 + 1.15 * v ** .85 + .34 * np.abs(2 * u - 1) ** 5 * (1 - v) + .012 * np.sin(u * 150)), 160, 14, "#D9982B", "shiny", .1)
         tube([(x, 3.05, z + 1.75 + .10 * (abs(x) / w) ** 3) for x in np.linspace(-w * .7, w * .7, 20)], .05, "#C27F1E", "shiny")
+    if NIGHT:                                                                                                    # the gate is lit from below
+        for x in (-1.2, 0, 1.2):
+            light((x, 1.5, .3), 55, "#FFB765", .2)
+        light((0, 1.9, 3.3), 45, "#FFC878", .3)
     for x in (-1.12, 1.12):                                                                                      # flags and pots
         tube([(x, .9, 0), (x, .9, 3.3)], .022, "#A5312A", smooth=False)
         sheet(lambda u, v, x=x: (x + .55 * u * (1 if x < 0 else -1), .9 + .06 * np.sin(u * 7), 3.25 - .95 * v), 24, 8, "#E8B22E", thick=.01)
@@ -647,11 +654,11 @@ def shoot(name, night, out, samples, size=1.0):
     b.inputs[0].default_value = (*lin("#5A6FB5" if night else "#EAF2FF"), 1)
     b.inputs[1].default_value = (0.24 if inside else 0.6) if night else (0.55 if inside else 0.8)
     if inside:
-        light((-1.2, -3.6, 3.6), 45 if night else 130, "#FFD6A8" if night else "#FFF4E4", 2.0, aim=(0, 0, 1.6))
+        light((-1.2, -3.6, 3.6), 105 if night else 130, "#FFD6A8" if night else "#FFF4E4", 2.0, aim=(0, 0, 1.6))
     else:
         s = bpy.data.lights.new("sun", "SUN"); s.energy, s.angle, s.color = (0.5, .1, lin("#9DB2FF")) if night else (3.4, .06, lin("#FFEFD2"))
         o = bpy.data.objects.new("sun", s); o.rotation_euler = (math.radians(48), 0, math.radians(-32)); sc.collection.objects.link(o)
-        light((0, -4, 3.5), 25 if night else 90, "#FFE2B8" if night else "#FFF6E8", 3.0, aim=(0, 0, 1))
+        light((0, -4, 3.5), 95 if night else 90, "#FFE2B8" if night else "#FFF6E8", 3.0, aim=(0, 0, 1))
     cam = bpy.data.objects.new("camera", bpy.data.cameras.new("camera")); sc.collection.objects.link(cam); sc.camera = cam
     cam.location = (0, -4.2, 1.35); cam.rotation_euler = (math.radians(90), 0, 0)
     cam.data.sensor_fit = "VERTICAL"; cam.data.angle = 2 * math.atan(2.3 / 4.2); cam.data.shift_y = 0.09

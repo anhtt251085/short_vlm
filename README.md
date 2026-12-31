@@ -36,7 +36,7 @@ Looks, outfits, voices, and rules are described in `docs/character-bible.md`.
 Each sentence decides what the viewer sees:
 
 - **Place.** 19 sets, by day and in the evening: café, shop, office, living room, bedroom, dressing room, kitchen, classroom, library, tech desk, bank, market, old street, village, citadel, gym, park, beach, and order warehouse. "Đi làm" moves to the office, "đi chơi" to the old street, and "buổi tối" turns the lights on. If a sentence names no place, the video stays where it was.
-- **Things.** 57 objects, from a bowl of phở to a bronze drum. Each one appears as its word is spoken, with its name under it. Now and then one fills the whole picture.
+- **Things.** 63 objects, from a bowl of phở to a bronze drum. Each one appears as its word is spoken, with its name under it. Now and then one fills the whole picture.
 - **Camera.** It moves slowly, comes closer, and looks at another part of the place from shot to shot. The place moves less than the character, which gives depth.
 
 In the script editor every scene has **Place**, **Time of day**, and **Object**. Leave them on "Follows the words" and "As it is mentioned", or choose. Through the API these are `visual.place`, `visual.time`, and `visual.prop`; `GET /api/world` lists the choices.
