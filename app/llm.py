@@ -20,12 +20,13 @@ def available() -> bool:
     return bool(key() or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
 
 
-def ask(system: str, text: str, schema: dict, images: list[Path] = (), model: str | None = None, max_tokens: int = 16000) -> dict:
-    """Ask for an answer that fits a JSON schema. Raises if there is no complete answer."""
+def ask(system: str, text: str, schema: dict, images: list[Path] = (), model: str | None = None, max_tokens: int = 16000, wait: float = 75) -> dict:
+    """Ask for an answer that fits a JSON schema. Raises if there is no complete answer.
+    wait: seconds before a request that hangs is sent again; a normal answer is much faster."""
     import anthropic
     content = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.standard_b64encode(Path(p).read_bytes()).decode()}}
                for p in images]
-    reply = anthropic.Anthropic(api_key=key(), timeout=120).messages.create(
+    reply = anthropic.Anthropic(api_key=key(), timeout=wait, max_retries=4).messages.create(
         model=model or MODEL, max_tokens=max_tokens, system=system,
         messages=[{"role": "user", "content": [*content, {"type": "text", "text": text}]}],
         output_config={"format": {"type": "json_schema", "schema": schema}})
