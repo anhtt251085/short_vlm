@@ -23,6 +23,7 @@ python render_fox.py render --blend out/fox.blend --out out --poses idle happy -
 | `premium.py` | The places themselves: rooms and outdoor scenes with real materials, window views, lamps, and plants |
 | `objects.py` | 55 things people talk about |
 | `kit.py` | Building blocks for sets and objects: boxes, turned shapes, tubes, cloth, text |
+| `scene.py` | A test of real 3D shots: the character inside a room, with its light, a moving camera, and acting keys |
 | `talk.py` | Talking: 8 mouth shapes that blend, eyelids, lip-sync, head and hand movement |
 
 ## Talking
