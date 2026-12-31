@@ -121,7 +121,7 @@ const face = id => cast[id]?.ready ? `<img src="/api/characters/${id}/portrait" 
 
 function people() {
   $('people').innerHTML = Object.values(cast).map(c => `<button class="who" data-id="${c.id}" aria-pressed="${who === c.id}" ${c.ready ? '' : 'disabled'}>
-    ${c.ready ? `<img src="/api/characters/${c.id}/portrait" alt="">` : `<div class="none" style="background:${c.colour}">Pictures not ready</div>`}<b>${esc(c.name)}</b><span>${esc(c.domain)}</span></button>`).join('');
+    ${c.ready ? `<img loading="lazy" src="/api/characters/${c.id}/portrait" alt="">` : `<div class="none" style="background:${c.colour}">Pictures not ready</div>`}<b>${esc(c.name)}</b><span>${esc(c.domain)}</span></button>`).join('');
   document.querySelectorAll('.who').forEach(b => b.onclick = () => { who = who === b.dataset.id ? 'auto' : b.dataset.id; people(); });
   const c = cast[who];
   $('about').textContent = c ? `${c.name}: ${c.rules.join(' ') || c.domain}` : 'Pick a character, or leave it open and the story decides.';

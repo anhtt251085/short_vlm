@@ -57,6 +57,14 @@ python objects.py --out ../../assets/character/props                          # 
 
 Then add the words that call for a new one to `app/world.py`. Units in `sets.py` are metres. The character covers the middle of the picture, so put what matters above and beside it.
 
+## People in the stories
+
+```bash
+python people.py --out ../../assets/people --samples 24                       # --only man girl --part head
+```
+
+Each person is a set of parts (head, eyes, brows, mouths, one torso per outfit, hands). `app/actors.py` joins them, bends the arms and legs, and moves them. Shirts are rendered in one green and coloured in the app. A new outfit needs a torso in `people.py` and a line in `OUTFITS`; a new action needs only code in `actors.pose`.
+
 **Rig:** 16 bones (root, chest, head, tail, arms, legs). `set_mouth` re-sculpts the head for any mouth, `set_expression` moves brows, eyelids, and gaze by any amount between neutral and an emotion (`EXPRESSIONS`). Paws (5 per hand) are swappable parts.
 
 **Known limits**

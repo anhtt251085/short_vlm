@@ -25,7 +25,7 @@ PEOPLE = {
     ("nhân viên", "đồng nghiệp", "employee", "colleague"): ("woman", "office"), ("bà chủ", "chủ quán", "chủ shop", "người bán", "người bán hàng", "seller"): ("aunt", "apron"), ("ông chủ", "owner"): ("uncle", "apron"),
     ("cậu bé", "bé trai", "con trai", "em trai", "đứa trẻ", "trẻ con", "em bé", "boy", "child", "kid"): ("boy", ""), ("cô bé", "bé gái", "con gái", "em gái", "bé", "girl", "daughter"): ("girl", ""),
     ("học sinh", "pupil"): ("boy", "school"),
-    ("khách", "khách hàng", "khách cũ", "người khách", "khách quen", "từng khách", "customer", "customers", "guest"): ("aunt", ""), ("bạn bè", "người bạn", "bạn thân", "friend", "friends"): ("woman", ""),
+    ("khách", "khách hàng", "khách cũ", "người khách", "khách quen", "customer", "customers", "guest"): ("aunt", ""), ("bạn bè", "người bạn", "bạn thân", "friend", "friends"): ("woman", ""),
 }
 NOT_PEOPLE = """áo bà ba, bà con, ông trời, cô đơn, cô đọng, chú ý, chú trọng, bác bỏ, anh hùng, nước anh, tiếng anh, bé nhỏ, bé xíu, chị em, đông khách, vắng khách, hết khách, thu hút khách, hút khách, khách sạn, hành khách,
 du khách, chính thầy, khách quan, chú thích, mẹ thiên nhiên, bà mẹ, con người, man hinh"""

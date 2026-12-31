@@ -10,11 +10,12 @@ story + context  ->  script  ->  video  ->  checks  ->  approval  ->  YouTube / 
                     as written) computer)  rules, AI)   if allowed)   set time)
 ```
 
-1. **Story:** type it in the dashboard, or send it through the API. Name a character or let the story choose one.
-2. **Script:** with an AI key, Claude writes scenes in the character's own way of speaking. Without a key, your story is spoken word for word. You can stop here to read and edit.
+1. **Story:** type the story and its context in the dashboard and press **Make the video**, or send them through the API. Nothing else is needed. The story chooses its character, unless you do (under **More choices**).
+2. **Script:** with an AI key, Claude is writer and director: it writes the scenes in the character's own way of speaking, casts the people, and says what each one does and feels. Without a key, your story is spoken word for word, and simple rules choose people and actions from the words. You can stop here to read and edit.
 3. **Video:** made on this computer from ready-made pictures. No GPU and no Blender needed.
 4. **Checks:** size, length, and sound; the field's rules (for example, no investment tips from the finance raccoon); strong claims; numbers that are not in your story; whether the voice says every word (optional); and an AI look at the frames (with a key).
-5. **Approval:** a person decides. Changing the script cancels an earlier approval.
+   If the AI reviewer finds something a new script can solve, the script is rewritten and filmed again, at most twice, before anyone sees it. A script that a person has edited is never rewritten this way.
+5. **Approval:** a person decides. Changing the script cancels an earlier approval. With an AI key, rejecting with a note ("make the ending happier") makes a new video from your note.
 6. **Posting:** at once or scheduled. A post with an unclear result is never sent again on its own.
 
 ## The cast
@@ -30,6 +31,16 @@ story + context  ->  script  ->  video  ->  checks  ->  approval  ->  YouTube / 
 | Gấm, clouded leopard | fashion, beauty, lifestyle (trench coat, or áo dài when the story calls for it) |
 
 Looks, outfits, voices, and rules are described in `docs/character-bible.md`.
+
+## People in the story
+
+Minh, his customers, a teacher, grandparents: people in the story act it out, while the character tells it from a small round window. The character fills the picture again for the lesson and the goodbye.
+
+- 8 people: man, woman, uncle, aunt, grandfather, grandmother, boy, girl. 6 outfits and 11 shirt colours. Each person keeps the same look through the whole video.
+- 18 actions (walking in, talking, working at a counter, writing, sleeping, ...) and 8 feelings. Up to three people in a scene.
+- When a sentence turns ("busy on the first day, then empty"), the people change with it.
+
+In the script editor you can change who is seen, what they do, and how they feel. Through the API: `brief.cast`, `visual.actors`, and `visual.then` (after the turn).
 
 ## Places and things
 
@@ -140,6 +151,8 @@ app/
   cast.py          who the characters are: field, voice, way of speaking, rules
   writer.py        story -> script (Claude, or word for word)
   factory.py       the production line and the posting clock
+  director.py      who is in the story, and what they do in each scene
+  actors.py        draws the people and moves them
   presenter.py     the video: lip-sync, gestures, captions
   world.py         places and things, and the words that call for them
   scenery.py       draws the places, the moving camera, evening light, and close-ups
@@ -151,16 +164,17 @@ app/
 static/index.html  the dashboard      static/studio.html   the older studio
 assets/character/  picture libraries, one folder per character
 assets/places/     the sets, day and evening
+assets/people/     heads, faces, clothes, hands, and furniture of the people in the stories
 model_lab/         3D models (Blender) and model training, a separate project
 ```
 
 ## Known limits
 
 - Posting has been tested only against stand-ins for YouTube and TikTok, not with real accounts.
-- The AI writer and reviewer have not yet run with a real key.
+- The AI writer, director, and reviewer have not yet run with a real key.
 - Lip-sync is built for Vietnamese. English gets approximate mouth shapes and voices.
-- Without an AI key, places, things, and gestures are picked from the words alone, so look them over. A thing that is not in the library is not shown.
-- People in the sets are simple figures; the characters in a story (Minh, Hà) are not shown acting it out.
+- Without an AI key, people, actions, places, things, and gestures are picked from the words alone, so look them over. A thing that is not in the library is not shown.
+- People can do the 18 actions and nothing else: no cooking step by step, no dancing, no hugging. Things in their hands come from the same library of 63.
 - With a voice, the length follows the text, not the requested number of seconds.
 - The voices come from VieNeu-TTS v3 Turbo (Apache-2.0). Its author allows commercial use and states that the speakers agreed.
 - One computer makes one video at a time.
