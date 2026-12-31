@@ -11,6 +11,9 @@ Status: still pictures only. Looks are not chosen, names are not checked for tra
 
 Looks A, B, and C of each are rows in `LOOKS` in `model_lab/blender/trio.py`. Otto's costumes so far: boss, courier, banker.
 
+Suggested set: Pip A, Otto B (purple), Miso C (calico). Avoid Otto A and Miso A: a red, heavy-lidded octopus is close to Hank in *Finding Dory*,
+and a grumpy Siamese-type cat is close to Grumpy Cat. This is a visual judgement, not a legal check.
+
 ## Rules for stories
 - Tell a story. No character is an expert or gives money advice.
 - Show the clue and how to stay safe, never enough detail to copy the trick.
