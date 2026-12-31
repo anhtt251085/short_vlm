@@ -140,11 +140,16 @@ def main():
         only(set(every) - head - (hand if front else set()))
         shoot(sc, out / f"{name}_body")
         if front:
-            only(hand)
+            # The sleeve and watch cut out the part of the paw they cover
+            only(set(every) - head)
+            for o in set(every) - head - hand:
+                o.is_holdout = True
             q = [world_to_camera_view(sc, sc.camera, o.matrix_world @ v.co) for o in hand if not o.hide_render for v in o.data.vertices]
             fb = [max(0, int(min(v.x for v in q) * w) - 3), max(0, int((1 - max(v.y for v in q)) * h) - 3),
                   int(max(v.x for v in q) * w) + 4, int((1 - min(v.y for v in q)) * h) + 4]
             shoot(sc, out / f"{name}_hand", fb, w, h)
+            for o in every:
+                o.is_holdout = False
         only(head)
         shoot(sc, out / f"{name}_head", hb, w, h)
         for i, lip in enumerate(LIPS):

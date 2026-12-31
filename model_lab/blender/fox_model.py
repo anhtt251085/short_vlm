@@ -202,8 +202,8 @@ def muzzle_sdf(q, m):
     d = sdf.ellipsoid(q, (0, 0.12, 6.50), (0.93, 0.88, 0.86))
     d = sdf.union(d, sdf.ellipsoid(q, (0, -0.02, 5.96), (0.97, 0.78, 0.53)), 0.30)
     d = sdf.union(d, sdf.cone(q, (0.58, 0.0, 5.94), (0.94, 0.10, 6.05), 0.40, 0.14), 0.20)
-    for a, b, ra in (((0.78, 0.04, 6.06), (1.24, 0.36, 6.20), 0.20), ((0.76, 0.04, 5.88), (1.13, 0.40, 5.90), 0.19), ((0.66, 0.02, 5.72), (0.95, 0.38, 5.62), 0.17)):
-        d = sdf.union(d, sdf.cone(q, a, b, ra, 0.034), 0.055)                                 # sculpted cheek points
+    for a, b, ra in (((0.74, 0.04, 6.04), (1.16, 0.30, 6.16), 0.27), ((0.72, 0.04, 5.86), (1.05, 0.34, 5.87), 0.25), ((0.62, 0.02, 5.72), (0.88, 0.32, 5.62), 0.22)):
+        d = sdf.union(d, sdf.cone(q, a, b, ra, 0.030), 0.075)                                 # sculpted cheek points
     d = sdf.union(d, sdf.ellipsoid(q, (0, -0.80 - 0.02 * purse, 5.92), (0.355 - 0.03 * purse, 0.58, 0.21)), 0.18)      # muzzle
     d = sdf.union(d, sdf.ellipsoid(q, (0.145 - 0.02 * purse, -1.19 - 0.02 * purse, 5.86), (0.205, 0.17, 0.14)), 0.09)  # lip pads
     d = sdf.union(d, sdf.ellipsoid(q, (0, -0.78 - 0.05 * purse, 5.60 - drop), (0.30 - 0.05 * purse, 0.38, 0.17)), 0.24)  # jaw
@@ -441,14 +441,14 @@ def build_glasses(fox):
 def build_hair(fox):
     locks = []
     # Quiff: roots along the parting on the character's left, sweeping up and over to the right.
-    for i, u in enumerate(np.linspace(0, 1, 13)):
+    for i, u in enumerate(np.linspace(0, 1, 6)):
         x0, y0 = 0.62 - 0.34 * u, -0.62 + 1.05 * u
         z0 = 7.02 + 0.14 * math.sin(math.pi * u)
         rise = 0.23 - 0.05 * u
         locks.append(([(x0 - 0.02, y0 + 0.30, z0 - 0.22), (x0 - 0.06, y0 + 0.02 - 0.14 * (1 - u), z0 + 0.6 * rise), (x0 - 0.22, y0 - 0.16 * (1 - u), z0 + rise + 0.03),
                        (x0 - 0.55, y0 - 0.22 * (1 - u), z0 + rise + 0.09), (-0.45 - 0.10 * u, y0 - 0.10 * (1 - u), z0 + 0.13),
                        (-0.86 - 0.05 * u, y0 + 0.02, z0 - 0.16 + 0.10 * u), (-1.12 + 0.05 * u, y0 + 0.10, z0 - 0.14 + 0.10 * u)],
-                      0.165, 0.6))
+                      0.235 - 0.03 * (i % 2), 0.62))
     # Lower swoop that frames the forehead and flicks out at the end
     for d in (0.0, 0.10, 0.20):
         locks.append(([(0.50, -0.36 + d, 6.96), (0.34, -0.66 + d, 7.16), (0.04, -0.84 + d, 7.26 + d * 0.4), (-0.32, -0.86 + d, 7.12 + d * 0.4),
@@ -460,13 +460,13 @@ def build_hair(fox):
         locks.append(([(0.50, y0 - 0.05, 7.08), (0.80, y0 + 0.03, 6.98), (0.97, y0 + 0.20, 6.82), (1.02, y0 + 0.46, 6.70)], 0.13, 0.5))
         locks.append(([(-0.55, y0 + 0.05, 7.04), (-0.82, y0 + 0.13, 6.94), (-0.98, y0 + 0.30, 6.80), (-1.02, y0 + 0.52, 6.68)], 0.13, 0.5))
     # Back: from the crown down to a point at the nape
-    for x in np.linspace(-1, 1, 15):
+    for x in np.linspace(-1, 1, 8):
         a = abs(x)
         locks.append(([(0.30 * x, 0.02, 7.28 - 0.05 * a), (0.72 * x, 0.66, 7.20 - 0.12 * a), (0.92 * x, 1.02 - 0.22 * a, 6.72),
                        (0.84 * x, 1.12 - 0.26 * a, 6.25), (0.55 * x, 1.02 - 0.16 * a, 5.92 + 0.18 * a), (0.34 * x, 0.94, 5.70 + 0.30 * a)],
-                      0.20, 0.55))
-    for x in np.linspace(-0.8, 0.8, 7):
-        locks.append(([(0.25 * x - 0.1, -0.25, 7.30), (0.50 * x, 0.30, 7.44), (0.80 * x, 0.82, 7.14), (0.90 * x, 1.10 - 0.14 * abs(x), 6.70), (0.80 * x, 1.14 - 0.18 * abs(x), 6.25), (0.42 * x, 1.00, 5.86 + 0.2 * abs(x))], 0.19, 0.5))
+                      0.29, 0.55))
+    for x in np.linspace(-0.8, 0.8, 4):
+        locks.append(([(0.25 * x - 0.1, -0.25, 7.30), (0.50 * x, 0.30, 7.44), (0.80 * x, 0.82, 7.14), (0.90 * x, 1.10 - 0.14 * abs(x), 6.70), (0.80 * x, 1.14 - 0.18 * abs(x), 6.25), (0.42 * x, 1.00, 5.86 + 0.2 * abs(x))], 0.28, 0.5))
     # Fit the slimmer, higher skull
     locks = [([(x * 0.92, y, z + 0.09) for x, y, z in g], r, f) for g, r, f in locks]
     v, f = [], []
