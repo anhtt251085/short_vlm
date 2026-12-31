@@ -308,14 +308,19 @@ def wrap(text, f, width):
 
 
 def headline(text, accent):
-    """White card with the scene's headline; text shrinks until it fits three lines."""
+    """White card with the scene's headline; text shrinks until the card stays clear of the ears."""
     size = 82
     while True:
         f = font(size)
         lines = wrap(text, f, W - 220)
-        if (len(lines) <= 3 and max(f.getlength(x) for x in lines) <= W - 200) or size <= 40:
+        if (len(lines) * int(size * 1.22) <= 204 and max(f.getlength(x) for x in lines) <= W - 200) or size <= 40:
             break
         size -= 4
+    for narrow in range(W - 220, 300, -20):                 # lines of similar length, no single word left over
+        even = wrap(text, f, narrow)
+        if len(even) > len(lines) or max(f.getlength(x) for x in even) > narrow:
+            break
+        lines = even
     step = int(size * 1.22)
     w = int(max(f.getlength(x) for x in lines)) + 100
     h = step * len(lines) + 62

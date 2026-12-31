@@ -131,3 +131,11 @@ def test_failed_voice_still_gives_a_captioned_silent_video(tmp_path):
     assert not voiced and sound.max() == 0 and track[:, 0].max() == 0
     assert 8 <= times[-1] <= 10
     assert all(s["captions"] for s in scenes)
+
+
+def test_headline_stays_above_the_ears_with_even_lines():
+    long = "Quán cà phê của Minh đông khách ngày khai trương rồi vắng dần"
+    for text in ("Theo dõi Cáo nhé!", "Minh định giảm giá", "Quán cà phê của Minh đông khách…", long):
+        assert 135 + max(0, (300 - fox.headline(text, "#ffb703").height) // 2) + fox.headline(text, "#ffb703").height <= 460
+    f = fox.font(82)
+    assert fox.headline("Minh định giảm giá", "#ffb703").width < f.getlength("Minh định giảm") + 140
