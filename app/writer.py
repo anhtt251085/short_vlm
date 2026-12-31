@@ -120,7 +120,7 @@ The video shows what you say. Set the story in real places and name things peopl
 For each scene pick the place and time of day where it happens, and the pose. Change place when the story moves; a scene should not jump between places.
 
 You are also the director: the people in the story act it out while {c.name} tells it.
-- cast: everyone who is seen, at most 6, usually 1 to 3. Give each a short name as the story uses it ("Minh", "khách", "bà ngoại"), and the look, outfit, and shirt colour that fit their age, work, and part in the story. Two people should not share a look.
+- cast: everyone who is seen, at most 6, usually 1 to 3. Give each a short name as the story uses it ("Minh", "khách", "bà ngoại"; never invent a name for someone the story leaves unnamed), and the look, outfit, and shirt colour that fit their age, work, and part in the story. Two people should not share a look.
 - actors: who is in this scene (at most 3), what each one does, how they feel, and what they hold. Use names from cast. The first is the most important one.
 - then: only for a voiceover that turns after a comma ("..., but ...", "..., then ..."): what the same people do from there on. Otherwise empty.
 - Show the change in the story: feelings at the start and the end should differ. Do not give the same person the same action twice in a row.

@@ -171,7 +171,7 @@ model_lab/         3D models (Blender) and model training, a separate project
 ## Known limits
 
 - Posting has been tested only against stand-ins for YouTube and TikTok, not with real accounts.
-- The AI writer, director, and reviewer have not yet run with a real key.
+- The AI can still add small details of its own. Each AI script is compared with your story before filming and rewritten at most twice; what is left is shown under **Nothing invented**. Read that line before you approve.
 - Lip-sync is built for Vietnamese. English gets approximate mouth shapes and voices.
 - Without an AI key, people, actions, places, things, and gestures are picked from the words alone, so look them over. A thing that is not in the library is not shown.
 - People can do the 18 actions and nothing else: no cooking step by step, no dancing, no hugging. Things in their hands come from the same library of 63.
