@@ -61,6 +61,12 @@ def test_repair_makes_any_scene_possible():
     assert [(a.who, a.action, a.holds) for a in b.beats[1].visual.actors] == [("b", "stand", "")]
 
 
+def test_nobody_holds_the_sun():
+    b = Brief(hook="x", cta="x", cast=[Role(name="ông", look="grandpa", outfit="farmer")], beats=[Beat(on_screen="x", voiceover="x", visual=Visual(actors=[Act(who="ông", action="point", holds=h)])) for h in ("sun", "conical_hat", "umbrella")])
+    director.repair(b)
+    assert [x.visual.actors[0].holds for x in b.beats] == ["", "", "umbrella"]
+
+
 # ------------------------------------------------------------------ drawing
 
 def test_all_pictures_are_there():

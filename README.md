@@ -86,7 +86,7 @@ pip install faster-whisper
 
 | Variable | Purpose | Default |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | turns on the AI writer and reviewer | off |
+| `ANTHROPIC_API_KEY` | turns on the AI writer, director, and reviewer. `TLA_LLM_API_KEY` is used when this one is not set | off |
 | `BRIEF_MODEL`, `REVIEW_MODEL` | Claude models for writing and reviewing | `claude-haiku-5-5` |
 | `OWNER_PIN` | asked for when approving, posting, deleting, and connecting accounts. **Set it when AI agents or other people can reach the app** (letters and digits) | off |
 | `ALLOW_AI_APPROVAL` | `1` lets the AI reviewer approve episodes sent with `"reviewer": "ai"`. Sponsored videos always need a person | off |

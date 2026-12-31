@@ -77,9 +77,11 @@ def rewrite(eid: str, note: str, who: str, then_film: bool = False) -> Episode:
         store.change(eid, lambda e: setattr(e, "status", "script" if e.brief else "failed"))
         raise
 
+    checks = proofread(ep, f"The owner also asked for this: {note}")
+
     def fn(e: Episode):
         e.brief, e.verify, e.title, e.brief_source = ep.brief, ep.verify, ep.title, ep.brief_source
-        e.checks = review.check_script(ep)
+        e.checks = checks
         go = then_film and not blocked(e.checks)
         e.status, e.has_video, e.reviewed_by, e.review_note, e.error, e.fixes = "queued" if go else "script", False, "", "", "", 0
         e.posts = [p for p in e.posts if p.status != "waiting"]
@@ -144,6 +146,11 @@ def blocked(checks) -> bool:
     return any(not c.ok and c.level == "must" for c in checks)
 
 
+def proofread(ep: Episode, wish: str = "") -> list:
+    """The checks a script can pass before it is filmed."""
+    return review.check_script(ep) + ([review.compare(ep, wish)] if ep.brief_source == "llm" else [])
+
+
 def write_script(ep: Episode) -> None:
     text = f"{ep.title} {ep.story} {ep.context}"
     if ep.character == "auto":
@@ -151,14 +158,17 @@ def write_script(ep: Episode) -> None:
     if ep.outfit == "auto":
         ep.outfit = choose_outfit(ep.character, f"{ep.title} {ep.story}")
     writer.write(ep)
-    checks = review.check_script(ep)
-    while blocked(checks) and ep.brief_source == "llm" and ep.fixes < MOST_FIXES:      # broke a field rule: write it again
+    checks = proofread(ep)
+    while ep.brief_source == "llm" and ep.fixes < MOST_FIXES:            # broke a field rule, or made something up: write it again
+        wrong = ["This breaks a rule and must change: " + c.detail for c in checks if not c.ok and c.level == "must"] + [c.fix for c in checks if not c.ok and c.fix]
+        if not wrong:
+            break
         ep.fixes += 1
         try:
-            writer.write(ep, "This breaks a rule and must change: " + "; ".join(c.detail for c in checks if not c.ok and c.level == "must"))
+            writer.write(ep, "; ".join(wrong))
         except RuntimeError:
             break
-        checks = review.check_script(ep)
+        checks = proofread(ep)
     stop = blocked(checks)
 
     def fn(e: Episode):
@@ -204,7 +214,7 @@ def correct(ep: Episode, checks) -> bool:
     except Exception:
         log.exception("Could not correct %s; a person decides", ep.id)
         return False
-    script = review.check_script(ep)
+    script = proofread(ep)
     if blocked(script):
         return False
 

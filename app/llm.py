@@ -11,8 +11,13 @@ MODEL = os.environ.get("BRIEF_MODEL", "claude-haiku-5-5")            # writes sc
 REVIEW_MODEL = os.environ.get("REVIEW_MODEL", MODEL)                  # watches the finished video
 
 
+def key() -> str | None:
+    """The API key: ANTHROPIC_API_KEY, or the one the TLA workspace already has."""
+    return os.environ.get("ANTHROPIC_API_KEY") or (None if os.environ.get("ANTHROPIC_AUTH_TOKEN") else os.environ.get("TLA_LLM_API_KEY")) or None
+
+
 def available() -> bool:
-    return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
+    return bool(key() or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
 
 
 def ask(system: str, text: str, schema: dict, images: list[Path] = (), model: str | None = None, max_tokens: int = 16000) -> dict:
@@ -20,7 +25,7 @@ def ask(system: str, text: str, schema: dict, images: list[Path] = (), model: st
     import anthropic
     content = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.standard_b64encode(Path(p).read_bytes()).decode()}}
                for p in images]
-    reply = anthropic.Anthropic(timeout=120).messages.create(
+    reply = anthropic.Anthropic(api_key=key(), timeout=120).messages.create(
         model=model or MODEL, max_tokens=max_tokens, system=system,
         messages=[{"role": "user", "content": [*content, {"type": "text", "text": text}]}],
         output_config={"format": {"type": "json_schema", "schema": schema}})

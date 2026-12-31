@@ -7,7 +7,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 os.environ.setdefault("DATA_DIR", str(Path(__file__).resolve().parent.parent / "data-test"))
-os.environ.pop("ANTHROPIC_API_KEY", None)  # force template brief in tests
+for k in ("ANTHROPIC_API_KEY", "TLA_LLM_API_KEY"):  # tests never call the real AI
+    os.environ.pop(k, None)
 
 from app import brief as brief_agent  # noqa: E402
 from app.main import app  # noqa: E402

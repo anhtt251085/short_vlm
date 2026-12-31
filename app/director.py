@@ -262,7 +262,7 @@ def _fit(wanted, roles, place, last):
     for i, a in enumerate(acts[:MOST]):
         if i and a.action in ALONE | {"work", "sit"}:                  # one piece of furniture is enough
             a.action = "stand"
-        if a.holds and a.holds not in OBJECTS:
+        if a.holds not in OBJECTS or a.holds in TOO_BIG or (a.holds == "conical_hat" and roles[a.who.lower()].outfit == "farmer"):     # not for hands, or already on the head
             a.holds = ""
         if not a.holds:
             a.holds = AT_PLACE.get(place, {"sit": "coffee", "write": "book"}.get(a.action, "gift")) if a.action in ("sit", "work", "write") else NEEDS_THING.get(a.action, "")

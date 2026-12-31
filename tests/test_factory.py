@@ -10,7 +10,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 os.environ.setdefault("DATA_DIR", str(Path(__file__).resolve().parent.parent / "data-test"))
-os.environ.pop("ANTHROPIC_API_KEY", None)
+for k in ("ANTHROPIC_API_KEY", "TLA_LLM_API_KEY"):              # tests never call the real AI
+    os.environ.pop(k, None)
 
 from app import factory, listen, llm, publish, review, store, writer  # noqa: E402
 from app.cast import CAST, choose, choose_outfit, matches  # noqa: E402
@@ -26,7 +27,7 @@ def clean(tmp_path, monkeypatch):
     monkeypatch.setattr(store, "EPISODES", tmp_path)
     monkeypatch.setattr(publish, "FILE", tmp_path / "accounts" / "a.json")
     (tmp_path / "accounts").mkdir()
-    for k in ("OWNER_PIN", "ALLOW_AI_APPROVAL", "TIKTOK_MODE", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_API_KEY"):
+    for k in ("OWNER_PIN", "ALLOW_AI_APPROVAL", "TIKTOK_MODE", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_API_KEY", "TLA_LLM_API_KEY"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setattr(type(CAST["fox"]), "ready", lambda self, outfit="": True)
     monkeypatch.setattr(review, "check_voice", lambda ep, video: None)
@@ -190,11 +191,13 @@ def test_batch_and_bad_input():
 @pytest.fixture
 def ai(monkeypatch, quick):
     """An AI that writes a script, and a reviewer whose answers are given by the test."""
-    log = dict(notes=[], verdicts=[], voice="Lan lo vì ít khách.")
+    log = dict(notes=[], verdicts=[], added=[], voice="Lan lo vì ít khách.")
 
     def ask(system, text, schema, **_):
         if "approve" in schema["properties"]:
             return log["verdicts"].pop(0)
+        if "added" in schema["properties"]:
+            return dict(added=log["added"].pop(0) if log["added"] else [])
         log["notes"].append(text.split("note from the reviewer: ")[-1] if "note from the reviewer" in text else "")
         beat = lambda t, a: dict(on_screen="Quán của Lan", voiceover=t, pose="idle", prop="auto", place="cafe", time="auto", actors=a, then=[])
         return dict(title="Quán của Lan", hook="Ít khách?", caption="Chuyện quán", hashtags=["#kinhdoanh"], claims_to_verify=[], cast=[dict(name="Lan", look="woman", outfit="apron", colour="teal")],
@@ -221,6 +224,20 @@ def test_the_ai_corrects_its_video_before_anyone_sees_it(ai):
     ep = store.get(finished())
     assert ai["notes"] == ["", "Lan should look worried"] and ep.fixes == 1 and ep.status == "review"
     assert next(c for c in ep.checks if c.name == "AI reviewer").ok
+
+
+def test_made_up_facts_are_taken_out_before_filming(ai):
+    ai["verdicts"], ai["added"] = [GOOD], [[dict(words="Lan lo vì ít khách", why="not said")], [dict(words="words that nobody says", why="")]]
+    ep = store.get(finished())
+    assert len(ai["notes"]) == 2 and "Lan lo vì ít khách" in ai["notes"][1] and ep.status == "review"
+    assert next(c for c in ep.checks if c.name == review.FACTS).ok and not ep.fixes
+
+
+def test_ai_never_approves_a_script_with_made_up_facts(ai, monkeypatch):
+    monkeypatch.setenv("ALLOW_AI_APPROVAL", "1")
+    ai["verdicts"], ai["added"] = [GOOD], [[dict(words="Lan lo vì ít khách", why="")]] * 9
+    ep = store.get(finished(reviewer="ai"))
+    assert ep.status == "review" and not next(c for c in ep.checks if c.name == review.FACTS).ok
 
 
 def test_corrections_end_and_a_person_decides(ai):

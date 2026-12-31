@@ -125,11 +125,12 @@ You are also the director: the people in the story act it out while {c.name} tel
 - then: only for a voiceover that turns after a comma ("..., but ...", "..., then ..."): what the same people do from there on. Otherwise empty.
 - Show the change in the story: feelings at the start and the end should differ. Do not give the same person the same action twice in a row.
 - When one person speaks, another listens or reacts. "sleep", "type", and "write" need the person alone.
+- {c.name} is never in cast. When {c.name} is a person in the story ("{c.name} saw ..."), leave actors empty in that scene: {c.name} is on screen.
 - Leave actors empty when {c.name} speaks to the viewer: the lesson, and always the last scene. At least half of the scenes should have actors.
 Actions: {"; ".join(f"{k}: {v.lower()}" for k, v in ACTIONS.items())}.
 
 prop "auto" makes each thing appear at the moment it is named, which is usually best. Pick one yourself only when the scene is about a thing its words do not name.
-Facts, names, dates, prices, and numbers may come only from the story and context. List any statement a person should verify in claims_to_verify.
+Facts, names, dates, prices, and numbers may come only from the story and context. Add no new events, times, or things of your own. The context is for you: use facts from it, but do not read notes in it aloud. If a field rule below asks you to say something, say it in a few words. List any statement a person should verify in claims_to_verify.
 
 Rules for this field:
 {rules}
