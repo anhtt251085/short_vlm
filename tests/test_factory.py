@@ -1,0 +1,357 @@
+"""The production line from story to post. The platforms and the AI are stand-ins; nothing leaves this computer."""
+
+import json
+import os
+import subprocess
+from pathlib import Path
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+
+os.environ.setdefault("DATA_DIR", str(Path(__file__).resolve().parent.parent / "data-test"))
+os.environ.pop("ANTHROPIC_API_KEY", None)
+
+from app import factory, llm, publish, review, store, writer  # noqa: E402
+from app.cast import CAST, choose, choose_outfit, matches  # noqa: E402
+from app.main import app  # noqa: E402
+from app.schemas import Brief, Check, Episode, EpisodeIn, Post  # noqa: E402
+
+client = TestClient(app)
+STORY = "Chị Lan mở quán cà phê nhỏ. Tháng đầu chị lo vì ít khách. Chị ghi lại món nào bán chạy mỗi ngày. Sau đó quán đông hơn và chị rất vui."
+
+
+@pytest.fixture(autouse=True)
+def clean(tmp_path, monkeypatch):
+    monkeypatch.setattr(store, "EPISODES", tmp_path)
+    monkeypatch.setattr(publish, "FILE", tmp_path / "accounts" / "a.json")
+    (tmp_path / "accounts").mkdir()
+    for k in ("OWNER_PIN", "ALLOW_AI_APPROVAL", "TIKTOK_MODE", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setattr(type(CAST["fox"]), "ready", lambda self, outfit="": True)
+    monkeypatch.setattr(review, "check_voice", lambda ep, video: None)
+
+
+@pytest.fixture
+def quick(monkeypatch):
+    """Film a plain test picture instead of a character."""
+    def film(brief, title, lang, work, out, seconds, image, voice):
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=navy:s=1080x1920:r=5:d=6", "-f", "lavfi", "-i", "anullsrc", "-shortest", "-preset", "ultrafast", str(out)],
+                       check=True, stdin=subprocess.DEVNULL)
+        return out, True
+    monkeypatch.setattr(factory, "render_video", film)
+
+
+def finished(**more) -> str:
+    """An episode that has been filmed and checked."""
+    eid = client.post("/api/episodes", json={"story": STORY, **more}).json()["id"]
+    while factory.work_once():
+        pass
+    return eid
+
+
+def connect(platform="youtube", character="", name="Kênh thử"):
+    items = publish._read() + [dict(id=f"{platform}-1-{character or 'all'}", platform=platform, name=name, character=character, access="A", refresh="R", until=9e12)]
+    publish._write(items)
+
+
+# ------------------------------------------------------------------ the cast
+
+@pytest.mark.parametrize("story, who", [
+    ("Làm sao để khách hàng quay lại cửa hàng?", "fox"), ("Lương mười triệu mà tháng nào cũng hết, em lập ngân sách chi tiêu", "raccoon"),
+    ("Đặt mật khẩu mạnh cho điện thoại và ứng dụng", "cat"), ("Cách ghi nhớ từ vựng tiếng Anh trước kỳ thi", "rabbit"),
+    ("Truyền thống gói bánh chưng của làng và lịch sử thời xưa", "buffalo"), ("Đi bộ mười phút và giãn cơ cho đỡ đau lưng", "tiger"),
+    ("Phối đồ đi làm với một chiếc áo dài và chút son", "leopard"), ("Xin chào mọi người", "fox")])
+def test_the_story_finds_its_character(story, who):
+    assert choose(story) == who
+
+
+def test_words_are_matched_whole_and_outfit_follows_the_story():
+    assert not matches("hai bài toán", ("ai", "bà"))
+    assert choose_outfit("leopard", "Mặc gì ngày Tết") == "aodai" and choose_outfit("leopard", "Phối đồ mùa đông") == ""
+
+
+def test_every_character_is_complete():
+    assert len({c.voice for c in CAST.values()}) == len(CAST) == 7
+    for c in CAST.values():
+        assert c.rules and c.keywords and len(c.hashtags) >= 3 and len(c.cta) <= 120
+        Brief(hook="a", beats=[{"on_screen": "a"}], cta=c.cta, presenter=c.id, background=c.background, accent=c.accent)
+
+
+# ------------------------------------------------------------------ writing
+
+def test_without_ai_the_story_is_spoken_word_for_word():
+    ep = Episode(id="0" * 12, story=STORY, character="fox", outfit="")
+    writer.write(ep)
+    assert " ".join(b.voiceover for b in ep.brief.beats[:-1]) == STORY
+    assert ep.brief.beats[1].visual.pose == "worried" and ep.brief.beats[-1].voiceover == CAST["fox"].cta
+    assert ep.brief_source == "template"
+
+
+@pytest.mark.parametrize("story", ["Một câu rất dài " * 120, "Câu ngắn. " * 60, "Không có dấu chấm nào ở đây cả"])
+def test_any_story_shape_fits_the_scenes(story):
+    ep = Episode(id="0" * 12, story=story, character="cat", outfit="")
+    writer.write(ep)
+    assert 2 <= len(ep.brief.beats) <= 8 and all(len(b.on_screen) <= 60 for b in ep.brief.beats)
+    if len(story) < 2000:
+        assert " ".join(b.voiceover for b in ep.brief.beats[:-1]).split() == story.split()
+
+
+def test_ai_writer_gets_the_persona_and_rules(monkeypatch):
+    seen = {}
+
+    def ask(system, text, schema, **_):
+        seen.update(system=system, text=text)
+        return dict(title="Quán của Lan", hook="Ít khách?", caption="Chuyện quán nhỏ", hashtags=["quán nhỏ", "#kinhdoanh"], claims_to_verify=["Quán đông hơn"],
+                    beats=[dict(on_screen="Ít khách", voiceover="Lan lo vì ít khách.", pose="worried", prop="customer"), dict(on_screen="Theo dõi", voiceover="Theo dõi nhé!", pose="celebrate", prop="none")])
+    monkeypatch.setattr(llm, "available", lambda: True)
+    monkeypatch.setattr(llm, "ask", ask)
+    ep = Episode(id="0" * 12, story=STORY, context="Vốn 50 triệu", character="raccoon", outfit="")
+    writer.write(ep)
+    assert ep.brief_source == "llm" and ep.verify == ["Quán đông hơn"] and ep.brief.hashtags == ["#quánnhỏ", "#kinhdoanh"]
+    assert CAST["raccoon"].rules[0] in seen["system"] and "Vốn 50 triệu" in seen["text"]
+    assert ep.brief.presenter == "raccoon" and ep.brief.background == CAST["raccoon"].background
+
+
+# ------------------------------------------------------------------ the line
+
+def test_story_to_approved_video(quick):
+    eid = finished(created_by="agent-7")
+    ep = client.get(f"/api/episodes/{eid}").json()
+    assert ep["status"] == "review" and ep["character"] == "fox" and ep["has_video"]
+    assert client.get(f"/api/episodes/{eid}/video").headers["content-type"] == "video/mp4"
+    assert client.post(f"/api/episodes/{eid}/post", json={"platform": "youtube"}).status_code == 409       # not approved yet
+    assert client.post(f"/api/episodes/{eid}/approve", json={"who": "owner"}).json()["status"] == "approved"
+    assert "AI" in ep["post_text"] and "#kinhdoanh" in ep["post_text"]
+
+
+def test_real_character_video_goes_through(monkeypatch):
+    eid = finished(use_voice=False, target_seconds=10, story="Quán nhỏ vắng khách. Hãy hỏi khách vì sao họ quay lại.")
+    ep = client.get(f"/api/episodes/{eid}").json()
+    assert ep["status"] == "review", ep["error"]
+    assert all(c["ok"] for c in ep["checks"]), ep["checks"]
+
+
+def test_script_can_be_read_first_and_editing_removes_approval(quick):
+    eid = finished(check_script_first=True)
+    ep = client.get(f"/api/episodes/{eid}").json()
+    assert ep["status"] == "script" and not ep["has_video"]
+    client.post(f"/api/episodes/{eid}/film", json={})
+    factory.work_once()
+    client.post(f"/api/episodes/{eid}/approve", json={})
+    brief = {**ep["brief"], "hook": "Mới"}
+    ep = client.put(f"/api/episodes/{eid}/script", json={"brief": brief}).json()
+    assert ep["status"] == "script" and not ep["has_video"] and not ep["reviewed_by"]
+    assert client.post(f"/api/episodes/{eid}/approve", json={}).status_code == 409
+
+
+def test_field_rules_stop_the_line_before_filming():
+    eid = finished(character="raccoon", story="Bạn nên mua bitcoin ngay hôm nay. Khoản này bao lời.")
+    ep = client.get(f"/api/episodes/{eid}").json()
+    assert ep["status"] == "script"
+    bad = next(c for c in ep["checks"] if c["name"] == "Field rules")
+    assert not bad["ok"] and "bitcoin" in bad["detail"]
+
+
+def test_a_failure_is_shown_and_can_be_tried_again(monkeypatch, quick):
+    good = factory.render_video
+    monkeypatch.setattr(factory, "render_video", lambda *a: (_ for _ in ()).throw(RuntimeError("ffmpeg failed")))
+    eid = finished()
+    assert client.get(f"/api/episodes/{eid}").json()["error"] == "ffmpeg failed"
+    monkeypatch.setattr(factory, "render_video", good)
+    client.post(f"/api/episodes/{eid}/film", json={})
+    factory.work_once()
+    assert store.get(eid).status == "review"
+
+
+def test_restart_films_again_but_never_posts_twice(quick):
+    eid = finished()
+    store.change(eid, lambda e: setattr(e, "posts", [Post(platform="youtube", status="sending")]))
+    other = client.post("/api/episodes", json={"story": STORY}).json()["id"]
+    store.change(other, lambda e: setattr(e, "status", "rendering"))
+    factory.recover()
+    assert store.get(eid).posts[0].status == "unknown" and store.get(other).status == "queued"
+
+
+def test_batch_and_bad_input():
+    assert len(client.post("/api/episodes/batch", json=[{"story": STORY}] * 3).json()) == 3
+    assert client.post("/api/episodes", json={"story": STORY, "character": "wolf"}).status_code == 422
+    assert client.post("/api/episodes", json={"story": STORY, "character": "fox", "outfit": "aodai"}).status_code == 422
+    assert client.get("/api/episodes/..%2Fx").status_code == 404 and client.get("/api/episodes/zzz").status_code == 404
+
+
+# ------------------------------------------------------------------ checks and approval
+
+def test_new_numbers_and_missing_sources_are_pointed_out():
+    ep = Episode(id="0" * 12, story="Thành cổ xây năm 1805 ở quê tôi.", character="buffalo", outfit="")
+    writer.write(ep)
+    ep.brief_source = "user"
+    ep.brief.beats[0].voiceover += " Có 300 lính canh."
+    found = {c.name: c for c in review.check_script(ep)}
+    assert "300" in found["Numbers come from the story"].detail and "1805" not in found["Numbers come from the story"].detail
+    assert not found["Sources"].ok
+
+
+def test_listening_check_names_the_missed_words():
+    share, missed = review.compare("xin chào các bạn hôm nay trời đẹp", "Xin chào các bạn, hôm nay trời rất đẹp!")
+    assert missed == ["rất"] and share == pytest.approx(8 / 9)
+    assert review.compare("", "một hai")[0] == 0
+
+
+def test_ai_approves_only_when_the_owner_allows_it(monkeypatch):
+    ep = Episode(id="0" * 12, story=STORY, reviewer="ai", checks=[Check(name="AI reviewer", ok=True), Check(name="Has sound", ok=True)])
+    assert not review.ai_may_approve(ep)
+    monkeypatch.setenv("ALLOW_AI_APPROVAL", "1")
+    assert review.ai_may_approve(ep)
+    for change in (dict(reviewer="human"), dict(sponsored=True), dict(checks=[Check(name="Has sound", ok=True)]), dict(checks=ep.checks + [Check(name="Field rules", ok=False)])):
+        assert not review.ai_may_approve(ep.model_copy(update=change))
+
+
+def test_owner_pin_guards_approval_and_accounts(monkeypatch, quick):
+    eid = finished()
+    monkeypatch.setenv("OWNER_PIN", "2468")
+    for method, path in (("post", f"/episodes/{eid}/approve"), ("post", f"/episodes/{eid}/post"), ("post", "/connect/youtube"), ("delete", f"/episodes/{eid}")):
+        assert client.request(method, "/api" + path, json={"platform": "youtube"}).status_code == 401
+    assert client.post(f"/api/episodes/{eid}/approve", json={}, headers={"X-Owner-Pin": "2468"}).status_code == 200
+
+
+def test_post_text_carries_notes_and_disclosures():
+    ep = Episode(id="0" * 12, story=STORY, character="raccoon", outfit="", sponsored=True, sources=["Sách A"])
+    writer.write(ep)
+    text = review.post_text(ep)
+    assert "không phải lời khuyên đầu tư" in text and "hợp tác quảng cáo" in text and "AI" in text and "Sách A" in text
+
+
+# ------------------------------------------------------------------ posting
+
+def platform(monkeypatch, answer):
+    calls = []
+
+    def handle(request):
+        request.read()
+        calls.append(request)
+        return answer(request, len(calls))
+    monkeypatch.setattr(publish, "http", lambda: httpx.Client(transport=httpx.MockTransport(handle)))
+    monkeypatch.setattr(publish.time, "sleep", lambda s: None)
+    return calls
+
+
+def approved(platform_name, **more):
+    eid = finished()
+    client.post(f"/api/episodes/{eid}/approve", json={})
+    r = client.post(f"/api/episodes/{eid}/post", json={"platform": platform_name, **more})
+    assert r.status_code == 200, r.text
+    return eid
+
+
+def test_youtube_upload_resumes_after_a_broken_connection(monkeypatch, quick):
+    connect()
+
+    def answer(q, n):
+        if n == 1:
+            return httpx.Response(200, headers={"location": "https://up.example/s"})
+        if n == 2:
+            raise httpx.WriteError("broken")
+        if n == 3:
+            return httpx.Response(308, headers={"range": "bytes=0-99"})
+        return httpx.Response(201, json={"id": "abc"})
+    calls = platform(monkeypatch, answer)
+    eid = approved("youtube", privacy="unlisted")
+    factory.post_once(); factory.post_once()
+    p = store.get(eid).posts[0]
+    assert (p.status, p.url) == ("posted", "https://www.youtube.com/shorts/abc") and len(calls) == 4
+    body = json.loads(calls[0].content)
+    assert body["status"]["privacyStatus"] == "unlisted" and body["snippet"]["categoryId"] == "27"
+    size = store.video(eid).stat().st_size
+    assert calls[3].headers["content-range"] == f"bytes 100-{size - 1}/{size}" and len(calls[3].content) == size - 100
+
+
+def test_unclear_result_is_not_sent_again(monkeypatch, quick):
+    connect()
+    calls = platform(monkeypatch, lambda q, n: httpx.Response(200, headers={"location": "https://up.example/s"}) if n == 1 else httpx.Response(503))
+    eid = approved("youtube")
+    factory.post_once()
+    n = len(calls)
+    factory.post_once()
+    assert store.get(eid).posts[0].status == "unknown" and len(calls) == n
+    assert client.post(f"/api/episodes/{eid}/post", json={"platform": "youtube"}).status_code == 409
+
+
+def test_tiktok_inbox_then_followed_up(monkeypatch, quick):
+    connect("tiktok")
+
+    def answer(q, n):
+        ok = {"error": {"code": "ok"}}
+        if q.url.path.endswith("/inbox/video/init/"):
+            return httpx.Response(200, json={**ok, "data": {"publish_id": "p1", "upload_url": "https://up.example/t"}})
+        if q.method == "PUT":
+            return httpx.Response(201)
+        return httpx.Response(200, json={**ok, "data": {"status": "SEND_TO_USER_INBOX"}})
+    calls = platform(monkeypatch, answer)
+    eid = approved("tiktok")
+    factory.post_once()
+    assert store.get(eid).posts[0].status == "processing"
+    factory.post_once()
+    assert store.get(eid).posts[0].status == "in_inbox"
+    info = json.loads(calls[0].content)["source_info"]
+    assert info["video_size"] == info["chunk_size"] == len(calls[1].content) and info["total_chunk_count"] == 1
+
+
+def test_tiktok_direct_labels_ai_and_respects_the_account(monkeypatch, quick):
+    monkeypatch.setenv("TIKTOK_MODE", "direct")
+    connect("tiktok")
+
+    def answer(q, n):
+        ok = {"error": {"code": "ok"}}
+        if "creator_info" in q.url.path:
+            return httpx.Response(200, json={**ok, "data": {"privacy_level_options": ["SELF_ONLY"], "creator_nickname": "T", "duet_disabled": True}})
+        if q.method == "PUT":
+            return httpx.Response(201)
+        return httpx.Response(200, json={**ok, "data": {"publish_id": "p1", "upload_url": "https://up.example/t"}})
+    calls = platform(monkeypatch, answer)
+    eid = approved("tiktok", privacy="public")
+    factory.post_once()
+    p = store.get(eid).posts[0]
+    assert p.status == "failed" and "SELF_ONLY" in p.error and len(calls) == 1
+    client.post(f"/api/episodes/{eid}/post", json={"platform": "tiktok", "privacy": "private"})
+    factory.post_once()
+    info = json.loads(calls[2].content)["post_info"]
+    assert info["is_aigc"] is True and info["privacy_level"] == "SELF_ONLY" and info["disable_duet"] is True
+
+
+def test_scheduled_posts_wait_and_withdrawn_ones_stay_home(monkeypatch, quick):
+    connect()
+    calls = platform(monkeypatch, lambda q, n: httpx.Response(500))
+    eid = approved("youtube", at="2099-01-01T08:00:00+07:00")
+    factory.post_once()
+    assert not calls and store.get(eid).posts[0].at == "2099-01-01T01:00:00+00:00"
+    store.change(eid, lambda e: setattr(e.posts[0], "at", None))
+    client.post(f"/api/episodes/{eid}/reject", json={"note": "không"})
+    factory.post_once()
+    assert not calls and not store.get(eid).posts
+
+
+def test_characters_can_have_their_own_channel():
+    connect(name="Chung"); connect(character="cat", name="Kênh của Mực")
+    assert publish.account_for("youtube", "cat")["name"] == "Kênh của Mực" and publish.account_for("youtube", "fox")["name"] == "Chung"
+    assert publish.account_for("tiktok", "fox") is None
+    assert "access" not in json.dumps(client.get("/api/status").json()["accounts"])
+
+
+def test_sign_in_checks_the_state_and_keeps_tokens_private(monkeypatch):
+    monkeypatch.setenv("TIKTOK_CLIENT_KEY", "k"); monkeypatch.setenv("TIKTOK_CLIENT_SECRET", "s")
+    platform(monkeypatch, lambda q, n: httpx.Response(200, json={"access_token": "A1", "refresh_token": "R1", "expires_in": 7200, "open_id": "u"} if "token" in q.url.path
+                                                      else {"data": {"user": {"display_name": "Kênh"}}}))
+    url = httpx.URL(client.post("/api/connect/tiktok").json()["url"])
+    assert url.params["scope"] == "user.info.basic,video.upload" and len(url.params["code_challenge"]) == 64
+    assert client.get("/api/connect/tiktok/callback", params={"state": "wrong", "code": "c"}).status_code == 400
+    assert client.get("/api/connect/tiktok/callback", params={"state": url.params["state"], "code": "c"}, follow_redirects=False).status_code == 303
+    assert publish.accounts()[0]["name"] == "Kênh" and oct(publish.FILE.stat().st_mode)[-3:] == "600"
+    assert client.get("/api/connect/tiktok/callback", params={"state": url.params["state"], "code": "c"}).status_code == 400      # used once
+
+
+def test_expired_token_is_renewed_and_replaced(monkeypatch):
+    connect("tiktok")
+    items = publish._read(); items[0]["until"] = 0; publish._write(items)
+    platform(monkeypatch, lambda q, n: httpx.Response(200, json={"access_token": "A2", "refresh_token": "R2", "expires_in": 7200}))
+    assert publish._access(items[0]) == "A2" and publish._read()[0]["refresh"] == "R2"

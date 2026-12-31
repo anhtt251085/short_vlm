@@ -3,181 +3,243 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Short Video Studio</title>
+<title>Short Video Factory</title>
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --text:#1d2433; --muted:#6b7280; --accent:#2563eb; --bad:#b91c1c; --ok:#15803d; }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --bg:#0f1420; --card:#171e2e; --text:#e6e9f2; --muted:#9aa3b5; --accent:#60a5fa; --bad:#f87171; --ok:#4ade80; }
-  }
-  :root[data-theme="dark"] { --bg:#0f1420; --card:#171e2e; --text:#e6e9f2; --muted:#9aa3b5; --accent:#60a5fa; --bad:#f87171; --ok:#4ade80; }
+  :root { --bg:#f4f2ee; --card:#fff; --text:#1e2230; --muted:#686d7c; --line:#dcd8d0; --accent:#1f5f5b; --on:#fff; --bad:#b3261e; --warn:#8a5300; --ok:#1c6b3c; --soft:#ece8e0; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14161c; --card:#1e212a; --text:#eceae5; --muted:#a3a7b3; --line:#363a46; --accent:#7fd0c8; --on:#10201f; --bad:#ff8f86; --warn:#f2b45c; --ok:#7fd69c; --soft:#292d38; } }
+  * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
-  main { max-width: 980px; margin: 0 auto; padding: 16px; display:grid; gap:16px; grid-template-columns: 1fr; }
-  @media (min-width: 800px) { main { grid-template-columns: 1fr 1fr; } }
-  section { background:var(--card); border-radius:12px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
-  h1 { font-size:20px; margin:8px 16px 0; }
-  h2 { font-size:16px; margin:0 0 12px; }
-  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
-  input, select, textarea { width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #d0d5dd; border-radius:8px; font:inherit; background:transparent; color:var(--text); }
-  textarea { min-height:70px; }
-  button { margin-top:12px; padding:9px 14px; border:0; border-radius:8px; background:var(--accent); color:#fff; font:inherit; cursor:pointer; }
-  button.secondary { background:transparent; color:var(--accent); border:1px solid var(--accent); }
-  button:disabled { opacity:.5; cursor:wait; }
-  .row { display:flex; gap:8px; flex-wrap:wrap; }
-  .row > * { flex:1; }
-  .muted { color:var(--muted); font-size:13px; }
-  .beat { border:1px dashed #d0d5dd; border-radius:8px; padding:8px; margin-top:8px; }
-  .flag { color:var(--bad); font-size:13px; }
-  .check-ok { color:var(--ok); } .check-bad { color:var(--bad); }
-  video { width:100%; max-width:320px; border-radius:10px; background:#000; display:block; margin-top:8px; }
-  pre { white-space:pre-wrap; background:rgba(127,127,127,.12); padding:10px; border-radius:8px; font-size:13px; }
-  #msg { margin:0 16px; color:var(--muted); min-height:20px; }
+  header { display:flex; flex-wrap:wrap; gap:6px 18px; align-items:baseline; padding:16px 20px 0; max-width:1240px; margin:auto; }
+  h1 { font-size:21px; margin:0; } h2 { font-size:16px; margin:0 0 10px; } h3 { font-size:14px; margin:18px 0 6px; }
+  a { color:var(--accent); } .muted { color:var(--muted); font-size:13px; }
+  main { max-width:1240px; margin:auto; padding:14px 20px 60px; display:grid; gap:16px; grid-template-columns:minmax(0,1fr); }
+  @media (min-width:960px) { main { grid-template-columns:minmax(0,5fr) minmax(0,6fr); } #cast { grid-column:1/-1; } }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; min-width:0; }
+  #people { display:grid; grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); gap:10px; }
+  .who { border:2px solid var(--line); border-radius:12px; padding:0 0 8px; background:none; color:inherit; font:inherit; text-align:center; cursor:pointer; overflow:hidden; margin:0; }
+  .who[aria-pressed=true] { border-color:var(--accent); background:var(--soft); }
+  .who:disabled { opacity:.45; cursor:default; }
+  .who img, .who .none { display:block; width:100%; aspect-ratio:1; object-fit:cover; }
+  .who .none { display:grid; place-items:center; font-size:13px; color:#fff; }
+  .who b { display:block; margin-top:6px; } .who span { display:block; font-size:12px; line-height:1.3; color:var(--muted); padding:0 6px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; } label.in { display:flex; gap:8px; align-items:flex-start; color:var(--text); }
+  input, select, textarea { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; background:var(--card); color:var(--text); }
+  input[type=checkbox] { width:auto; margin-top:4px; } textarea { min-height:70px; resize:vertical; }
+  button { margin-top:10px; padding:9px 14px; border:1px solid var(--accent); border-radius:8px; background:var(--accent); color:var(--on); font:inherit; cursor:pointer; }
+  button.quiet { background:none; color:var(--accent); } button.no { background:none; color:var(--bad); border-color:var(--bad); } button:disabled { opacity:.5; cursor:default; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; } .row > div { flex:1 1 130px; }
+  .item { display:flex; gap:10px; width:100%; text-align:left; margin:0; padding:9px 8px; border:0; border-top:1px solid var(--line); border-radius:0; background:none; color:inherit; align-items:center; }
+  .item[aria-current=true] { background:var(--soft); } .item img { width:38px; height:38px; border-radius:50%; flex:none; } .item div { min-width:0; flex:1; }
+  .item b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; }
+  .tag { font-size:12px; padding:2px 8px; border-radius:99px; background:var(--soft); white-space:nowrap; } .tag.do { background:var(--accent); color:var(--on); } .tag.bad { color:var(--bad); }
+  #filters { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; } #filters button { margin:0; padding:4px 11px; border-radius:99px; font-size:13px; }
+  video { width:100%; max-width:300px; border-radius:12px; background:#000; display:block; }
+  .film { display:flex; gap:18px; flex-wrap:wrap; } .film > div { flex:1 1 220px; min-width:0; }
+  ul.checks { list-style:none; margin:0; padding:0; font-size:14px; } ul.checks li { padding:5px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); } .look { color:var(--warn); }
+  .beat { border-left:3px solid var(--line); padding:2px 0 6px 12px; margin-top:12px; }
+  pre { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--soft); padding:10px; border-radius:8px; font:13px/1.5 inherit; font-family:inherit; margin:6px 0; }
+  #msg { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:var(--text); color:var(--bg); padding:10px 16px; border-radius:10px; max-width:90vw; } #msg:empty { display:none; }
+  details { margin-top:14px; } summary { cursor:pointer; }
 </style>
 </head>
 <body>
-<h1>Short Video Studio</h1>
-<div id="msg"></div>
+<header><h1>Short Video Factory</h1><span class="muted" id="state"></span><a href="/studio" class="muted">Product video studio</a></header>
 <main>
-  <section>
-    <h2>1. Product</h2>
-    <label>Product or topic name</label>
-    <input id="name" placeholder="e.g. Bamboo phone stand">
-    <label>Description (features, benefits, one per sentence)</label>
-    <textarea id="desc" placeholder="Foldable, fits all phones. Lightweight and sturdy. Great for video calls."></textarea>
+  <section id="cast">
+    <h2>Who tells it?</h2>
+    <div id="people"></div>
+    <p class="muted" id="about" style="margin:10px 0 0">Pick a character, or leave it open and the story decides.</p>
+  </section>
+
+  <section id="new">
+    <h2>New story</h2>
+    <label for="story">Story</label>
+    <textarea id="story" rows="6" maxlength="4000" placeholder="What happens, to whom, and what they learn. Without an AI key it is spoken word for word."></textarea>
+    <p class="muted" id="guess" style="margin:2px 0 0"></p>
+    <label for="context">Context: facts, prices, dates, who it is for</label>
+    <textarea id="context" maxlength="6000"></textarea>
+    <label for="sources">Sources, one per line</label>
+    <textarea id="sources" style="min-height:44px"></textarea>
     <div class="row">
-      <div><label>Language</label>
-        <select id="lang"><option value="vi">Vietnamese</option><option value="en">English</option></select></div>
-      <div><label>Length (seconds)</label><input id="secs" type="number" value="20" min="5" max="60"></div>
+      <div><label for="lang">Language</label><select id="lang"><option value="vi">Vietnamese</option><option value="en">English</option></select></div>
+      <div><label for="secs">Length (seconds)</label><input id="secs" type="number" min="10" max="60" value="30"></div>
+      <div id="wear" hidden><label for="outfit">Outfit</label><select id="outfit"></select></div>
     </div>
-    <label>Tone</label>
-    <input id="tone" value="friendly">
-    <label><input id="voice" type="checkbox" checked style="width:auto"> Add voiceover (needs internet)</label>
-    <label>Product photo (optional, JPEG/PNG/WebP)</label>
-    <input id="img" type="file" accept="image/*">
-    <button id="create">Create project</button>
-    <p class="muted" id="pid"></p>
+    <label class="in"><input id="stopfirst" type="checkbox"> Let me read the script before filming</label>
+    <label class="in"><input id="sponsored" type="checkbox"> Paid partnership or gifted product</label>
+    <button id="send">Make the video</button>
+    <button id="ideas" class="quiet" hidden>Suggest stories</button>
+    <div id="ideabox"></div>
   </section>
 
   <section>
-    <h2>2. Brief (review before rendering)</h2>
-    <div class="row">
-      <button id="gen" class="secondary" disabled>Generate brief</button>
-      <button id="save" class="secondary" disabled>Save edits</button>
-    </div>
-    <p class="muted" id="src"></p>
-    <div id="flags" class="flag"></div>
-    <div id="brief"></div>
+    <h2>Episodes</h2>
+    <div id="filters"></div>
+    <div id="list"></div>
   </section>
 
-  <section>
-    <h2>3. Render and check</h2>
-    <button id="render" disabled>Render video</button>
-    <div id="qa"></div>
-    <video id="player" controls playsinline></video>
-    <a id="dl" class="muted" href="#" hidden>Download MP4</a>
-  </section>
+  <section id="one" style="grid-column:1/-1" hidden></section>
 
-  <section>
-    <h2>4. Post text (copy and post yourself)</h2>
-    <button id="post" class="secondary" disabled>Generate caption</button>
-    <pre id="posttext"></pre>
+  <section id="accounts" style="grid-column:1/-1">
+    <h2>Accounts</h2>
+    <div id="acc"></div>
   </section>
 </main>
+<div id="msg" role="status"></div>
 
 <script>
-let pid = null, brief = null;
-const POSES = { idle:'Explaining', thinking:'Thinking', pointing:'Presenting', happy:'Happy', worried:'Worried', celebrate:'Celebrating' };
-const PROPS = { none:'Nothing', lightbulb:'Light bulb', chart_up:'Rising chart', checklist:'Checklist', coins:'Coins', phone:'Phone', question:'Question mark', cart:'Shopping cart', clock:'Clock', customer:'Customers', trophy:'Trophy' };
-const options = (all, now) => Object.entries(all).map(([k, v]) => `<option value="${k}" ${k === now ? 'selected' : ''}>${v}</option>`).join('');
 const $ = id => document.getElementById(id);
-const msg = t => $('msg').textContent = t;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const POSES = { idle:'Explaining', thinking:'Thinking', pointing:'Presenting', happy:'Happy', worried:'Worried', celebrate:'Celebrating' };
+const PROPS = { none:'Nothing', lightbulb:'Light bulb', chart_up:'Rising chart', checklist:'Checklist', coins:'Coins', phone:'Phone', question:'Question mark', cart:'Shopping cart', clock:'Clock', customer:'People', trophy:'Trophy' };
+const NAMES = { writing:'Writing', script:'Read the script', queued:'Waiting to film', rendering:'Filming', checking:'Checking', review:'Watch and decide', approved:'Approved', rejected:'Rejected', failed:'Failed' };
+const POSTS = { waiting:'planned', sending:'sending', processing:'TikTok is processing it', in_inbox:'waiting in your TikTok app', posted:'posted', failed:'failed', unknown:'not sure, please look' };
+const GROUPS = { all:'All', you:'Needs you', work:'In production', approved:'Approved', stopped:'Stopped' };
+const group = e => ['script','review'].includes(e.status) ? 'you' : ['writing','queued','rendering','checking'].includes(e.status) ? 'work' : e.status === 'approved' ? 'approved' : 'stopped';
+const pick = (all, now) => Object.entries(all).map(([k, v]) => `<option value="${k}" ${k === now ? 'selected' : ''}>${esc(v)}</option>`).join('');
+let cast = {}, who = 'auto', all = [], filter = 'all', open = null, shown = '', st = { accounts: [], keys: {} }, timer;
 
-async function api(path, opts = {}) {
-  const r = await fetch(path, opts);
-  if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.detail || r.statusText); }
+function say(t) { $('msg').textContent = t; clearTimeout(timer); timer = setTimeout(() => $('msg').textContent = '', 6000); }
+async function api(path, method = 'GET', body, again) {
+  const pin = sessionStorage.getItem('pin') || '';
+  const r = await fetch('/api' + path, { method, headers: { ...(body !== undefined && { 'Content-Type': 'application/json' }), ...(pin && { 'X-Owner-Pin': encodeURIComponent(pin) === pin ? pin : '' }) }, body: body === undefined ? undefined : JSON.stringify(body) });
+  if (r.status === 401 && !again) {
+    const p = prompt('Owner PIN'); if (p) { sessionStorage.setItem('pin', p); return api(path, method, body, true); }
+  }
+  if (r.status === 401) sessionStorage.removeItem('pin');
+  if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(Array.isArray(e.detail) ? e.detail.map(d => d.msg).join('; ') : e.detail || r.statusText); }
   return r.json();
 }
+const act = fn => async ev => { const b = ev.currentTarget; b.disabled = true; try { await fn(b); } catch (e) { say(e.message); } finally { b.disabled = false; } };
+const face = id => cast[id]?.ready ? `<img src="/api/characters/${id}/portrait" alt="">` : '';
 
-function setEnabled(on) { ['gen','save','render','post'].forEach(i => $(i).disabled = !on); }
-
-function renderBrief() {
-  if (!brief) { $('brief').innerHTML = ''; return; }
-  $('src').textContent = 'Source: ' + (window.briefSource || '');
-  $('flags').textContent = (brief.claims_flags || []).length ? 'Risky claims found: ' + brief.claims_flags.join(', ') + '. Edit before posting.' : '';
-  $('brief').innerHTML = `
-    <label>Presenter</label><select id="presenter">${options({ fox: 'The Fox (3D, talks)', simple: 'Simple drawn character' }, brief.presenter)}</select>
-    <label>Hook</label><input id="hook" value="${esc(brief.hook)}">
-    <div id="beats"></div>
-    <label>Call to action</label><input id="cta" value="${esc(brief.cta)}">
-    <label>Caption</label><textarea id="caption">${esc(brief.caption)}</textarea>
-    <label>Hashtags (space separated)</label><input id="tags" value="${esc((brief.hashtags||[]).join(' '))}">
-    <div class="row"><div><label>Background (hex)</label><input id="bg" value="${esc(brief.background)}"></div>
-    <div><label>Accent (hex)</label><input id="accent" value="${esc(brief.accent)}"></div></div>
-    <label><input id="ai" type="checkbox" ${brief.ai_disclosure ? 'checked' : ''} style="width:auto"> Add AI-assistance disclosure</label>`;
-  $('beats').innerHTML = brief.beats.map((b, i) => `
-    <div class="beat"><label>Beat ${i+1}: on-screen text</label><input class="on" value="${esc(b.on_screen)}">
-    <label>Voiceover</label><input class="vo" value="${esc(b.voiceover)}">
-    <div class="row"><div><label>Pose</label><select class="pose">${options(POSES, b.visual?.pose)}</select></div>
-    <div><label>Object shown</label><select class="prop">${options(PROPS, b.visual?.prop)}</select></div></div></div>`).join('');
+function people() {
+  $('people').innerHTML = Object.values(cast).map(c => `<button class="who" data-id="${c.id}" aria-pressed="${who === c.id}" ${c.ready ? '' : 'disabled'}>
+    ${c.ready ? `<img src="/api/characters/${c.id}/portrait" alt="">` : `<div class="none" style="background:${c.colour}">Pictures not ready</div>`}<b>${esc(c.name)}</b><span>${esc(c.domain)}</span></button>`).join('');
+  document.querySelectorAll('.who').forEach(b => b.onclick = () => { who = who === b.dataset.id ? 'auto' : b.dataset.id; people(); });
+  const c = cast[who];
+  $('about').textContent = c ? `${c.name}: ${c.rules.join(' ') || c.domain}` : 'Pick a character, or leave it open and the story decides.';
+  $('wear').hidden = !c?.outfits.length;
+  if (c) $('outfit').innerHTML = '<option value="auto">The story decides</option><option value="">Usual clothes</option>' + c.outfits.map(o => `<option value="${o.id}" ${o.ready ? '' : 'disabled'}>${esc(o.name)}</option>`).join('');
+  $('ideas').hidden = !(c && st.ai);
 }
 
-function readBrief() {
-  const beats = [...document.querySelectorAll('.beat')].map(el => ({
-    on_screen: el.querySelector('.on').value.trim(), voiceover: el.querySelector('.vo').value.trim(),
-    visual: { pose: el.querySelector('.pose').value, prop: el.querySelector('.prop').value } }));
-  return {
-    story: brief.story, character: brief.character, presenter: $('presenter').value,
-    hook: $('hook').value.trim(), beats, cta: $('cta').value.trim(), caption: $('caption').value.trim(),
-    hashtags: $('tags').value.split(/\s+/).filter(Boolean), background: $('bg').value.trim(),
-    accent: $('accent').value.trim(), ai_disclosure: $('ai').checked, claims_flags: [],
-  };
+let wait;
+$('story').oninput = () => { clearTimeout(wait); wait = setTimeout(async () => {
+  const t = $('story').value.trim();
+  if (who !== 'auto' || t.length < 10) { $('guess').textContent = ''; return; }
+  const g = await api('/suggest?text=' + encodeURIComponent(t)).catch(() => null);
+  if (g) $('guess').textContent = `Sounds like a story for ${cast[g.character].name} (${cast[g.character].domain.toLowerCase()}).`;
+}, 500); };
+
+$('send').onclick = act(async () => {
+  const ep = await api('/episodes', 'POST', { story: $('story').value.trim(), context: $('context').value.trim(), sources: $('sources').value.split('\n').map(s => s.trim()).filter(Boolean),
+    character: who, outfit: who === 'auto' ? 'auto' : cast[who].outfits.length ? $('outfit').value : '', language: $('lang').value, target_seconds: +$('secs').value,
+    check_script_first: $('stopfirst').checked, sponsored: $('sponsored').checked });
+  ['story','context','sources'].forEach(i => $(i).value = ''); $('guess').textContent = ''; $('sponsored').checked = false;
+  say('Story received.'); open = ep.id; filter = 'all'; await refresh();
+});
+
+$('ideas').onclick = act(async () => {
+  say('Thinking of stories…');
+  const list = await api('/ideas', 'POST', { character: who, theme: $('context').value.trim().slice(0, 300), count: 5, language: $('lang').value });
+  $('ideabox').innerHTML = list.map((s, i) => `<div class="beat"><b>${esc(s.title)}</b><p style="margin:4px 0">${esc(s.story)}</p><p class="muted" style="margin:0">Check: ${esc(s.context)}</p><button class="quiet" data-i="${i}">Use this story</button></div>`).join('');
+  $('ideabox').querySelectorAll('button').forEach(b => b.onclick = () => { $('story').value = list[b.dataset.i].story; $('context').value = list[b.dataset.i].context; $('story').focus(); });
+});
+
+function draw() {
+  const n = g => g === 'all' ? all.length : all.filter(e => group(e) === g).length;
+  $('filters').innerHTML = Object.entries(GROUPS).map(([k, v]) => `<button class="${filter === k ? '' : 'quiet'}" data-f="${k}">${v} ${n(k)}</button>`).join('');
+  $('filters').querySelectorAll('button').forEach(b => b.onclick = () => { filter = b.dataset.f; draw(); });
+  const some = all.filter(e => filter === 'all' || group(e) === filter);
+  $('list').innerHTML = some.map(e => {
+    const p = e.posts.map(x => `${x.platform === 'youtube' ? 'YouTube' : 'TikTok'}: ${POSTS[x.status]}`).join(', ');
+    return `<button class="item" data-id="${e.id}" aria-current="${open === e.id}">${face(e.character)}<div><b>${esc(e.title || e.story)}</b><span class="muted">${esc(cast[e.character]?.name || 'Choosing a character')}${e.seconds ? ` · ${Math.round(e.seconds)} s` : ''}${p ? ' · ' + p : ''}</span></div>
+      <span class="tag ${group(e) === 'you' ? 'do' : e.status === 'failed' ? 'bad' : ''}">${NAMES[e.status]}</span></button>`; }).join('') || '<p class="muted">Nothing here yet.</p>';
+  $('list').querySelectorAll('.item').forEach(b => b.onclick = async () => { open = b.dataset.id; shown = ''; draw(); await detail(); $('one').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 }
 
-async function setBrief(p) {
-  brief = p.brief; window.briefSource = { llm: 'AI model', template: 'template (no AI key set)', user: 'your edits' }[p.brief_source] || '';
-  renderBrief();
+async function detail() {
+  const box = $('one');
+  if (!open) { box.hidden = true; return; }
+  let e; try { e = await api('/episodes/' + open); } catch { open = null; box.hidden = true; return; }
+  if (open !== e.id) return;
+  const mark = e.id + e.updated_at;
+  if (mark === shown) return;                       // unchanged: keep what is being typed
+  shown = mark; box.hidden = false;
+  const c = cast[e.character], b = e.brief, canEdit = b && ['script','review','approved','rejected','failed'].includes(e.status);
+  const checks = e.checks.map(k => `<li><b class="${k.ok ? 'ok' : k.level === 'must' ? 'bad' : 'look'}">${k.ok ? 'Fine' : k.level === 'must' ? 'Problem' : 'Please look'}</b> ${esc(k.name)}${k.detail ? `<br><span class="muted">${esc(k.detail)}</span>` : ''}</li>`).join('');
+  const posts = e.posts.map(p => `<p>${p.platform === 'youtube' ? 'YouTube' : 'TikTok'}: <b>${POSTS[p.status]}</b>${p.at && p.status === 'waiting' ? ' for ' + new Date(p.at).toLocaleString() : ''} ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">Open</a>` : ''}
+    ${p.error ? `<br><span class="bad">${esc(p.error)}</span>` : ''}${p.status === 'in_inbox' ? '<br><span class="muted">Open TikTok on your phone, tap the inbox message, paste the text below, and post.</span>' : ''}
+    ${['waiting','failed','unknown'].includes(p.status) ? `<br><button class="quiet drop" data-p="${p.platform}">${p.status === 'waiting' ? 'Cancel this post' : 'Clear it'}</button>` : ''}</p>`).join('');
+  const free = ['youtube','tiktok'].filter(p => !e.posts.some(q => q.platform === p) && st.accounts.some(a => a.platform === p && ['', e.character].includes(a.character)));
+  box.innerHTML = `<h2>${esc(e.title || 'New story')}</h2>
+    <p class="muted">${c ? esc(c.name + ' · ' + c.domain) : ''} · ${NAMES[e.status]}${e.reviewed_by ? ' by ' + esc(e.reviewed_by) : ''}${e.review_note ? ': ' + esc(e.review_note) : ''}</p>
+    ${e.error ? `<p class="bad">${esc(e.error)}</p>` : ''}
+    <div class="film">
+      ${e.has_video && !['queued','rendering'].includes(e.status) ? `<div><video src="/api/episodes/${e.id}/video?v=${encodeURIComponent(e.updated_at)}" controls playsinline preload="metadata"></video></div>` : ''}
+      <div>
+        ${checks ? `<h3 style="margin-top:0">Checks</h3><ul class="checks">${checks}</ul>` : ''}
+        ${e.status === 'review' || (e.status === 'rejected' && e.has_video) ? '<button id="yes">Approve</button> ' : ''}
+        ${['review','approved'].includes(e.status) ? '<button id="no" class="no">Reject</button>' : ''}
+        ${['script','rejected','failed'].includes(e.status) ? `<button id="film">${b ? 'Film this script' : 'Try again'}</button>` : ''}
+      </div>
+      ${e.status === 'approved' ? `<div><h3 style="margin-top:0">Posting</h3>${posts}
+        ${free.length ? `<label for="pp">Where</label><select id="pp">${free.map(p => `<option value="${p}">${p === 'youtube' ? 'YouTube Shorts' : st.tiktok_mode === 'inbox' ? 'TikTok (your app inbox)' : 'TikTok'}</option>`).join('')}</select>
+        <div id="seebox"><label for="pv">Who can see it</label><select id="pv"><option value="">Choose</option><option value="private">Only me</option><option value="unlisted" id="mid">With the link</option><option value="public">Everyone</option></select></div>
+        <label for="pt">When (empty: now)</label><input id="pt" type="datetime-local">
+        <p class="muted" id="legal"></p><button id="go">Post</button>` : posts ? '' : '<p class="muted">Connect an account below, or download the video and post it yourself.</p>'}
+        <p><a href="/api/episodes/${e.id}/video" download="${e.character}-${e.id}.mp4">Download the video</a></p></div>` : ''}
+    </div>
+    ${b ? `<h3>Text under the video</h3><pre id="under">${esc(e.post_text)}</pre><button id="copy" class="quiet" style="margin-top:0">Copy</button>` : ''}
+    ${canEdit ? `<details ${e.status === 'script' ? 'open' : ''}><summary>Script</summary>
+      <label for="t">Title</label><input id="t" maxlength="100" value="${esc(e.title)}">
+      ${b.beats.map((x, i) => `<div class="beat"><label>Scene ${i + 1}: text on screen</label><input class="on" maxlength="120" value="${esc(x.on_screen)}"><label>What ${esc(c.name)} says</label><textarea class="vo" maxlength="400">${esc(x.voiceover)}</textarea>
+        <div class="row"><div><label>Gesture</label><select class="po">${pick(POSES, x.visual.pose)}</select></div><div><label>Object</label><select class="pr">${pick(PROPS, x.visual.prop)}</select></div></div></div>`).join('')}
+      <label for="cap">Caption</label><textarea id="cap">${esc(b.caption)}</textarea><label for="tags">Hashtags</label><input id="tags" value="${esc(b.hashtags.join(' '))}">
+      ${c.outfits.length ? `<label for="fit">Outfit</label><select id="fit">${pick({ '': 'Usual clothes', ...Object.fromEntries(c.outfits.map(o => [o.id, o.name])) }, e.outfit)}</select>` : ''}
+      <button id="save">Save script</button> <span class="muted">Saving means the video is filmed again and needs a new approval.</span>
+      ${st.ai ? '<label for="wish">Or tell the AI writer what to change</label><input id="wish" maxlength="1000"><button id="redo" class="quiet">Rewrite</button>' : ''}</details>` : ''}
+    <details><summary>Story and history</summary><p>${esc(e.story)}</p>${e.context ? `<p class="muted">${esc(e.context)}</p>` : ''}${e.log.map(l => `<div class="muted">${new Date(l.at).toLocaleString()} · ${esc(l.who)}: ${esc(l.what)}</div>`).join('')}
+      <button id="del" class="no">Delete this episode</button></details>`;
+  const on = (id, fn) => $(id) && ($(id).onclick = act(async () => { if (await fn() !== false) await refresh(); }));
+  on('yes', () => api(`/episodes/${e.id}/approve`, 'POST', { who: 'owner' }));
+  on('no', () => { const note = prompt('What should change?'); return note === null ? false : api(`/episodes/${e.id}/reject`, 'POST', { who: 'owner', note }); });
+  on('film', () => api(`/episodes/${e.id}/film`, 'POST', { who: 'owner' }));
+  on('save', () => { const q = s => [...box.querySelectorAll(s)].map(x => x.value.trim()); const [o, v, p, r] = ['.on','.vo','.po','.pr'].map(q);
+    return api(`/episodes/${e.id}/script`, 'PUT', { title: $('t').value.trim(), who: 'owner', brief: { ...b, outfit: $('fit')?.value ?? e.outfit, cta: v.at(-1).slice(0, 120), caption: $('cap').value.trim(), hashtags: $('tags').value.split(/\s+/).filter(Boolean),
+      beats: o.map((x, i) => ({ on_screen: x, voiceover: v[i], visual: { pose: p[i], prop: r[i] } })) } }); });
+  on('redo', () => { say('Rewriting…'); return api(`/episodes/${e.id}/rewrite`, 'POST', { who: 'owner', note: $('wish').value.trim() }); });
+  on('del', () => confirm('Delete this episode and its video?') ? api(`/episodes/${e.id}`, 'DELETE') : false);
+  on('copy', async () => { await navigator.clipboard.writeText($('under').textContent); say('Copied.'); return false; });
+  on('go', () => { const inbox = $('pp').value === 'tiktok' && st.tiktok_mode === 'inbox'; if (!inbox && !$('pv').value) throw new Error('Choose who can see it.');
+    return api(`/episodes/${e.id}/post`, 'POST', { platform: $('pp').value, privacy: inbox ? 'private' : $('pv').value, at: $('pt').value ? new Date($('pt').value).toISOString() : null }); });
+  box.querySelectorAll('.drop').forEach(x => x.onclick = act(async () => { await api(`/episodes/${e.id}/post/${x.dataset.p}`, 'DELETE'); await refresh(); }));
+  if ($('pp')) { const f = () => { const t = $('pp').value === 'tiktok', a = st.accounts.filter(a => a.platform === $('pp').value && ['', e.character].includes(a.character)).sort((x, y) => (y.character === e.character) - (x.character === e.character))[0];
+    $('seebox').hidden = t && st.tiktok_mode === 'inbox'; $('mid').textContent = t ? 'Followers' : 'With the link';
+    $('legal').textContent = `Goes to ${a.name}.` + (t ? " By posting, you agree to TikTok's Music Usage Confirmation." : ''); }; $('pp').onchange = f; f(); }
 }
 
-$('create').onclick = async () => {
-  try {
-    const body = {
-      product_name: $('name').value.trim(), description: $('desc').value.trim(), language: $('lang').value,
-      target_seconds: +$('secs').value, tone: $('tone').value.trim() || 'friendly', use_voice: $('voice').checked,
-    };
-    const p = await api('/api/projects', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
-    pid = p.id; $('pid').textContent = 'Project ' + pid; setEnabled(true);
-    const f = $('img').files[0];
-    if (f) { const fd = new FormData(); fd.append('file', f); await api(`/api/projects/${pid}/image`, { method:'POST', body: fd }); }
-    msg('Project created. Generate a brief next.');
-  } catch (e) { msg('Error: ' + e.message); }
-};
+function accounts() {
+  $('acc').innerHTML = (st.accounts.map(a => `<p>${a.platform === 'youtube' ? 'YouTube' : 'TikTok'}: <b>${esc(a.name)}</b> <span class="muted">for ${a.character ? esc(cast[a.character].name) : 'everyone'}</span> <button class="quiet off" data-id="${esc(a.id)}" style="margin:0 0 0 8px;padding:3px 10px">Disconnect</button></p>`).join('') || '<p class="muted">No account is connected yet. Until then, approved videos can be downloaded.</p>')
+    + `<div class="row" style="align-items:end"><div style="flex:0 1 240px"><label for="af">Account is for</label><select id="af"><option value="">All characters</option>${Object.values(cast).map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+    ${['youtube','tiktok'].map(p => `<button class="quiet add" data-p="${p}" ${st.keys[p] ? '' : 'disabled'}>Connect ${p === 'youtube' ? 'YouTube' : 'TikTok'}</button>`).join('')}</div>
+    ${st.keys.youtube && st.keys.tiktok ? '' : '<p class="muted">A greyed-out button needs that platform\'s app keys on the server. The README explains how to get them.</p>'}`;
+  document.querySelectorAll('.add').forEach(b => b.onclick = act(async () => { location.href = (await api(`/connect/${b.dataset.p}?character=${$('af').value}`, 'POST')).url; }));
+  document.querySelectorAll('.off').forEach(b => b.onclick = act(async () => { await api('/connect/' + encodeURIComponent(b.dataset.id), 'DELETE'); await load(); }));
+}
 
-$('gen').onclick = async () => {
-  try { msg('Writing brief...'); const p = await api(`/api/projects/${pid}/brief`, { method:'POST' }); await setBrief(p); msg('Brief ready. Review and edit it, then render.'); }
-  catch (e) { msg('Error: ' + e.message); }
-};
-
-$('save').onclick = async () => {
-  try { const p = await api(`/api/projects/${pid}/brief`, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(readBrief()) }); await setBrief(p); msg('Brief saved.'); }
-  catch (e) { msg('Error: ' + e.message); }
-};
-
-$('render').onclick = async () => {
-  try {
-    msg('Rendering video (this can take a minute)...'); $('render').disabled = true;
-    const p = await api(`/api/projects/${pid}/render`, { method:'POST' });
-    $('qa').innerHTML = (p.qa || []).map(c => `<div class="${c.ok ? 'check-ok' : 'check-bad'}">${c.ok ? 'PASS' : 'FAIL'}: ${esc(c.name)}</div>`).join('');
-    const url = `/api/projects/${pid}/video?t=${Date.now()}`;
-    $('player').src = url; $('dl').href = url; $('dl').hidden = false;
-    msg('Video rendered. Check the QA results, then copy the post text.');
-  } catch (e) { msg('Error: ' + e.message); }
-  finally { $('render').disabled = false; }
-};
-
-$('post').onclick = async () => {
-  try { const r = await api(`/api/projects/${pid}/post-text`); $('posttext').textContent = r.text + (r.claims_flags.length ? '\n\nRisky claims: ' + r.claims_flags.join(', ') : ''); }
-  catch (e) { msg('Error: ' + e.message); }
-};
+async function refresh() { all = await api('/episodes'); draw(); await detail(); }
+async function load() {
+  const [c, s] = await Promise.all([api('/characters'), api('/status')]);
+  cast = Object.fromEntries(c.map(x => [x.id, x])); st = s;
+  $('state').textContent = (s.ai ? 'AI writer and reviewer are on.' : 'No AI key: stories are spoken as written, and you are the reviewer.') + (s.ai_approval ? ' AI may approve.' : '');
+  people(); accounts(); await refresh();
+}
+load().catch(e => say(e.message));
+setInterval(() => document.hidden || refresh().catch(() => {}), 3000);
 </script>
 </body>
 </html>

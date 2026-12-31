@@ -1,4 +1,4 @@
-"""FastAPI app: create a project, generate a brief, edit it, render a video."""
+"""The web app: the video factory, and the older one-off studio for product videos."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import uuid
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -14,7 +15,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import brief as brief_agent
-from . import qa
+from . import factory, factory_api, qa
 from .render import render_video
 from .schemas import Brief, Project, ProjectIn
 
@@ -24,7 +25,16 @@ FILES = DATA / "files"
 for d in (PROJECTS, FILES):
     d.mkdir(parents=True, exist_ok=True)
 
-app = FastAPI(title="Short Video Studio", version="0.1.0")
+
+@asynccontextmanager
+async def running(_: FastAPI):
+    factory.start()
+    yield
+    factory.stop()
+
+
+app = FastAPI(title="Short Video Factory", version="0.2.0", lifespan=running)
+app.include_router(factory_api.router)
 STATIC = Path(__file__).resolve().parent.parent / "static"
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
@@ -43,6 +53,11 @@ def _save(p: Project) -> None:
 @app.get("/", response_class=HTMLResponse)
 def index() -> str:
     return (STATIC / "index.html").read_text(encoding="utf-8")
+
+
+@app.get("/studio", response_class=HTMLResponse)
+def studio() -> str:
+    return (STATIC / "studio.html").read_text(encoding="utf-8")
 
 
 @app.post("/api/projects", response_model=Project)

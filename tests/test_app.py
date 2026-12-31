@@ -67,7 +67,7 @@ def test_invalid_language_rejected():
 
 
 def test_index_served():
-    assert "Short Video Studio" in client.get("/").text
+    assert "Short Video Factory" in client.get("/").text and "Short Video Studio" in client.get("/studio").text
 
 
 def test_product_image_upload_and_render(tmp_path):
