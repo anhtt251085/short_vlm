@@ -40,3 +40,17 @@ def test_no_other_speaker_when_the_voice_fails(tmp_path, monkeypatch):
         raise RuntimeError("no model")
     monkeypatch.setattr(voice, "_model", broken)
     assert voice.make_voice(TEXT, "vi", tmp_path / "v.mp3") is None
+
+
+def test_models_come_from_this_computer_first():
+    from huggingface_hub import constants
+    from app.listen import from_disk
+    seen = []
+    assert from_disk(lambda: seen.append(constants.HF_HUB_OFFLINE) or "model") == "model" and seen == [True]
+
+    def missing():
+        seen.append(constants.HF_HUB_OFFLINE)
+        if constants.HF_HUB_OFFLINE:
+            raise OSError("not here yet")
+        return "downloaded"
+    assert from_disk(missing) == "downloaded" and seen == [True, True, False] and not constants.HF_HUB_OFFLINE

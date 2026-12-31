@@ -30,7 +30,7 @@ _one_at_a_time = threading.Lock()
 @lru_cache(maxsize=1)
 def _model():
     from vieneu import Vieneu
-    return Vieneu()
+    return listen.from_disk(Vieneu)
 
 
 def level(a: np.ndarray) -> np.ndarray:

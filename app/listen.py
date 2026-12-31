@@ -23,10 +23,25 @@ def available() -> bool:
     return importlib.util.find_spec("faster_whisper") is not None
 
 
+def from_disk(load):
+    """Load a model from this computer; ask the download site only when it is not here yet. Asking each time is slow and gets refused."""
+    from huggingface_hub import constants
+    before, constants.HF_HUB_OFFLINE = constants.HF_HUB_OFFLINE, True
+    try:
+        return load()
+    except Exception:
+        if before:
+            raise
+        constants.HF_HUB_OFFLINE = False
+        return load()
+    finally:
+        constants.HF_HUB_OFFLINE = before
+
+
 @lru_cache(maxsize=1)
 def _listener():
     from faster_whisper import WhisperModel
-    return WhisperModel(os.environ.get("LISTEN_MODEL", "small"), compute_type="int8", cpu_threads=4)
+    return from_disk(lambda: WhisperModel(os.environ.get("LISTEN_MODEL", "small"), compute_type="int8", cpu_threads=4))
 
 
 def hear(sound: np.ndarray, language: str) -> str:
