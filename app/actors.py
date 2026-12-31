@@ -102,7 +102,7 @@ def part(look, name, colour=""):
     """One picture, with its origin: the hip for clothes, the wrist for hands, the middle of the head for faces."""
     a = _load(FILES / look / f"{'torso_coat' if name == 'over_scarf' else name}.webp")
     if name == "over_scarf":                                        # the scarf of the coat by itself, for any other clothes
-        a = np.concatenate([a[..., :3], a[..., 3:] * np.clip((a[..., 1:2] - np.maximum(a[..., :1], a[..., 2:3]) - 40) / 24, 0, 1)], -1)
+        a = np.concatenate([a[..., :3], a[..., 3:] * np.clip((1 - np.maximum(a[..., :1], a[..., 2:3]) / np.maximum(a[..., 1:2], 1) - .16) / .10, 0, 1)], -1)
     if colour:
         c = a[..., :3]
         green = np.clip((c[..., 1] - np.maximum(c[..., 0], c[..., 2])) / 48, 0, 1)[..., None]
