@@ -811,8 +811,12 @@ def shophouse(x, y, w, h, colour, face=0, shutter="#35625A", key=0):
                 for i in range(7):
                     b(u + s * .30, .072, z - .33 + i * .11, .15, .012, .03, "#2A4F48" if shutter == "#35625A" else shutter, "wood", 0)
             if g.random() < .75:
-                for i in range(6):
-                    q = p(u - .2 + i * .08, .15, z - .38); ball(q, (.055, .055, .05), str(g.choice(["#5B8C4A", "#D9598C", "#6FA552", "#E8799E"])), "leafy")
+                box(p(u, .15, z - .40), (.44, .10, .07) if face == 0 else (.10, .44, .07), "#7A4A30", "wood", r=.006)       # a box of flowers
+                pink = str(g.choice(["#D9598C", "#E8799E", "#F2A93B", "#F4EDE6"]))
+                for i in range(46):
+                    q = p(u + g.uniform(-.21, .21), .15 + g.uniform(-.05, .09), z - .36 + g.uniform(0, .10)); leaf(q, g.uniform(.05, .08), g.uniform(-20, 60), g.uniform(0, 360), str(g.choice(["#5B8C4A", "#6FA552", "#47763C"])), .5)
+                for i in range(12):
+                    ball(p(u + g.uniform(-.20, .20), .17 + g.uniform(-.02, .09), z - .30 + g.uniform(-.05, .07)), (.021, .021, .018), pink)
     b(0, .0, .93, w * .8, .06, 1.8, "#FFC77A" if n else "#4A3226", "lit" if n else "wood", 0)
     for u in np.linspace(-w * .4, w * .4, 6):
         b(u, .04, .93, .035, .05, 1.8, "#5E3B26", "wood", .003)
