@@ -953,12 +953,12 @@ def citadel():
         tube([(-w / 2, y - .3, z - .02), (w / 2, y - .3, z - .02)], .045, "#E9B94E", "brass", smooth=False)
     hall(4.1, 4.0, .62, .8); hall(4.95, 2.6, .6, .7); box((0, y + .4, 4.8), (2.2, .5, .5), "#8E1F1B", "wood", r=0); tube([(-1.3, y + .42, 5.58), (1.3, y + .42, 5.58)], .07, "#E9B94E", "brass", smooth=False)
     for s in (-1, 1):
-        lathe((s * 1.62, .9, 0), [(.3, 0), (.36, .06), (.4, .36), (.44, .4), (.36, .4)], "#3F5F8C", "lacquer"); tube([(s * 1.62, .9, .4), (s * 1.55, .9, .85), (s * 1.72, .9, 1.2), (s * 1.58, .9, 1.65)], .05, "#6B4C36", "stone", taper=[1.2, .9, .5])
+        lathe((s * 1.62, .9, 0), [(.3, 0), (.36, .06), (.4, .36), (.44, .4), (.40, .41), (.38, .36)], "#2F4E7C", "stone"); cyl((s * 1.62, .9, .35), .385, .03, "#5A4330", "stone"); tube([(s * 1.62, .9, .4), (s * 1.55, .9, .85), (s * 1.72, .9, 1.2), (s * 1.58, .9, 1.65)], .05, "#6B4C36", "stone", taper=[1.2, .9, .5])
         for i, (dx, z, r) in enumerate(((-.2, 1.0, .2), (.18, 1.3, .22), (-.06, 1.72, .27))):
-            ball((s * 1.62 + dx, .9, z), (r * 1.25, r, r * .55), "#4F7F45", "leafy")
+            ball((s * 1.62 + dx, .9, z), (r * 1.05, r * .84, r * .42), "#2F5B33", "leafy")
             q = rand("bonsai", s, i)
-            for _ in range(50):
-                a, e = q.uniform(0, 6.28), q.uniform(0, 1.3); leaf((s * 1.62 + dx + r * 1.2 * math.cos(a) * math.cos(e), .9 + r * .95 * math.sin(a) * math.cos(e), z + r * .5 * math.sin(e)), .1, 30, q.uniform(0, 360), "#5F9150")
+            for _ in range(620):
+                a, e = q.uniform(0, 6.28), q.uniform(-.7, 1.45); leaf((s * 1.62 + dx + r * 1.2 * math.cos(a) * math.cos(e), .9 + r * .95 * math.sin(a) * math.cos(e), z + r * .5 * math.sin(e)), .062, q.uniform(-10, 55), q.uniform(0, 360), str(q.choice(["#4F8A45", "#66A04F", "#3F7540"])), .5)
         tube([(s * 1.06, 1.7, 0), (s * 1.06, 1.7, 3.6)], .028, "#8E1F1B", "lacquer", smooth=False)
         sheet(lambda u, v, s=s: (s * 1.06 + s * (.04 + .55 * u), 1.7 + .05 * np.sin(u * 7 + 3 * v), 3.5 - 1.15 * v), 24, 24, "#D9402F", "linen", thick=.008); sheet(lambda u, v, s=s: (s * 1.06 + s * (.12 + .39 * u), 1.68 + .05 * np.sin((.14 + .7 * u) * 7 + 3 * (.12 + .76 * v)), 3.36 - .87 * v), 24, 24, "#F0C24F", "linen", thick=.008)
     if night():
