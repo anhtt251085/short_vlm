@@ -40,7 +40,7 @@ def mesh(fn, lo, hi, step):
     axes = [np.arange(lo[i], hi[i] + step, step, dtype=np.float32) for i in range(3)]
     d = np.stack([fn(np.stack(np.meshgrid([x], axes[1], axes[2], indexing="ij"), -1)[0]) for x in axes[0]])
     v, f, _, _ = measure.marching_cubes(d, 0.0, spacing=(step,) * 3)
-    return v + lo, f[:, ::-1]
+    return v + lo, f.copy()
 
 
 def normals(fn, p, e=0.01):
@@ -57,4 +57,13 @@ def front(fn, x, z, y0=-1.6, steps=60):
         y += d * 0.8
         if abs(d) < 1e-3:
             break
+    return y
+
+
+def front_many(fn, x, z, y0=-1.75, steps=50):
+    """`front` for many (x, z) pairs at once."""
+    x, z = np.asarray(x, np.float32), np.asarray(z, np.float32)
+    y = np.full(x.shape, y0, np.float32)
+    for _ in range(steps):
+        y = y + 0.8 * fn(np.stack([x, y, z], -1))
     return y

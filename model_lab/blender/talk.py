@@ -25,120 +25,13 @@ from modellab.lipsync import (  # noqa: E402, F401
 
 LINE = "Bạn đang muốn kinh doanh? Hãy bắt đầu từ một vấn đề có thật."
 
-# The modelled open mouth that every other shape is warped from
-W0, U0, LIFT0, GAP0 = 0.355, 5.725, 0.12, 0.235
-gap = lambda t: np.sqrt(np.clip(1 - t * t, 0, 1)) ** 0.9
-
-
-def warp(p, m):
-    """Move points of the open head to mouth shape m."""
-    op, w, lift, purse = m[:4]
-    x, y, z = p[:, 0], p[:, 1], p[:, 2]
-    ss = fm.smoothstep
-    front = ss(-0.15, -0.45, y) * ss(0.85, 0.42, np.abs(x))
-    t = np.clip(x / W0, -1, 1)
-    up0 = U0 + LIFT0 * t * t
-    lo0 = up0 - GAP0 * gap(t)
-    up = U0 + lift * t * t
-    lo = up - op * GAP0 * gap(t)
-    above, below = np.maximum(z - up0, 0), np.maximum(lo0 - z, 0)
-    k = np.clip((up0 - z) / np.maximum(up0 - lo0, 1e-4), 0, 1)
-    # At the lip the skin follows the lip edge. Further down, the whole jaw moves as one soft
-    # shape that fades out sideways; following the lip edge there would leave a hard-sided chin.
-    jaw = GAP0 * (1 - op) * ss(0.78, 0.42, np.abs(x))
-    soft = ss(0.0, 0.11, below)
-    lower = (lo - lo0) * (1 - soft) + jaw * soft
-    dz = (1 - k) * (up - up0) * ss(0.25, 0.0, above) + k * lower * ss(0.62, 0.0, below)
-    near = ss(0.42, 0.10, np.abs(z - (up0 + lo0) / 2))
-    out = p.copy()
-    # Slide the lips sideways: full effect at the opening, fading out before the muzzle pads,
-    # so a rounded mouth does not pinch the whole muzzle.
-    ax, end = np.abs(x), 0.80
-    slid = np.where(ax < W0, ax * w / W0, w + (ax - W0) * (end - w) / (end - W0))
-    slid = np.where(ax > end, ax, slid)
-    side = ss(0.17, 0.0, above) * ss(0.95, 0.25, below)      # the chin narrows with the lips
-    out[:, 0] += np.sign(x) * (slid - ax) * front * side
-    out[:, 1] -= 0.075 * purse * front * near * ss(0.40, 0.10, np.abs(x))
-    out[:, 2] += dz * front
-    return out
-
-
-def get(o, attr="co"):
-    a = np.empty(len(o.data.vertices) * 3, np.float32)
-    o.data.vertices.foreach_get(attr, a)
-    return a.reshape(-1, 3)
-
-
 class Face:
     """Drives the mouth and eyelids of a loaded Fox."""
 
-    def __init__(self):
-        D = bpy.data.objects
-        self.head, self.fur, self.teeth, self.tongue = D["head_open"], D["fur_head_open"], D["teeth_open"], D["tongue_open"]
-        self.line = D["mouth_closed"]
-        self.p = {o.name: get(o) for o in (self.head, self.teeth, self.tongue)}
-        pos = self.fur.data.attributes["position"].data
-        a = np.empty(len(pos) * 3, np.float32)
-        pos.foreach_get("vector", a)
-        self.f = a.reshape(-1, 3)
-        self.split = D["lip_split"]
-        self.split0 = [tuple(q.co)[:3] for q in self.split.data.splines[0].points]
-        for k in ("closed", "worried"):
-            for n in ("head", "fur_head", "teeth", "tongue"):
-                if f"{n}_{k}" in D:
-                    fm.show(f"{n}_{k}", False)
-        for o in (self.head, self.fur, self.teeth):
-            fm.show(o.name, True)
-        self.lid = fm.LID
-        self.n = len(self.line.data.splines[0].points)
-        # Where the lip surface is, for placing the closed-mouth line
-        gx = np.linspace(-0.5, 0.5, 41)
-        gz = np.linspace(5.5, 6.0, 26)
-        closed = lambda q: fm.head_sdf(q, 0)
-        self.gx, self.gz = gx, gz
-        self.gy = np.array([[fm.sdf.front(closed, a, b) for b in gz] for a in gx])
-
-    def surface(self, x, z):
-        i = np.clip((x - self.gx[0]) / (self.gx[1] - self.gx[0]), 0, 39.999)
-        j = np.clip((z - self.gz[0]) / (self.gz[1] - self.gz[0]), 0, 24.999)
-        a, b = i.astype(int), j.astype(int)
-        u, v = i - a, j - b
-        g = self.gy
-        return (1 - u) * (1 - v) * g[a, b] + u * (1 - v) * g[a + 1, b] + (1 - u) * v * g[a, b + 1] + u * v * g[a + 1, b + 1]
-
-    @staticmethod
-    def put(o, v):
-        o.data.vertices.foreach_set("co", v.astype(np.float32).ravel())
-        o.data.update()
+    lid = fm.LID
 
     def mouth(self, m):
-        op, w, lift, purse, tongue, bite = m
-        self.put(self.head, warp(self.p["head_open"], m))
-        self.fur.data.attributes["position"].data.foreach_set("vector", warp(self.f, m).astype(np.float32).ravel())
-        self.fur.data.update_tag()
-        t = self.p["teeth_open"].copy()
-        t[:, 0] *= min(1.0, w / W0 * 0.96)
-        t[:, 1] += 0.05 * (1 - bite) * (op < 0.2)
-        t[:, 2] += (lift - LIFT0) * (t[:, 0] / W0) ** 2 - 0.02 * bite
-        self.put(self.teeth, t)
-        fm.show("teeth_open", op > 0.03 and w > 0.26)
-        g = self.p["tongue_open"].copy()
-        g[:, 0] *= min(1.0, w / W0)
-        g[:, 2] += GAP0 * (1 - op) * 0.80 + 0.05 * tongue
-        g[:, 1] += 0.16 * max(0.0, 1 - op)          # stays behind the teeth unless the mouth is wide
-        self.put(self.tongue, g)
-        fm.show("tongue_open", op > 0.62 and w > 0.20)
-        for q, (x0, y0, z0) in zip(self.split.data.splines[0].points, self.split0):
-            q.co = (x0, y0 - 0.08 * purse, z0, 1)
-        # The drawn mouth line fades out as the lips part
-        fade = float(np.clip(1 - op / 0.10, 0, 1))
-        fm.show("mouth_closed", fade > 0.02)
-        x = np.linspace(-w, w, self.n)
-        z = U0 - 0.008 + lift * np.abs(x / w) ** 1.9
-        y = self.surface(x, z) - 0.008 - 0.075 * purse * fm.smoothstep(0.40, 0.10, np.abs(x))
-        end = np.clip(np.minimum(np.arange(self.n), self.n - 1 - np.arange(self.n)) / 5, 0.25, 1)
-        for q, a, b, c, r in zip(self.line.data.splines[0].points, x, y, z, end):
-            q.co, q.radius = (a, b, c, 1), 0.012 * float(r) * (0.4 + 0.6 * fade)
+        fm.set_mouth(m)
 
     def blink(self, b):
         """b: 0 eyes open, 1 closed."""

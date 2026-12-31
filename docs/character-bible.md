@@ -52,6 +52,7 @@ Each character adds one or two details so viewers can tell them apart instantly,
   - slimmer face with a longer muzzle, visible neck, broader shoulders, slimmer glasses
   - tech founder outfit: open navy blazer, grey knit turtleneck, charcoal trousers, white sneakers, smartwatch on the left wrist, amber lapel pin (the brand mark). No tie, waistcoat, pocket square, or belt
   - dark brown paws, like a real fox, with separate fingers
+  - smooth sculpted surface, like a modern animated film: soft skin, sculpted hair, clean two-tone tail. No visible fur or hair strands
   - calm closed smile; body language is steepled hands, raised index finger, open palm, thumbs-up
   - limit: brows and lids must never go low enough to look sly
 - **Face to standardise:** the turnaround face is slightly narrower and older-looking than the rounder face in the mouth and expression sheets. Use the rounder face as the canonical one, and ask the 3D artist to match it

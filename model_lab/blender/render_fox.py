@@ -1,6 +1,6 @@
 """Build the Fox and render it.
 
-  python render_fox.py build --out DIR [--density 1.0]        writes fox.blend and fox.glb
+  python render_fox.py build --out DIR        writes fox.blend and fox.glb
   python render_fox.py render --blend DIR/fox.blend --out DIR --views front side --poses idle
 
 Runs with the `bpy` package (pip install bpy scikit-image) or inside Blender's own Python.
@@ -30,8 +30,8 @@ def stage(background=BLUE, transparent=False):
     world.use_nodes = True
     bg = world.node_tree.nodes["Background"]
     bg.inputs[0].default_value = (0.80, 0.88, 1.0, 1)
-    bg.inputs[1].default_value = 0.75
-    for name, loc, power, size, col in (("key", (-6, -10, 10), 1250, 7, (1, 0.96, 0.9)), ("fill", (8, -8, 5), 480, 9, (0.9, 0.95, 1)),
+    bg.inputs[1].default_value = 0.68
+    for name, loc, power, size, col in (("key", (-6, -10, 10), 960, 7, (1, 0.96, 0.9)), ("fill", (8, -8, 5), 360, 9, (0.9, 0.95, 1)),
                                         ("rim_l", (-6, 7, 9), 450, 6, (1, 0.97, 0.93)), ("rim_r", (6, 7, 9), 450, 6, (1, 0.97, 0.93))):
         li = bpy.data.lights.new(name, "AREA")
         li.energy, li.size, li.color = power, size, col
@@ -76,7 +76,6 @@ def main():
     p.add_argument("cmd", choices=["build", "render"])
     p.add_argument("--out", required=True)
     p.add_argument("--blend")
-    p.add_argument("--density", type=float, default=1.0)
     p.add_argument("--views", nargs="+", default=["front"], choices=list(VIEWS))
     p.add_argument("--poses", nargs="+", default=["idle"], choices=list(fox_model.POSES))
     p.add_argument("--size", nargs=2, type=int, default=[720, 1000])
@@ -88,15 +87,15 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     t = time.time()
     if a.cmd == "build":
-        fox_model.build(a.density)
+        fox_model.build()
         stage()
         aim(bpy.context.scene.camera, 0)
         bpy.ops.wm.save_as_mainfile(filepath=str(out / "fox.blend"), compress=True)
-        # GLB for web and game viewers: meshes, colours, and the skeleton (strands are Blender-only).
+        # GLB for web and game viewers: meshes, colours, and the skeleton.
         for o in ("floor", "camera", "key", "fill", "rim_l", "rim_r"):
             bpy.data.objects[o].select_set(False)
         for o in bpy.data.collections["Fox"].objects:
-            o.select_set(o.type != "CURVES" and not o.hide_viewport)
+            o.select_set(not o.hide_viewport)
         bpy.ops.export_scene.gltf(filepath=str(out / "fox.glb"), use_selection=True, export_apply=True,
                                   export_vertex_color="ACTIVE", export_all_vertex_colors=False)
         print(f"built in {time.time() - t:.0f}s")

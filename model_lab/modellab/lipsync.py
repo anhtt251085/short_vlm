@@ -14,14 +14,14 @@ from .visemes_vi import to_units
 
 # Mouth shapes: open (0..1.2), w (half width), lift (how far the corners rise), purse (lips forward), tongue, bite
 SHAPES = {
-    "rest":   dict(open=0.0, w=0.375, lift=0.14, purse=0.0, tongue=0.0, bite=0.0),
-    "MBP":    dict(open=0.0, w=0.34, lift=0.075, purse=0.2, tongue=0.0, bite=0.0),
-    "slight": dict(open=0.34, w=0.36, lift=0.12, purse=0.0, tongue=0.0, bite=0.0),
-    "A":      dict(open=1.0, w=0.33, lift=0.09, purse=0.0, tongue=0.2, bite=0.0),
-    "O":      dict(open=0.95, w=0.235, lift=-0.045, purse=0.8, tongue=0.0, bite=0.0),
-    "U":      dict(open=0.58, w=0.165, lift=-0.035, purse=1.0, tongue=0.0, bite=0.0),
-    "E":      dict(open=0.48, w=0.37, lift=0.14, purse=0.0, tongue=-0.6, bite=0.0),
-    "FV":     dict(open=0.26, w=0.33, lift=0.08, purse=0.0, tongue=0.0, bite=1.0),
+    "rest":   dict(open=0.0, w=0.335, lift=0.115, purse=0.0, tongue=0.0, bite=0.0),
+    "MBP":    dict(open=0.0, w=0.315, lift=0.075, purse=0.1, tongue=0.0, bite=0.0),
+    "slight": dict(open=0.24, w=0.32, lift=0.085, purse=0.0, tongue=0.2, bite=0.0),
+    "A":      dict(open=0.92, w=0.32, lift=0.075, purse=0.0, tongue=0.0, bite=0.0),
+    "O":      dict(open=0.74, w=0.215, lift=-0.01, purse=0.7, tongue=0.0, bite=0.0),
+    "U":      dict(open=0.36, w=0.165, lift=-0.01, purse=1.0, tongue=0.0, bite=0.0),
+    "E":      dict(open=0.40, w=0.345, lift=0.115, purse=0.0, tongue=0.3, bite=0.0),
+    "FV":     dict(open=0.17, w=0.315, lift=0.075, purse=0.0, tongue=0.0, bite=1.0),
 }
 SHAPES["mid"] = {k: (SHAPES["A"][k] + SHAPES["slight"][k]) / 2 for k in SHAPES["A"]}      # â, ơ
 KEYS = ("open", "w", "lift", "purse", "tongue", "bite")
@@ -135,19 +135,39 @@ def phrases(spans, gap=0.25):
     return [tuple(x) for x in out]
 
 
+# How strongly each sound claims the jaw and the lip shape, and for how long (seconds). Lip closures
+# insist on the jaw but take their width from the neighbours; soft consonants hardly insist at all.
+PULL = {"MBP": (1.0, 0.12, 0.045), "FV": (0.9, 0.35, 0.05), "slight": (0.20, 0.10, 0.055), "rest": (0.8, 0.6, 0.08)}
+VOWEL = (0.85, 1.0, 0.075)
+
+
 def mouth_track(keys, e, times, hop=0.01):
-    """Smooth mouth values for each time. Lips lead the sound slightly, and quiet speech opens less."""
-    kt = np.array([k[0] for k in keys]) - 0.03
+    """Smooth mouth values for each time.
+
+    Speech sounds overlap: at any moment the mouth is a weighted mix of the sounds around it, each
+    fading in and out. The lips lead the sound a little, and louder speech opens wider.
+    """
+    kt = np.array([k[0] for k in keys]) - 0.035
     kv = np.array([vec(k[1]) for k in keys])
-    fine = np.arange(0, times[-1] + 0.3, 0.005)
-    m = np.stack([np.interp(fine, kt, kv[:, i]) for i in range(len(KEYS))], 1)
-    ker = np.hanning(13); ker /= ker.sum()
-    m = np.stack([np.convolve(np.pad(c, 6, "edge"), ker, "valid") for c in m.T], 1)
-    loud = np.interp(fine + 0.02, np.arange(len(e)) * hop, e)
-    m[:, 0] *= 0.62 + 0.45 * np.clip(loud, 0, 1)
+    jaw, lip, hold = np.array([PULL.get(k[1], VOWEL) for k in keys]).T
+    fine = np.arange(-0.05, times[-1] + 0.3, 0.005)
+    near = np.exp(-np.abs(fine[:, None] - kt) / hold)
+    wj, wl = near * jaw, near * lip
+    m = (wl @ kv) / wl.sum(1, keepdims=True)
+    m[:, 0] = (wj @ kv[:, 0]) / wj.sum(1)
+
+    def soften(x, width):
+        k = np.hanning(2 * int(width / 0.01) + 3); k /= k.sum()
+        return np.convolve(np.pad(x, len(k) // 2, "edge"), k, "valid")
+    loud = soften(np.interp(fine + 0.02, np.arange(len(e)) * hop, e), 0.05)
+    m[:, 0] *= 0.55 + 0.55 * np.clip(loud, 0, 1)
+    m = np.stack([soften(c, 0.03 if i == 0 else 0.06) for i, c in enumerate(m.T)], 1)
+    for (t0, a), (t1, b) in zip(keys, keys[1:]):            # come fully to rest in pauses
+        if a == b == "rest":
+            m[:, 0] *= 1 - np.interp(fine, [t0 - 0.13, t0 - 0.02, max(t1 - 0.03, t0), max(t1, t0) + 0.07], [0, 1, 1, 0])
     for t, s in keys:            # lips must meet on M, B, P, for longer than one frame
         if s == "MBP":
-            m[:, 0] *= 1 - np.exp(-((fine - t + 0.03) / 0.040) ** 4)
+            m[:, 0] *= 1 - np.exp(-((fine - t + 0.035) / 0.042) ** 4)
     return np.stack([np.interp(times, fine, c) for c in m.T], 1)
 
 

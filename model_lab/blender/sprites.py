@@ -3,7 +3,7 @@
   python sprites.py poses --blend out/fox.blend --out ../../assets/character/fox_sprites [--only idle happy]
   python sprites.py props --out ../../assets/character/fox_sprites
 
-For each pose: one full picture, plus small patches that replace only the mouth or the eyes.
+For each pose: the body, the head, and small patches that replace only the mouth or the eyes.
 """
 
 import argparse
@@ -25,18 +25,11 @@ import talk  # noqa: E402
 
 SCALE = 250                               # pixels per model unit
 X0, X1, Z0, Z1 = -3.2, 3.3, 2.0, 8.4      # what the full picture shows (model units)
-BLINKS = {"half": 0.55, "shut": 1.0}
-
-
-def mouths():
-    """The nine shapes plus half-open versions, so the mouth can move in small steps."""
-    m = {k: talk.vec(k) for k in talk.SHAPES}
-    for k in ("A", "O", "U", "E"):
-        v = m[k].copy(); v[0] *= 0.5
-        m[k + "_half"] = v
-    v = m["rest"].copy(); v[0], v[1] = 0.22, 0.41
-    m["smile"] = v
-    return m
+BLINKS = {"30": 0.30, "65": 0.65, "100": 1.0}
+# Mouth pictures: every jaw opening for every lip shape. The app blends between neighbours.
+OPENS = [0.0, 0.10, 0.20, 0.32, 0.46, 0.62, 0.80, 1.0]
+LIPS = [(0.345, 0.115, 0.0), (0.318, 0.078, 0.0), (0.255, 0.030, 0.40), (0.180, -0.010, 0.95)]      # wide ... round
+FRONT_HAND = ("thinking", "worried")      # poses where a paw is in front of the chin
 
 
 def pose_specs():
@@ -118,32 +111,62 @@ def main():
             print("prop", name, flush=True)
         return
     sc, arm = talk.setup(a.blend, (100, 100), a.samples)
+    sc.cycles.denoising_quality = "HIGH"
     bpy.data.objects["floor"].hide_render = True
     w, h = camera(sc)
     specs = pose_specs()
     fm.apply_pose(arm, "idle")
     face = talk.Face()
-    shapes = mouths()
+    every = [o for o in bpy.data.collections["Fox"].objects if o != arm]
+    head = {o for o in every if o.parent_bone == "head" and o.name != "neck"}
+    hand = {o for o in every if o.parent_bone == "hand.L"}
+
+    def only(objs):
+        """Show just these to the camera. The others still cast their shadows."""
+        for o in every:
+            o.visible_camera = o in objs
     for name, spec in specs.items():
         if a.only and name not in a.only:
             continue
         fm.POSES["_sprite"] = spec
         fm.apply_pose(arm, "_sprite")
-        face.mouth(shapes["rest"])
         face.lid = spec.get("lid", fm.LID)
-        face.blink(0)
-        mb = rect(sc, arm, [(x, -1.38, z) for x in (-0.58, 0.58) for z in (5.16, 6.02)], w, h)
-        eb = rect(sc, arm, [(x, -0.95, z) for x in (-0.76, 0.76) for z in (5.96, 6.64)], w, h)
-        shoot(sc, out / name)
-        for k, v in shapes.items():
-            face.mouth(v)
-            shoot(sc, out / f"{name}_mouth_{k}", mb, w, h)
-        face.mouth(shapes["rest"])
+        rest = (0.0, *LIPS[0], 0.0, 0.0)
+        face.mouth(rest)
+        mb = rect(sc, arm, [(x, -1.40, z) for x in (-0.56, 0.56) for z in (5.10, 6.00)], w, h)
+        eb = rect(sc, arm, [(x, -0.95, z) for x in (-0.80, 0.80) for z in (5.98, 6.94)], w, h)
+        hb = rect(sc, arm, [(x, y, z) for x in (-1.62, 1.62) for y in (-1.5, 1.0) for z in (5.0, 7.95)], w, h)
+        front = name in FRONT_HAND
+        only(set(every) - head - (hand if front else set()))
+        shoot(sc, out / f"{name}_body")
+        if front:
+            only(hand)
+            q = [world_to_camera_view(sc, sc.camera, o.matrix_world @ v.co) for o in hand if not o.hide_render for v in o.data.vertices]
+            fb = [max(0, int(min(v.x for v in q) * w) - 3), max(0, int((1 - max(v.y for v in q)) * h) - 3),
+                  int(max(v.x for v in q) * w) + 4, int((1 - min(v.y for v in q)) * h) + 4]
+            shoot(sc, out / f"{name}_hand", fb, w, h)
+        only(head)
+        shoot(sc, out / f"{name}_head", hb, w, h)
+        for i, lip in enumerate(LIPS):
+            for j, op in enumerate(OPENS):
+                face.mouth((op, *lip, 0.1, 0.0))
+                shoot(sc, out / f"{name}_m{i}{j}", mb, w, h)
+        face.mouth(talk.vec("FV"))
+        shoot(sc, out / f"{name}_mfv", mb, w, h)
+        face.mouth(rest)
         for k, b in BLINKS.items():
             face.blink(b)
-            shoot(sc, out / f"{name}_eyes_{k}", eb, w, h)
-        meta = dict(size=[w, h], scale=SCALE, center_x=round(-X0 * SCALE), floor_y=round(Z1 * SCALE), mouth=mb,
-                    eyes=eb, mouths={k: [round(float(x), 4) for x in v] for k, v in shapes.items()})
+            shoot(sc, out / f"{name}_e{k}", eb, w, h)
+        face.blink(0)
+        if spec.get("brows", "calm") != "worried":
+            for tag in "LR":
+                for k in ("calm", "raised"):
+                    fm.show(f"brow_{k}.{tag}", k == "raised")
+            shoot(sc, out / f"{name}_eup", eb, w, h)
+        b = arm.pose.bones["head"]
+        neck = world_to_camera_view(sc, sc.camera, arm.matrix_world @ b.matrix @ Vector((0, 0, 0)))
+        meta = dict(size=[w, h], center_x=round(-X0 * SCALE), pivot=[round(neck.x * w, 1), round((1 - neck.y) * h, 1)], mouth=mb, eyes=eb, head=hb,
+                    hand=fb if front else None, brow=spec.get("brows", "calm") != "worried", opens=OPENS, lips=LIPS)
         (out / f"{name}.json").write_text(json.dumps(meta))
         print("pose", name, flush=True)
 

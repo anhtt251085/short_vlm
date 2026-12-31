@@ -15,7 +15,7 @@ import fox_model  # noqa: E402
 
 @pytest.fixture(scope="module")
 def rig():
-    return fox_model.build(density=0.02)[1]
+    return fox_model.build()[1]
 
 
 def visible(name):
@@ -25,7 +25,7 @@ def visible(name):
 @pytest.mark.parametrize("pose", list(fox_model.POSES))
 def test_every_pose_shows_one_face_and_one_paw_per_hand(rig, pose):
     fox_model.apply_pose(rig, pose)
-    assert sum(visible(f"head_{k}") for k in ("closed", "open", "worried")) == 1
+    assert visible("head") and visible("tongue") == (fox_model.POSES[pose].get("mouth", "closed") != "closed")
     for tag in "LR":
         assert sum(visible(f"paw_{k}.{tag}") for k in fox_model.PAWS) == 1
         assert sum(visible(f"brow_{k}.{tag}") for k in ("calm", "worried", "raised")) == 1

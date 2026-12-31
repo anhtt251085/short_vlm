@@ -12,35 +12,27 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "blender"))
 
 import talk  # noqa: E402
 
-T = np.linspace(-0.9, 0.9, 13)
-X = T * talk.W0
-UPPER = talk.U0 + talk.LIFT0 * T ** 2
-LOWER = UPPER - talk.GAP0 * talk.gap(T)
-Y = np.full_like(X, -1.1)
-
-
-def lips(name):
-    m = talk.vec(name)
-    return talk.warp(np.c_[X, Y, UPPER], m), talk.warp(np.c_[X, Y, LOWER], m)
+def lip_edges(name):
+    return talk.fm.lips(np.linspace(-0.3, 0.3, 25), talk.vec(name))
 
 
 @pytest.mark.parametrize("name", ["rest", "MBP"])
 def test_closed_shapes_bring_the_lips_together(name):
-    up, lo = lips(name)
-    assert np.abs(up[:, 2] - lo[:, 2]).max() < 1e-6
+    up, lo = lip_edges(name)
+    assert np.abs(up - lo).max() < 1e-9
 
 
 def test_shapes_differ_as_expected():
     def size(name):
-        up, lo = lips(name)
-        return (up[:, 2] - lo[:, 2]).max(), np.ptp(up[:, 0])
+        up, lo = lip_edges(name)
+        return (up - lo).max(), talk.vec(name)[1]
     assert size("A")[0] > size("slight")[0] > 0
-    assert size("U")[1] < size("O")[1] < size("A")[1] < size("E")[1]
+    assert size("U")[1] < size("O")[1] < size("A")[1] <= size("E")[1]
 
 
-def test_the_rest_of_the_head_does_not_move():
-    far = np.array([[0.9, 0.2, 6.5], [0, 1.0, 6.0], [0.4, -0.5, 6.6]])
-    assert np.allclose(talk.warp(far, talk.vec("A")), far)
+def test_opening_the_mouth_leaves_the_upper_head_alone():
+    far = np.array([[0.7, 0.2, 6.6], [0, 0.9, 6.3], [0.3, -0.6, 6.7]], np.float32)
+    assert np.allclose(talk.fm.head_sdf(far, talk.vec("A")), talk.fm.head_sdf(far), atol=2e-3)
 
 
 def fake_speech(units, unit=0.045, hop=0.01):
@@ -92,7 +84,7 @@ def test_mouth_closes_for_lip_sounds_and_in_pauses():
     for t, shape in keys:
         if shape == "MBP":
             assert np.interp(t - 0.03, times, m[:, 0]) < 0.12
-    assert m[:, 0].max() > 0.6
+    assert m[:, 0].max() > 0.45
 
 
 def test_too_little_audio_is_reported():
@@ -116,3 +108,12 @@ def test_lip_closure_is_never_lost_between_video_frames(offset):
     m = talk.mouth_track(keys, e, times)
     for t in [t for t, shape in keys if shape == "MBP"]:
         assert m[np.abs(times - t + 0.03) < 0.025, 0].min() < 0.06
+
+
+def test_mouth_moves_smoothly_between_sounds():
+    units = talk.to_units(TEXTS[2])
+    e, _ = fake_speech(units)
+    times = np.arange(0, len(e) * 0.01, 1 / 30)
+    m = talk.mouth_track(talk.mouth_keys(units, talk.align(e, units)), e, times)
+    assert np.abs(np.diff(m[:, 1])).max() < 0.05          # lip width glides
+    assert np.abs(np.diff(m[:, 0], 2)).max() < 0.55       # no sudden jerks of the jaw
