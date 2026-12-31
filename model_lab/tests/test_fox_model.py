@@ -3,6 +3,7 @@
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 pytest.importorskip("bpy")
@@ -28,7 +29,6 @@ def test_every_pose_shows_one_face_and_one_paw_per_hand(rig, pose):
     assert visible("head") and visible("tongue") == (fox_model.POSES[pose].get("mouth", "closed") != "closed")
     for tag in "LR":
         assert sum(visible(f"paw_{k}.{tag}") for k in fox_model.PAWS) == 1
-        assert sum(visible(f"brow_{k}.{tag}") for k in ("calm", "worried", "raised")) == 1
 
 
 def test_arms_reach_their_targets_and_idle_resets(rig):
@@ -58,3 +58,20 @@ def test_blink_closes_the_eyes_and_opens_them_again(rig):
     assert low() < start - 0.15
     fox_model.set_lids()
     assert low() == pytest.approx(start, abs=1e-6)
+
+
+def test_expressions_move_brows_and_lids_gradually(rig):
+    points = lambda tag: np.array([p.co[:3] for p in bpy.data.objects[f"brow.{tag}"].data.splines[0].points])
+    fox_model.set_expression("neutral")
+    start = points("L")
+    fox_model.set_expression("raised", 0.5)
+    half = points("L")
+    fox_model.set_expression("raised")
+    full = points("L")
+    assert (full[:, 2] - start[:, 2]).min() > 0.05                                    # the whole brow goes up
+    assert np.allclose(half[:, 2], (start[:, 2] + full[:, 2]) / 2, atol=0.01)         # and is halfway at half strength
+    fox_model.set_expression("worry")
+    worry = points("L")
+    assert worry[0, 2] > start[0, 2] and worry[-1, 2] < start[-1, 2]                  # inner end up, outer end down
+    fox_model.set_expression("neutral")
+    assert np.allclose(points("L"), start, atol=1e-5)

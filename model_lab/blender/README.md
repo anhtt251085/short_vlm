@@ -11,7 +11,7 @@ python render_fox.py render --blend out/fox.blend --out out --poses idle happy -
 
 - `build` writes `fox.blend` and `fox.glb`.
 - `render` options: `--poses`, `--views front three_quarter side back`, `--closeup`, `--size W H`, `--samples`, `--background '#F3E9DC'` or `none` for transparent.
-- Renders on the CPU. The surface is smooth and sculpted, with no hair strands, so images render quickly and need about 2 GB of memory.
+- Renders on the CPU, with about 2.5 GB of memory per process. Head, ears, tail, and hair have fine strands. The muzzle and jaw have none, so the mouth can move freely.
 
 | File | What it holds |
 |---|---|
@@ -34,13 +34,18 @@ ffmpeg -framerate 24 -i out/frames/%04d.png -i line.wav -pix_fmt yuv420p -c:a aa
 ## Picture library for the app
 
 ```bash
-python sprites.py poses --blend out/fox.blend --out ../../assets/character/fox_sprites
+python sprites.py face --blend out/fox.blend --out ../../assets/character/fox_sprites
+python sprites.py arms --blend out/fox.blend --out ../../assets/character/fox_sprites
 python sprites.py props --out ../../assets/character/fox_sprites
 ```
 
-Renders a body and a head for each pose, 33 mouth patches, blinks, and lifted brows, and the ten story props as 3D objects (`props.py`). Rerun it after changing the model.
+Rerun these after changing the model. Expect about an hour on 4 cores. They render the Fox in layers, so the app can move each part by itself:
 
-**Rig:** 16 bones (root, chest, head, tail, arms, legs). `set_mouth` re-sculpts the head for any mouth, `set_lids` moves the eyelids. Brows (3 shapes, separate per side) and paws (5 per hand) are swappable parts.
+- `face`: the tail, the head, 99 mouths (8 openings, 4 lip shapes, and "f/v", each sad, calm, and smiling), 6 in-between steps for each emotion, and blinks.
+- `arms`: 10 in-between frames from the resting position to each gesture. `--only idle happy` renders just those.
+- `props`: the ten story props as 3D objects (`props.py`).
+
+**Rig:** 16 bones (root, chest, head, tail, arms, legs). `set_mouth` re-sculpts the head for any mouth, `set_expression` moves brows, eyelids, and gaze by any amount between neutral and an emotion (`EXPRESSIONS`). Paws (5 per hand) are swappable parts.
 
 **Known limits**
 - Lip-sync works in rendered clips only. The mouth is re-sculpted by code for each frame, so the saved `.blend` and the GLB hold one mouth.

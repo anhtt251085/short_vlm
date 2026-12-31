@@ -12,6 +12,7 @@ from mathutils import Matrix, Vector
 
 import sdf
 
+RNG = np.random.default_rng(7)
 V = lambda *a: np.array(a, np.float32)
 
 
@@ -76,6 +77,8 @@ class Fox:
         bpy.context.scene.collection.children.link(self.col)
         self.mat = {
             "fur": material("fur", rough=0.62, attr="Col", sheen=0.25, soft=0.22),
+            "strand": material("fur_strands", rough=0.70, attr="Col", sheen=0.15),
+            "hair_strand": material("hair_strands", rough=0.48, attr="Col"),
             "hair": material("hair", HAIR, 0.46, coat=0.10),
             "navy": material("suit", NAVY, 0.80, sheen=0.15, fabric=0.06),
             "knit": material("knit", lin("#8F949F"), 0.88, sheen=0.35, fabric=0.10),
@@ -133,6 +136,22 @@ class Fox:
         self.col.objects.link(o)
         return o
 
+    def strands(self, name, pts, radius, color, mat, tip=0.15):
+        """pts: (n, k, 3) strand points. One colour per strand."""
+        n, k = pts.shape[:2]
+        h = bpy.data.hair_curves.new(name)
+        h.add_curves([k] * n)
+        h.attributes["position"].data.foreach_set("vector", pts.astype(np.float32).ravel())
+        r = np.broadcast_to(np.asarray(radius, np.float32).reshape(-1, 1) * np.linspace(1, tip, k), (n, k))
+        a = h.attributes.get("radius") or h.attributes.new("radius", "FLOAT", "POINT")
+        a.data.foreach_set("value", r.astype(np.float32).ravel())
+        c = h.attributes.new("Col", "FLOAT_COLOR", "CURVE")
+        c.data.foreach_set("color", np.c_[color, np.ones(n)].astype(np.float32).ravel())
+        h.materials.append(self.mat[mat])
+        o = bpy.data.objects.new(name, h)
+        self.col.objects.link(o)
+        return o
+
     def tag(self, bone, *objs):
         self.groups.setdefault(bone, []).extend(objs)
         return objs[0]
@@ -167,6 +186,27 @@ def frames(path):
         out.append(a)
     a = np.array(out)
     return t, a, np.cross(t, a)
+
+
+def sample_surface(v, f, n):
+    a, b, c = v[f[:, 0]], v[f[:, 1]], v[f[:, 2]]
+    w = np.linalg.norm(np.cross(b - a, c - a), axis=1)
+    i = RNG.choice(len(f), n, p=w / w.sum())
+    r1, r2 = np.sqrt(RNG.random((n, 1))), RNG.random((n, 1))
+    return (1 - r1) * a[i] + r1 * (1 - r2) * b[i] + r1 * r2 * c[i]
+
+
+def grow(p, nrm, comb, length, lift, k=5, droop=0.0):
+    """Strands that leave the skin along the normal and lie down in the comb direction."""
+    comb = comb - nrm * np.sum(comb * nrm, 1, keepdims=True)
+    comb /= np.maximum(np.linalg.norm(comb, axis=1, keepdims=True), 1e-6)
+    comb = comb + RNG.normal(0, 0.06, comb.shape)
+    t = np.linspace(0, 1, k)[None, :, None]
+    L = np.asarray(length).reshape(-1, 1, 1)
+    lift = np.asarray(lift).reshape(-1, 1, 1)
+    out = p[:, None] + L * (nrm[:, None] * lift * (t - 0.45 * t ** 2) + comb[:, None] * (0.25 * t + 0.75 * t ** 1.4))
+    out[..., 2] -= droop * L[..., 0] * t[0, :, 0] ** 2
+    return out
 
 
 def sculpt(fox, name, fn, lo, hi, step, mat):
@@ -310,10 +350,37 @@ def build_head(fox):
         d = sdf.union(d, sdf.ellipsoid(q, (0, -1.34, 5.97), (0.088, 0.10, 0.068)), 0.07)
         return sdf.cut(d, sdf.ellipsoid(q, (0.074, -1.44, 5.982), (0.031, 0.05, 0.026)), 0.02)
     fox.tag("head", sculpt(fox, "nose", nose, (-0.26, -1.54, 5.82), (0.26, -1.14, 6.18), 0.010, "nose"))
+    build_fur(fox)
     build_eyes(fox, head_sdf)
     build_ears(fox)
     build_glasses(fox)
     build_hair(fox)
+
+
+def build_fur(fox, n=330000):
+    """Fine, short, soft fur. It stops where the mouth moves the skin, leaving muzzle and jaw velvety."""
+    v, f = sdf.mesh(head_sdf, (-1.36, -1.52, 5.08), (1.36, 1.12, 7.44), 0.03)
+    p = sample_surface(v, f, n)
+    move = np.max([np.abs(head_sdf(p, m) - head_sdf(p)) for m in (MOUTHS["open"], (1.0, 0.345, 0.115, 0, 0, 0), (1.0, 0.18, -0.01, 0.95, 0, 0))], 0)
+    x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
+    muzzle = smoothstep(0.62, 0.40, x) * smoothstep(-0.62, -0.85, y) * smoothstep(6.12, 6.02, z)
+    calm = (1 - smoothstep(0.0015, 0.010, move)) * (1 - muzzle)          # 0 where the skin moves
+    q = np.c_[x, p[:, 1:]]
+    keep = (RNG.random(n) < calm) & (calm > 0.03) & (np.linalg.norm(q - EYE, axis=1) > EYE_R + 0.045)
+    p, x, y, z, calm = p[keep], x[keep], y[keep], z[keep], calm[keep]
+    n = len(p)
+    nr = sdf.normals(head_sdf, p)
+    cheek = smoothstep(0.60, 1.0, x) * smoothstep(6.45, 6.15, z)
+    back = smoothstep(0.1, 0.7, y)
+    # Short fur on the three cheek points, where the surface curves too sharply for long strands
+    near = np.min([np.linalg.norm(np.c_[x, y, z] - np.array(t), axis=1) for t in ((1.16, 0.30, 6.16), (1.05, 0.34, 5.87), (0.88, 0.32, 5.62))], 0)
+    tips = 0.22 + 0.78 * smoothstep(0.06, 0.26, near)
+    L = (0.062 + 0.19 * cheek + 0.08 * back) * tips * (0.25 + 0.75 * calm) * RNG.uniform(0.75, 1.15, n)
+    comb = p - V(0, -1.18, 6.02)
+    comb /= np.linalg.norm(comb, axis=1, keepdims=True)
+    comb = comb + cheek[:, None] * np.c_[np.sign(p[:, 0]) * 0.5, np.full(n, 0.7), np.full(n, 0.06)]
+    c = head_colour(p + np.c_[np.zeros(n), np.zeros(n), RNG.normal(0, 0.012, n)].astype(np.float32)) * RNG.uniform(0.89, 1.09, (n, 1))
+    fox.tag("head", fox.strands("fur_head", grow(p, nr, comb, L, 0.22 + 0.08 * cheek), 0.0036, c, "strand"))
 
 
 def cap(c, r, axis, angle, n=28, rings=10):
@@ -339,10 +406,10 @@ def lid_edge(level, curve=LID_CURVE):
     return u, np.minimum(level + curve * (u / 1.75) ** 2, 1.55)
 
 
-def lid_shell(s, level, curve=LID_CURVE):
+def lid_shell(s, level, curve=LID_CURVE, low=-0.60):
     """Upper lid down to `level` (radians above the eye's centre), or the lower lid if level is None."""
     c = EYE * V(s, 1, 1)
-    u, edge = lid_edge(level, curve) if level is not None else (np.linspace(-1.75, 1.75, 40), -0.60 + 0.30 * (np.linspace(-1, 1, 40)) ** 2)
+    u, edge = lid_edge(level, curve) if level is not None else (np.linspace(-1.75, 1.75, 40), low + 0.30 * (np.linspace(-1, 1, 40)) ** 2)
     end = 1.6 if level is not None else -1.5
     out = []
     for k in np.linspace(0, 1, 16):
@@ -357,11 +424,14 @@ def lash_line(s, level, curve=LID_CURVE):
     return EYE * V(s, 1, 1) + (EYE_R + 0.026) * np.c_[np.sin(j) * np.cos(el), -np.cos(j) * np.cos(el), np.sin(el)]
 
 
-def set_lids(level=LID, blink=0.0):
-    """Move the upper lids. blink: 0 leaves them at `level`, 1 closes the eyes."""
+def set_lids(level=LID, blink=0.0, low=-0.60):
+    """Move the lids. blink: 0 leaves the upper lid at `level`, 1 closes the eyes. low: lower lid height."""
     lv = level + (-1.0 - level) * blink
     cv = LID_CURVE + (0.20 - LID_CURVE) * blink
     for s, tag in ((1, "L"), (-1, "R")):
+        o = bpy.data.objects[f"lid_lower.{tag}"]
+        o.data.vertices.foreach_set("co", lid_shell(s, None, low=low).astype(np.float32).ravel())
+        o.data.update()
         o = bpy.data.objects[f"lid_upper.{tag}"]
         o.data.vertices.foreach_set("co", lid_shell(s, lv, cv).astype(np.float32).ravel())
         o.data.update()
@@ -387,15 +457,41 @@ def build_eyes(fox, skin):
             fox.tag("head", lid)
         w = 0.55 + 0.45 * np.sin(np.linspace(0, math.pi, 32))
         fox.tag("head", fox.tube(f"lash.{tag}", lash_line(s, LID), 0.018, "ink", taper=w))
-        for nm, pts in (("calm", [(0.15, 6.640), (0.32, 6.705), (0.54, 6.700), (0.72, 6.580)]),       # level and attentive
-                        ("worried", [(0.15, 6.745), (0.30, 6.715), (0.50, 6.640), (0.70, 6.530)]),
-                        ("raised", [(0.16, 6.735), (0.34, 6.825), (0.55, 6.820), (0.72, 6.680)])):
-            q = spline([(s * a, 0, b) for a, b in pts], 24)
-            for r in q:
-                r[1] = sdf.front(skin, r[0], r[2]) - 0.035
-            taper = np.interp(np.linspace(0, 1, 24), [0, 0.04, 0.35, 0.8, 1], [0.80, 1.0, 1.0, 0.62, 0.12])
-            b = fox.tube(f"brow_{nm}.{tag}", q, 0.047, "brow", taper=taper)
-            fox.tag("head", b)
+        taper = np.interp(np.linspace(0, 1, 24), [0, 0.04, 0.35, 0.8, 1], [0.80, 1.0, 1.0, 0.62, 0.12])
+        fox.tag("head", fox.tube(f"brow.{tag}", [(s * a, 0, 6.6) for a in np.linspace(0.15, 0.72, 24)], 0.047, "brow", taper=taper))
+    set_expression("neutral")
+
+
+# Expressions: brow shapes (inner to outer end) for the character's left and right, how far the upper
+# lid is open, the height of the lower lid, and gaze. Any mix between neutral and an expression is valid.
+_calm = ((0.15, 6.640), (0.32, 6.705), (0.54, 6.700), (0.72, 6.580))
+_up = ((0.16, 6.735), (0.34, 6.825), (0.55, 6.820), (0.72, 6.680))
+_worry = ((0.15, 6.765), (0.30, 6.735), (0.50, 6.655), (0.70, 6.535))
+EXPRESSIONS = {
+    "neutral": (_calm, _calm, LID, -0.60, (0, 0)),
+    "curious": (_up, _calm, LID + 0.03, -0.60, (0, 0)),
+    "raised": (_up, _up, LID + 0.06, -0.60, (0, 0)),
+    "worry": (_worry, _worry, 0.62, -0.60, (0, 0)),
+    "think": (_up, _calm, 0.50, -0.56, (0.10, 0.16)),
+    "joy": (_up, _up, 0.42, -0.36, (0, 0)),
+}
+
+
+def set_expression(name, k=1.0, blink=0.0):
+    """Move brows, lids, and gaze from neutral (k=0) to an expression (k=1)."""
+    a, b = EXPRESSIONS["neutral"], EXPRESSIONS[name]
+    mix = lambda p, q: np.asarray(p, float) * (1 - k) + np.asarray(q, float) * k
+    for tag, s, pts in (("L", 1, mix(a[0], b[0])), ("R", -1, mix(a[1], b[1]))):
+        q = spline([(s * u, 0, z) for u, z in pts], 24)
+        y = sdf.front_many(head_sdf, q[:, 0], q[:, 2]) - 0.035
+        for o, u, v, z in zip(bpy.data.objects[f"brow.{tag}"].data.splines[0].points, q[:, 0], y, q[:, 2]):
+            o.co = (u, v, z, 1)
+        gx, gz = mix(a[4], b[4])
+        c = Vector(EYE * V(s, 1, 1))
+        turn = Matrix.Rotation(gx * 1.6, 4, "Z") @ Matrix.Rotation(-gz * 1.6, 4, "X")
+        for part in ("iris", "pupil", "glint"):
+            bpy.data.objects[f"eye_{part}.{tag}"].matrix_basis = Matrix.Translation(c) @ turn @ Matrix.Translation(-c)
+    set_lids(float(mix(a[2], b[2])), blink, float(mix(a[3], b[3])))
 
 
 def build_ears(fox):
@@ -420,6 +516,19 @@ def build_ears(fox):
             if (side == "front") == (s < 0):
                 f = [q[::-1] for q in f]
             fox.tag("head", fox.mesh(f"ear_{side}.{tag}", v, f, "fur", color=col.reshape(-1, 3)))
+            m = 26000
+            a, b = RNG.uniform(0, 68.99, m), RNG.uniform(0, n - 1.01, m)
+            i, j = a.astype(int), b.astype(int)
+            u, w = (a - i)[:, None], (b - j)[:, None]
+            g, h = v.reshape(70, n, 3), col.reshape(70, n, 3)
+            at = lambda q: (1 - u) * ((1 - w) * q[i, j] + w * q[i, j + 1]) + u * ((1 - w) * q[i + 1, j] + w * q[i + 1, j + 1])
+            nrm = np.cross(g[i + 1, j] - g[i, j], g[i, j + 1] - g[i, j])
+            nrm /= np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-9)
+            nrm *= np.sign(nrm[:, 1:2]) * (1 if side == "back" else -1)
+            tuft = (side == "front") * smoothstep(0.2, 1.0, t[j]) * smoothstep(7.45, 6.9, at(g)[:, 2])      # longer from the inner edge
+            comb = np.tile(V(s * 0.25, 0, 1.0), (m, 1)) + tuft[:, None] * V(s * 0.9, 0, -0.3)
+            L = (0.075 + 0.17 * tuft) * RNG.uniform(0.75, 1.15, m)
+            fox.tag("head", fox.strands(f"fur_ear_{side}.{tag}", grow(at(g), nrm, comb, L, 0.18), 0.0034, at(h) * RNG.uniform(0.94, 1.06, (m, 1)), "strand"))
 
 
 def build_glasses(fox):
@@ -486,6 +595,17 @@ def build_hair(fox):
         return np.maximum(d, -(p[..., 2] - (6.98 - 1.35 * smoothstep(-0.55, 0.55, p[..., 1]))))
     sv, sf = sdf.mesh(scalp, (-1.1, -0.8, 5.5), (1.1, 1.2, 7.6), 0.04)
     o = sum(len(q) for q in v)
+    pts, col = [], []
+    for g, rad, flat in locks:
+        m, k2 = int(26000 * rad), 18
+        path = spline(g, k2); _, aa, bb = frames(path)
+        st = np.linspace(0, 1, k2)
+        prof = np.interp(st, [0, 0.18, 0.5, 0.8, 1], [0.25, 0.85, 1.0, 0.66, 0.10]) * rad * 1.015
+        w = RNG.uniform(0, 2 * math.pi, m)[:, None] + RNG.normal(0, 0.10, (m, 1)) * st       # a slight drift keeps it natural
+        q = path[None] + prof[None, :, None] * (np.cos(w)[..., None] * aa[None] + flat * np.sin(w)[..., None] * bb[None])
+        pts.append(q + RNG.normal(0, 0.004, (m, 1, 3)))
+        col.append(HAIR * RNG.uniform(0.95, 1.06) * RNG.uniform(0.76, 1.24, (m, 1)))
+    fox.tag("head", fox.strands("hair_strands", np.concatenate(pts), 0.0036, np.concatenate(col), "hair_strand", tip=0.4))
     hair = fox.mesh("hair", np.concatenate(v + [sv]), f + [tuple(q) for q in sf + o], "hair")
     # Fuse the locks into one sculpted piece with soft grooves between them
     m = hair.modifiers.new("fuse", "REMESH"); m.mode, m.voxel_size, m.use_smooth_shade = "VOXEL", 0.018, True
@@ -765,6 +885,19 @@ def build_tail(fox):
     saw = np.abs(((w[None] * 6 / (2 * math.pi) + 0.8 * u[:, None]) % 1) * 2 - 1)
     c = smoothstep(-0.012, 0.012, u[:, None] - (0.50 + 0.13 * saw ** 1.3))[..., None]
     fox.tag("tail", fox.mesh("tail", v.reshape(-1, 3), f, "fur", color=(ORANGE + (CREAM - ORANGE) * c).reshape(-1, 3)))
+    m = 150000
+    size = rad * np.linalg.norm(np.gradient(path, axis=0), axis=1)
+    i = np.clip(np.interp(RNG.random(m), np.cumsum(size) / size.sum(), np.arange(k)), 0, k - 1.001)
+    j, fr, an = i.astype(int), (i % 1)[:, None], RNG.uniform(0, 2 * math.pi, m)
+    mix = lambda q: q[j] * (1 - fr) + q[j + 1] * fr
+    nr = np.cos(an)[:, None] * mix(a) + np.sin(an)[:, None] * mix(b)
+    uu = i / (k - 1)
+    root = mix(path) + nr * (mix(rad[:, None]) * (1 + 0.030 * np.sin(an * 6 + 5 * uu) * np.sin(math.pi * uu))[:, None])
+    us = uu + RNG.normal(0, 0.010, m)
+    sw = np.abs(((an * 6 / (2 * math.pi) + 0.8 * us) % 1) * 2 - 1)
+    cc = smoothstep(-0.012, 0.012, us - (0.50 + 0.13 * sw ** 1.3))[:, None]
+    L = np.interp(uu, [0, .15, .5, .9, 1], [.18, .30, .40, .30, .18]) * RNG.uniform(.75, 1.15, m)
+    fox.tag("tail", fox.strands("fur_tail", grow(root, nr, mix(t), L, 0.20, k=6), 0.0045, (ORANGE + (CREAM - ORANGE) * cc) * RNG.uniform(0.93, 1.07, (m, 1)), "strand"))
 
 
 # ------------------------------------------------------------------ rig
@@ -854,27 +987,29 @@ _steeple = dict(L=dict(wrist=(0.40, -0.98, 3.42), pole=(1.9, 0.5, 3.0), fingers=
                 R=dict(wrist=(-0.40, -0.98, 3.42), pole=(-1.9, 0.5, 3.0), fingers=(0.42, -0.10, 0.90), palm=(0.90, 0.1, -0.42), paw="open"))
 _down = lambda s: dict(wrist=(s * 1.17, -0.12, 2.92), pole=(s * 2, 0.6, 3.9), fingers=(-s * 0.05, -0.12, -1), palm=(-s * 0.85, 0.5, 0), paw="relaxed")
 _waist = lambda s: dict(wrist=(s * 0.34, -0.96, 3.40), pole=(s * 1.9, 0.4, 3.0), fingers=(-s * 1, -0.10, 0.10), palm=(-s * 0.1, 0.9, -0.3), paw="relaxed")
+# Resting place between gestures: both arms bent, hands low. Every gesture starts and ends here.
+HUB = dict(L=dict(wrist=(0.92, -0.98, 3.50), pole=(1.9, 0.3, 3.0), fingers=(-0.35, -0.75, 0.35), palm=(-0.8, 0.1, -0.5), paw="relaxed"), R=_waist(-1))
 POSES = {
     "idle": dict(_steeple, head=(1, 0, -3)),
     "thinking": dict(
-        head=(3, -6, 7), eyes=(0.10, 0.16), brows=("raised", "calm"), lid=0.52,
+        head=(3, -6, 7), expr="think",
         L=dict(wrist=(0.46, -1.10, 4.60), pole=(1.0, -0.8, 3.0), fingers=(-0.12, 0.10, 1), palm=(-0.75, 0.65, 0), paw="point"),
         R=dict(wrist=(0.42, -0.92, 3.62), pole=(-1.7, -0.3, 3.2), fingers=(1, -0.05, 0.10), palm=(0, 1, 0), paw="relaxed")),
     "pointing": dict(
-        head=(0, 0, 6), mouth="open", brows=("raised", "calm"),
+        head=(0, 0, 6), mouth="open", expr="curious",
         L=dict(wrist=(1.92, -0.92, 4.45), pole=(1.6, 0.4, 3.0), fingers=(1, -0.30, 0.22), palm=(0.0, -0.45, 1), paw="open"), R=_waist(-1)),
     "explain": dict(
-        head=(0, 2, 3), mouth="open", brows=("raised", "calm"),
+        head=(0, 2, 3), mouth="open", expr="curious",
         L=dict(wrist=(1.22, -1.02, 4.28), pole=(1.9, 0.2, 3.0), fingers=(0.10, -0.12, 1), palm=(-0.55, -0.85, 0), paw="point"), R=_waist(-1)),
     "happy": dict(
-        head=(-1, 4, 3), mouth="open", brows="raised", lid=0.46,
+        head=(-1, 4, 3), mouth="open", expr="joy",
         L=dict(wrist=(1.02, -1.10, 4.10), pole=(1.9, 0.1, 3.0), fingers=(-0.45, -0.85, 0.12), palm=(-0.9, 0.45, 0), paw="thumb"), R=_waist(-1)),
     "worried": dict(
-        head=(4, -5, -3), mouth="worried", brows="worried", lid=0.62,
+        head=(4, -5, -3), mouth="worried", expr="worry",
         L=dict(wrist=(0.36, -1.12, 4.60), pole=(1.1, -0.7, 3.0), fingers=(-0.12, 0.12, 1), palm=(-0.5, 0.9, 0), paw="fist"),
         R=dict(wrist=(0.42, -0.92, 3.62), pole=(-1.7, -0.3, 3.2), fingers=(1, -0.05, 0.10), palm=(0, 1, 0), paw="relaxed")),
     "celebrate": dict(
-        head=(-4, 5, 2), mouth="open", brows="raised",
+        head=(-4, 5, 2), mouth="open", expr="joy",
         L=dict(wrist=(1.62, -0.55, 5.55), pole=(2.3, 0.2, 4.2), fingers=(0.05, 0, 1), palm=(-0.6, -0.8, 0), paw="fist"),
         R=dict(wrist=(-1.02, -0.92, 3.75), pole=(-1.8, 0.4, 3.4), fingers=(0.35, -0.7, 0.55), palm=(0.8, 0.5, 0), paw="fist")),
 }
@@ -922,18 +1057,8 @@ def apply_pose(arm, name):
         r = Matrix.Rotation(math.radians(by), 3, "Y") @ Matrix.Rotation(math.radians(bx), 3, "X")
         pb[bone].matrix = Matrix.Translation(m.translation) @ (r @ m.to_3x3()).to_4x4()
         upd()
-    set_lids(spec.get("lid", LID))
-    brows = spec.get("brows", "calm")
-    brows = dict(zip("LR", (brows, brows) if isinstance(brows, str) else brows))
     set_mouth(MOUTHS[spec.get("mouth", "closed")])
-    for tag in "LR":
-        for k in ("calm", "worried", "raised"):
-            show(f"brow_{k}.{tag}", k == brows[tag])
-        gx, gz = spec.get("eyes", (0, 0))
-        c = Vector(EYE * V(1 if tag == "L" else -1, 1, 1))
-        for part in ("iris", "pupil", "glint"):
-            r = (Matrix.Rotation(gx * 1.6, 4, "Z") @ Matrix.Rotation(-gz * 1.6, 4, "X"))
-            bpy.data.objects[f"eye_{part}.{tag}"].matrix_basis = Matrix.Translation(c) @ r @ Matrix.Translation(-c)
+    set_expression(spec.get("expr", "neutral"))
     upd()
 
 

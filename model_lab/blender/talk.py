@@ -26,16 +26,17 @@ from modellab.lipsync import (  # noqa: E402, F401
 LINE = "Bạn đang muốn kinh doanh? Hãy bắt đầu từ một vấn đề có thật."
 
 class Face:
-    """Drives the mouth and eyelids of a loaded Fox."""
-
-    lid = fm.LID
+    """Drives the mouth, expression, and eyelids of a loaded Fox."""
 
     def mouth(self, m):
         fm.set_mouth(m)
 
+    def expression(self, name, k=1.0, blink=0.0):
+        fm.set_expression(name, k, blink)
+
     def blink(self, b):
         """b: 0 eyes open, 1 closed."""
-        fm.set_lids(self.lid, b)
+        fm.set_expression("neutral", 1.0, b)
 
 
 # ------------------------------------------------------------------ performance
@@ -59,7 +60,7 @@ def body(arm, t, g):
         arms[side]["paw"] = (up if g > 0.45 else rest)[side]["paw"]
     arms["L"]["wrist"] = tuple(np.array(arms["L"]["wrist"]) + np.array((0, 0, 0.03 * math.sin(t * 5) * g)))
     fm.POSES["_talk"] = dict(
-        **arms, mouth="open", brows=("raised", "calm") if g > 0.5 else "calm",
+        **arms, mouth="open", expr="curious" if g > 0.5 else "neutral",
         head=(2.0 * math.sin(t * 3.1) - 6 * g * (1 - g), 2.5 * math.sin(t * 1.7 + 0.5), 3.0 * math.sin(t * 1.3) + 2 * g))
     fm.apply_pose(arm, "_talk")
 

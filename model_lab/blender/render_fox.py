@@ -95,7 +95,7 @@ def main():
         for o in ("floor", "camera", "key", "fill", "rim_l", "rim_r"):
             bpy.data.objects[o].select_set(False)
         for o in bpy.data.collections["Fox"].objects:
-            o.select_set(not o.hide_viewport)
+            o.select_set(o.type != "CURVES" and not o.hide_viewport)
         bpy.ops.export_scene.gltf(filepath=str(out / "fox.glb"), use_selection=True, export_apply=True,
                                   export_vertex_color="ACTIVE", export_all_vertex_colors=False)
         print(f"built in {time.time() - t:.0f}s")

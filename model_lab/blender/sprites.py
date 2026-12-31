@@ -1,9 +1,10 @@
 """Render the Fox once as a library of pictures, so videos can be assembled without Blender or a GPU.
 
-  python sprites.py poses --blend out/fox.blend --out ../../assets/character/fox_sprites [--only idle happy]
+  python sprites.py face --blend out/fox.blend --out ../../assets/character/fox_sprites
+  python sprites.py arms --blend out/fox.blend --out ../../assets/character/fox_sprites [--only idle happy]
   python sprites.py props --out ../../assets/character/fox_sprites
 
-For each pose: the body, the head, and small patches that replace only the mouth or the eyes.
+One head with patches for mouths and emotions, a tail, and in-between frames for every arm gesture.
 """
 
 import argparse
@@ -25,15 +26,23 @@ import talk  # noqa: E402
 
 SCALE = 250                               # pixels per model unit
 X0, X1, Z0, Z1 = -3.2, 3.3, 2.0, 8.4      # what the full picture shows (model units)
-BLINKS = {"30": 0.30, "65": 0.65, "100": 1.0}
-# Mouth pictures: every jaw opening for every lip shape. The app blends between neighbours.
+STEPS = 10                                # in-between frames for each arm gesture
+FACE_STEPS = 6                            # in-between pictures for each emotion
+BLINKS = (30, 65, 100)                    # percent closed
+# Mouth pictures: every jaw opening, for every lip shape, for every mood. The app blends neighbours.
 OPENS = [0.0, 0.10, 0.20, 0.32, 0.46, 0.62, 0.80, 1.0]
 LIPS = [(0.345, 0.115, 0.0), (0.318, 0.078, 0.0), (0.255, 0.030, 0.40), (0.180, -0.010, 0.95)]      # wide ... round
-FRONT_HAND = ("thinking", "worried")      # poses where a paw is in front of the chin
+MOODS = {"smile": 0.035, "calm": 0.0, "sad": -0.065}                                                # corners up or down
+FRONT_HAND = ("thinking", "worried")      # gestures where a paw passes in front of the chin
 
 
-def pose_specs():
-    return {k: dict(v, mouth="open") for k, v in fm.POSES.items() if not k.startswith("_")}   # the mouth talk.Face can move
+def between(a, b, k):
+    """Arms part of the way from one gesture to another."""
+    out = {}
+    for side in "LR":
+        out[side] = {q: talk.mix(a[side][q], b[side][q], k) for q in ("wrist", "pole", "fingers", "palm")}
+        out[side]["paw"] = (b if k > 0.45 else a)[side]["paw"]
+    return out
 
 
 def camera(sc):
@@ -76,11 +85,12 @@ def shoot(sc, path, box=None, w=0, h=0):
         im = im.resize(want) if im.size != want else im
     im.save(str(path) + ".webp", quality=90, method=6)
     Path(tmp).unlink()
+    return im
 
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("cmd", choices=["poses", "props"])
+    p.add_argument("cmd", choices=["face", "arms", "props"])
     p.add_argument("--blend")
     p.add_argument("--out", required=True)
     p.add_argument("--only", nargs="+")
@@ -111,69 +121,91 @@ def main():
             print("prop", name, flush=True)
         return
     sc, arm = talk.setup(a.blend, (100, 100), a.samples)
-    sc.cycles.denoising_quality = "HIGH"
     bpy.data.objects["floor"].hide_render = True
     w, h = camera(sc)
-    specs = pose_specs()
-    fm.apply_pose(arm, "idle")
-    face = talk.Face()
     every = [o for o in bpy.data.collections["Fox"].objects if o != arm]
     head = {o for o in every if o.parent_bone == "head" and o.name != "neck"}
+    tail = {o for o in every if o.parent_bone == "tail"}
     hand = {o for o in every if o.parent_bone == "hand.L"}
+    fur = [o for o in every if o.type == "CURVES"]
 
-    def only(objs):
-        """Show just these to the camera. The others still cast their shadows."""
+    def only(objs, cut=()):
+        """Show just these to the camera. `cut` objects punch holes; the rest still cast shadows."""
         for o in every:
-            o.visible_camera = o in objs
-    for name, spec in specs.items():
-        if a.only and name not in a.only:
-            continue
-        fm.POSES["_sprite"] = spec
-        fm.apply_pose(arm, "_sprite")
-        face.lid = spec.get("lid", fm.LID)
+            o.visible_camera, o.is_holdout = o in objs or o in cut, o in cut
+    pixel = lambda p: ((lambda q: [round(q.x * w, 1), round((1 - q.y) * h, 1)])(world_to_camera_view(sc, sc.camera, Vector(p))))
+
+    if a.cmd == "face":
+        fm.apply_pose(arm, "idle")
+        fm.POSES["_front"] = dict(fm.POSES["idle"], head=(0, 0, 0))
+        fm.apply_pose(arm, "_front")
         rest = (0.0, *LIPS[0], 0.0, 0.0)
-        face.mouth(rest)
+        fm.set_mouth(rest)
         mb = rect(sc, arm, [(x, -1.40, z) for x in (-0.56, 0.56) for z in (5.10, 6.00)], w, h)
         eb = rect(sc, arm, [(x, -0.95, z) for x in (-0.80, 0.80) for z in (5.98, 6.94)], w, h)
         hb = rect(sc, arm, [(x, y, z) for x in (-1.62, 1.62) for y in (-1.5, 1.0) for z in (5.0, 7.95)], w, h)
-        front = name in FRONT_HAND
-        only(set(every) - head - (hand if front else set()))
-        shoot(sc, out / f"{name}_body")
-        if front:
-            # The sleeve and watch cut out the part of the paw they cover
-            only(set(every) - head)
-            for o in set(every) - head - hand:
-                o.is_holdout = True
-            q = [world_to_camera_view(sc, sc.camera, o.matrix_world @ v.co) for o in hand if not o.hide_render for v in o.data.vertices]
-            fb = [max(0, int(min(v.x for v in q) * w) - 3), max(0, int((1 - max(v.y for v in q)) * h) - 3),
-                  int(max(v.x for v in q) * w) + 4, int((1 - min(v.y for v in q)) * h) + 4]
-            shoot(sc, out / f"{name}_hand", fb, w, h)
-            for o in every:
-                o.is_holdout = False
+        only(tail)
+        shoot(sc, out / "tail")
+        for o in set(every) - head:
+            o.hide_render = True                            # no body shadow under the chin: the head moves by itself
         only(head)
-        shoot(sc, out / f"{name}_head", hb, w, h)
-        for i, lip in enumerate(LIPS):
-            for j, op in enumerate(OPENS):
-                face.mouth((op, *lip, 0.1, 0.0))
-                shoot(sc, out / f"{name}_m{i}{j}", mb, w, h)
-        face.mouth(talk.vec("FV"))
-        shoot(sc, out / f"{name}_mfv", mb, w, h)
-        face.mouth(rest)
-        for k, b in BLINKS.items():
-            face.blink(b)
-            shoot(sc, out / f"{name}_e{k}", eb, w, h)
-        face.blink(0)
-        if spec.get("brows", "calm") != "worried":
-            for tag in "LR":
-                for k in ("calm", "raised"):
-                    fm.show(f"brow_{k}.{tag}", k == "raised")
-            shoot(sc, out / f"{name}_eup", eb, w, h)
-        b = arm.pose.bones["head"]
-        neck = world_to_camera_view(sc, sc.camera, arm.matrix_world @ b.matrix @ Vector((0, 0, 0)))
-        meta = dict(size=[w, h], center_x=round(-X0 * SCALE), pivot=[round(neck.x * w, 1), round((1 - neck.y) * h, 1)], mouth=mb, eyes=eb, head=hb,
-                    hand=fb if front else None, brow=spec.get("brows", "calm") != "worried", opens=OPENS, lips=LIPS)
-        (out / f"{name}.json").write_text(json.dumps(meta))
-        print("pose", name, flush=True)
+        shoot(sc, out / "head", hb, w, h)
+        for mood, up in MOODS.items():
+            for i, (lw, lift, purse) in enumerate(LIPS):
+                for j, op in enumerate(OPENS):
+                    fm.set_mouth((op, lw, lift + up * lw / LIPS[0][0], purse, 0.1, 0.0))
+                    shoot(sc, out / f"m_{mood}_{i}{j}", mb, w, h)
+            fv = talk.vec("FV"); fv[2] += up
+            fm.set_mouth(fv)
+            shoot(sc, out / f"m_{mood}_fv", mb, w, h)
+        print("mouths", flush=True)
+        fm.set_mouth(rest)
+        for name in fm.EXPRESSIONS:
+            for k in range(1, FACE_STEPS + 1) if name != "neutral" else ():
+                fm.set_expression(name, k / FACE_STEPS)
+                shoot(sc, out / f"x_{name}_{k}", eb, w, h)
+            for b in BLINKS:
+                fm.set_expression(name, 1.0, b / 100)
+                shoot(sc, out / f"b_{name}_{b}", eb, w, h)
+        b, t = arm.pose.bones["head"], arm.pose.bones["tail"]
+        meta = dict(size=[w, h], center_x=round(-X0 * SCALE), neck=pixel(arm.matrix_world @ b.head), tail=pixel(arm.matrix_world @ t.head),
+                    mouth=mb, eyes=eb, head=hb, opens=OPENS, lips=[q[0] for q in LIPS], moods=list(MOODS), steps=STEPS, face_steps=FACE_STEPS,
+                    expressions=[x for x in fm.EXPRESSIONS if x != "neutral"], blinks=list(BLINKS), front_hand=list(FRONT_HAND))
+        (out / "fox.json").write_text(json.dumps(meta))
+        print("face", flush=True)
+        return
+
+    # Arm gestures: the body without head and tail, from the resting place to each gesture
+    for o in fur:
+        o.hide_render = True                                # not in the picture, and slow to load
+    boxes = {}
+    for name, spec in list(fm.POSES.items()):
+        if name.startswith("_") or (a.only and name not in a.only):
+            continue
+        for k in range(STEPS + 1):
+            if k == 0 and name != "idle":
+                continue                                    # every gesture shares the same first frame
+            fm.POSES["_step"] = dict(between(fm.HUB, spec, k / STEPS), head=(0, 0, 0))
+            fm.apply_pose(arm, "_step")
+            for o in [*fur, *head]:
+                o.hide_render = True                        # the head moves by itself, so its shadow must not stay on the neck
+            front = name in FRONT_HAND
+            body = set(every) - head - tail
+            only(body - hand if front else body)
+            f = "hub" if k == 0 else f"{name}_{k}"
+            boxes[f] = trim(shoot(sc, out / f"a_{f}"), out / f"a_{f}.webp")
+            if front:
+                only(hand, body - hand)
+                boxes[f + "_hand"] = trim(shoot(sc, out / f"a_{f}_hand"), out / f"a_{f}_hand.webp")
+        (out / f"arms_{name}.json").write_text(json.dumps({k: v for k, v in boxes.items() if k == "hub" or k.startswith(name)}))
+        print("arms", name, flush=True)
+
+
+def trim(im, path):
+    """Cut away the empty border and return where the picture belongs."""
+    box = im.getchannel("A").getbbox() or (0, 0, 1, 1)
+    im.crop(box).save(path, quality=90, method=6)
+    return list(box)
 
 
 if __name__ == "__main__":
