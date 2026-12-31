@@ -1,6 +1,6 @@
-"""The Fox presents: builds a talking video from the picture library, without Blender or a GPU.
+"""A character presents: builds a talking video from its picture library, without Blender or a GPU.
 
-The library (assets/character/fox_sprites) holds the Fox in layers: tail, body with in-between frames
+Each library (assets/character/<id>_sprites) holds one character in layers: tail, body with in-between frames
 for every arm gesture, head, and patches for the mouth, eyes, and brows. For every frame this module
 blends the mouth pictures nearest to the sound being spoken, moves face, head, and arms gradually from
 one emotion to the next, and adds the scene's prop, a headline, and word-by-word captions.
@@ -27,16 +27,17 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT / "model_lab"))  # lip-sync lives with the model tools
 from modellab import lipsync  # noqa: E402
 
+from .cast import CAST  # noqa: E402
 from .schemas import Brief  # noqa: E402
 
 cv2.setNumThreads(1)          # frames are drawn side by side instead
 
-SPRITES = ROOT / "assets" / "character" / "fox_sprites"
+LIBRARY = ROOT / "assets" / "character"
 W, H, FPS, RATE = 1080, 1920, 30, 24000
 TOP = 398                       # where the top of a pose picture sits on the frame
 LEAD, GAP, TAIL = 0.25, 0.40, 0.80   # silence before, between, and after the scenes (seconds)
 NAVY, WHITE = (28, 34, 71), (255, 255, 255)
-# Where the Fox stands (x of its centre) and where the prop goes (centre x, y), with a prop on screen
+# Where the character stands (x of its centre) and where the prop goes (centre x, y), with a prop on screen
 PLACE = {"pointing": (330, (905, 1000)), "celebrate": (425, (915, 640))}
 DEFAULT_PLACE = (395, (895, 720))
 PROP_SIZE = 330
@@ -45,8 +46,8 @@ FONTS = ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fon
          "/System/Library/Fonts/Supplemental/Arial Bold.ttf", "C:/Windows/Fonts/arialbd.ttf"]
 
 
-def available() -> bool:
-    return (SPRITES / "fox.json").exists()
+def available(name: str = "fox", outfit: str = "") -> bool:
+    return name in CAST and CAST[name].ready(outfit)
 
 
 @lru_cache(maxsize=None)
@@ -59,17 +60,19 @@ def font(size: int):
 
 # ------------------------------------------------------------------ picture library
 
-class Fox:
-    """The layered Fox: tail, body with moving arms, head, and patches for mouth, eyes, and brows."""
+class Presenter:
+    """One layered character: tail, body with moving arms, head, and patches for mouth, eyes, and brows."""
 
-    def __init__(self):
-        m = json.loads((SPRITES / "fox.json").read_text())
+    def __init__(self, name="fox", outfit=""):
+        self.folder = LIBRARY / f"{name}_sprites"
+        self.wardrobe = LIBRARY / f"{name}_{outfit}_sprites" if outfit else self.folder      # another outfit is another set of bodies
+        m = json.loads((self.folder / "character.json").read_text())
         self.center, self.neck, self.tail_at = m["center_x"], m["neck"], m["tail"]
         self.steps, self.face_steps, self.front = m["steps"], m["face_steps"], set(m["front_hand"])
         self.expressions, self.moods = m["expressions"], m["moods"]
-        self.boxes = {k: v for f in SPRITES.glob("arms_*.json") for k, v in json.loads(f.read_text()).items()}
+        self.boxes = {k: v for f in self.wardrobe.glob("arms_*.json") for k, v in json.loads(f.read_text()).items()}
         tail = self._load("tail")
-        box = tail.getbbox()
+        box = tail.getbbox() or (0, 0, 1, 1)                        # some have no tail to show
         self.tail, self.tail_box = self._pad(self._multiply(tail.crop(box))), (box[0] - PAD, box[1] - PAD)
         self.head = self._pre("head")
         self.head_box = m["head"]
@@ -84,9 +87,8 @@ class Fox:
         self.faces["neutral"] = [neutral] * (self.face_steps + 1)
         self.lids = {e: [(b / 100, self._pre(f"b_{e}_{b}")) for b in m["blinks"]] for e in self.faces}
 
-    @staticmethod
-    def _load(name):
-        return Image.open(SPRITES / f"{name}.webp").convert("RGBA")
+    def _load(self, name):
+        return Image.open((self.wardrobe if name.startswith("a_") else self.folder) / f"{name}.webp").convert("RGBA")
 
     @staticmethod
     def _multiply(im):
@@ -188,14 +190,14 @@ class Fox:
             frame.paste(hand, (x + bx, y + by), hand)
 
 
-@lru_cache(maxsize=1)
-def character() -> Fox:
-    return Fox()
+@lru_cache(maxsize=3)
+def character(name: str = "fox", outfit: str = "") -> Presenter:
+    return Presenter(name, outfit)
 
 
 @lru_cache(maxsize=None)
 def prop_picture(name: str):
-    f = SPRITES / f"prop_{name}.webp"
+    f = LIBRARY / "props" / f"prop_{name}.webp"
     return Image.open(f).convert("RGBA") if f.exists() else None
 
 
@@ -400,7 +402,7 @@ def travel(targets, leave, reach, rest=None):
 
 
 def perform(times, poses, level, parts, track, blinks):
-    """Everything the Fox does, frame by frame: face, mouth, head, arms, and tail."""
+    """Everything the character does, frame by frame: face, mouth, head, arms, and tail."""
     t = np.asarray(times)
     lead = lambda s: [poses[min(k + int(s * FPS), len(poses) - 1)] for k in range(len(poses))]
     early = lead(0.18)                                          # the face changes first, then the arms
@@ -425,7 +427,7 @@ def perform(times, poses, level, parts, track, blinks):
     nod_x = 3.5 * np.sin(t * 0.9) + 1.2 * smooth(lean, 0.4)
     speed = smooth([ACTING[p][4] for p in poses], 0.5)
     wag = np.sin(np.cumsum(speed) / FPS * 1.9) * (1.6 + 0.8 * speed)
-    # People blink when their expression changes, so the Fox does too
+    # People blink when their expression changes, so the characters do too
     changes = [t[k] for k in range(1, len(t)) if ACTING[early[k]][0] != ACTING[early[k - 1]][0]]
     blinks = [b for b in blinks if all(abs(b - c) > 0.6 for c in changes)] + [c + 0.14 for c in changes]
     shut = np.max([np.interp(t - b, [-0.08, 0.0, 0.04, 0.19], [0, 1, 1, 0]) for b in blinks] or [np.zeros(len(t))], 0)
@@ -504,7 +506,7 @@ def render(brief: Brief, lang: str, work: Path, out: Path, target_seconds: int, 
     level = np.convolve(np.interp(times, np.arange(len(sound) // 800) / 30, np.abs(sound[: len(sound) // 800 * 800].reshape(-1, 800)).mean(1)),
                         np.ones(5) / 5, "same")
     level = level / max(level.max(), 1e-6)
-    # What happens when: the scene, the pose, and where the Fox stands
+    # What happens when: the scene, the pose, and where the character stands
     ends = [s["end"] for s in scenes]
     at = [min(int(np.searchsorted(ends, t, "right")), len(scenes) - 1) for t in times]
     poses = [pose_at(scenes[k], k, t)[0] for k, t in zip(at, times)]
@@ -515,17 +517,17 @@ def render(brief: Brief, lang: str, work: Path, out: Path, target_seconds: int, 
     stand = [PLACE.get(scenes[k]["beat"].visual.pose, DEFAULT_PLACE)[0] if items[k][0] else 400 if poses[n] == "pointing" else 540 for n, k in enumerate(at)]
     stand = smooth(stand, 0.45)
     acts = perform(times, poses, level, parts if has_voice else [], track, blinks)
-    fox = character()
+    who = character(brief.presenter, brief.outfit)
     began = [scenes[q]["start"] for q in at]
 
     def stage(k):
-        """The background with the Fox on it."""
+        """The background with the character on it."""
         t, frame = times[k], back.copy()
         dy = 4 * math.sin(t * 2.1)                         # breathing
         if poses[k] == "celebrate":
             since = t - began[k]
             dy -= 42 * abs(math.sin(math.pi * since / 0.52)) * math.exp(-since / 1.5)
-        fox.draw(frame, round(stand[k]), TOP + round(dy), acts[k])
+        who.draw(frame, round(stand[k]), TOP + round(dy), acts[k])
         return frame
     pool, ahead, drawn = ThreadPoolExecutor(4), deque(), 0
     i, cards, lines = 0, {}, {}
@@ -538,7 +540,7 @@ def render(brief: Brief, lang: str, work: Path, out: Path, target_seconds: int, 
             since = t - s["start"]
             item, show_photo = items[i]
             spot = PLACE.get(s["beat"].visual.pose, DEFAULT_PLACE)[1]
-            while drawn < min(k + 12, len(times)):         # keep a few Foxes ahead, drawn side by side
+            while drawn < min(k + 12, len(times)):         # keep a few frames ahead, drawn side by side
                 ahead.append(pool.submit(stage, drawn))
                 drawn += 1
             frame = ahead.popleft().result()

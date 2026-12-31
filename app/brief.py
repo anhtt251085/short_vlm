@@ -6,12 +6,9 @@ deterministic template so the app works offline.
 
 from __future__ import annotations
 
-import json
-import os
 import re
 
-import httpx
-
+from . import llm
 from .illustrate import POSES, PROPS
 from .schemas import Beat, Brief, ProjectIn, Visual
 
@@ -92,14 +89,9 @@ def template_brief(data: ProjectIn) -> Brief:
     )
 
 
-PROMPT = """You write short vertical story videos (9:16) with a cartoon presenter.
-Tell a story with this arc: a problem the viewer has, an idea, a concrete action, a result, then an invitation.
-Each beat must match its voiceover: the pose and prop must show what is being said.
-Return ONLY a JSON object with keys:
-story (string), hook (string),
-beats (list of 4 to 5 items: {{"on_screen": string <=60 chars, "voiceover": string, "visual": {{"pose": one of {poses}, "prop": one of {props}}}}}),
-cta (string), caption (string), hashtags (list of strings starting with #), background (hex color), accent (hex color).
-The last beat must be the call to action.
+PROMPT = """Tell a story with this arc: a problem the viewer has, an idea, a concrete action, a result, then an invitation.
+Use 4 to 5 beats. Each beat must match its voiceover: the pose and prop must show what is being said. on_screen: at most 60 characters.
+The last beat must be the call to action. Hashtags start with #. background and accent are hex colors such as #1f2a44.
 Language for all text: {lang_name}. Tone: {tone}. Target length: about {seconds} seconds.
 Avoid absolute or unverifiable claims (best, guaranteed, cures, 100%).
 
@@ -108,42 +100,19 @@ Details: {desc}
 """
 
 
+BRIEF = llm.obj(story=llm.STR, hook=llm.STR,
+                beats=llm.list_of(llm.obj(on_screen=llm.STR, voiceover=llm.STR,
+                                          visual=llm.obj(pose={"type": "string", "enum": list(POSES)}, prop={"type": "string", "enum": list(PROPS)}))),
+                cta=llm.STR, caption=llm.STR, hashtags=llm.list_of(llm.STR), background=llm.STR, accent=llm.STR)
+
+
 def llm_brief(data: ProjectIn) -> Brief:
-    key = os.environ.get("ANTHROPIC_API_KEY")
-    if not key:
+    if not llm.available():
         raise RuntimeError("no LLM key")
-    base = os.environ.get("ANTHROPIC_BASE_URL", "https://api.anthropic.com").rstrip("/")
-    model = os.environ.get("BRIEF_MODEL", "claude-haiku-5-5")
     prompt = PROMPT.format(
         lang_name="Vietnamese" if data.language == "vi" else "English",
-        tone=data.tone,
-        seconds=data.target_seconds,
-        name=data.product_name,
-        desc=data.description or "(none provided)",
-        poses=", ".join(POSES),
-        props=", ".join(PROPS),
-    )
-    resp = httpx.post(
-        f"{base}/v1/messages",
-        headers={"x-api-key": key, "anthropic-version": "2023-06-01"},
-        json={
-            "model": model,
-            "max_tokens": 1200,
-            "messages": [{"role": "user", "content": prompt}],
-        },
-        timeout=60,
-    )
-    resp.raise_for_status()
-    text = "".join(b.get("text", "") for b in resp.json()["content"] if b.get("type") == "text")
-    match = re.search(r"\{.*\}", text, re.S)
-    if not match:
-        raise ValueError("no JSON in model output")
-    raw = json.loads(match.group(0))
-    # Replace unknown poses or props with safe defaults instead of failing.
-    for beat in raw.get("beats", []):
-        vis = Visual.model_validate(beat.get("visual") or {}).sanitized()
-        beat["visual"] = vis.model_dump()
-    brief = Brief.model_validate(raw)
+        tone=data.tone, seconds=data.target_seconds, name=data.product_name, desc=data.description or "(none provided)")
+    brief = Brief.model_validate(llm.ask("You write short vertical story videos (9:16) with a cartoon presenter.", prompt, BRIEF))
     brief.claims_flags = find_claims(
         " ".join([brief.hook, brief.caption] + [b.voiceover for b in brief.beats])
     )

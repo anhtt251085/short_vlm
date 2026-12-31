@@ -67,6 +67,7 @@ def body(arm, t, g):
 
 def setup(blend, size, samples):
     bpy.ops.wm.open_mainfile(filepath=str(blend))
+    fm.opened()
     sc = bpy.context.scene
     sc.render.resolution_x, sc.render.resolution_y = size
     sc.cycles.samples = samples

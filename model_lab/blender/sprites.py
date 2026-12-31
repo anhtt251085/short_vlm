@@ -1,8 +1,8 @@
-"""Render the Fox once as a library of pictures, so videos can be assembled without Blender or a GPU.
+"""Render a character once as a library of pictures, so videos can be assembled without Blender or a GPU.
 
-  python sprites.py face --blend out/fox.blend --out ../../assets/character/fox_sprites
-  python sprites.py arms --blend out/fox.blend --out ../../assets/character/fox_sprites [--only idle happy]
-  python sprites.py props --out ../../assets/character/fox_sprites
+  python sprites.py face --blend out/cat.blend --out ../../assets/character/cat_sprites
+  python sprites.py arms --blend out/cat.blend --out ../../assets/character/cat_sprites [--only idle happy]
+  python sprites.py props --out ../../assets/character/props
 
 One head with patches for mouths and emotions, a tail, and in-between frames for every arm gesture.
 """
@@ -24,8 +24,10 @@ import props  # noqa: E402
 import render_fox  # noqa: E402
 import talk  # noqa: E402
 
-SCALE = 250                               # pixels per model unit
-X0, X1, Z0, Z1 = -3.2, 3.3, 2.0, 8.4      # what the full picture shows (model units)
+X0, X1 = -3.2, 3.3                        # what the full picture shows (model units)
+# Pixels per model unit, bottom, and top. Wide ears and horns need a smaller scale to fit beside a prop.
+FRAMES = {"rabbit": (215, 1.25, 8.7), "buffalo": (215, 1.25, 8.7), "leopard": (232, 1.6, 8.5), "leopard_aodai": (232, 1.6, 8.5)}
+FRAME = (250, 2.0, 8.4)
 STEPS = 10                                # in-between frames for each arm gesture
 FACE_STEPS = 6                            # in-between pictures for each emotion
 BLINKS = (30, 65, 100)                    # percent closed
@@ -46,6 +48,7 @@ def between(a, b, k):
 
 
 def camera(sc):
+    SCALE, Z0, Z1 = FRAMES.get(fm.NAME, FRAME)
     w, h = round((X1 - X0) * SCALE), round((Z1 - Z0) * SCALE)
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = w, h, 100
     cam = sc.camera
@@ -143,7 +146,7 @@ def main():
         fm.set_mouth(rest)
         mb = rect(sc, arm, [(x, -1.40, z) for x in (-0.56, 0.56) for z in (5.10, 6.00)], w, h)
         eb = rect(sc, arm, [(x, -0.95, z) for x in (-0.80, 0.80) for z in (5.98, 6.94)], w, h)
-        hb = rect(sc, arm, [(x, y, z) for x in (-1.62, 1.62) for y in (-1.5, 1.0) for z in (5.0, 7.95)], w, h)
+        hb = rect(sc, arm, [(x, y, z) for x in (-1.90, 1.90) for y in (-1.5, 1.0) for z in (5.0, 8.15)], w, h)
         only(tail)
         shoot(sc, out / "tail")
         for o in set(every) - head:
@@ -168,10 +171,10 @@ def main():
                 fm.set_expression(name, 1.0, b / 100)
                 shoot(sc, out / f"b_{name}_{b}", eb, w, h)
         b, t = arm.pose.bones["head"], arm.pose.bones["tail"]
-        meta = dict(size=[w, h], center_x=round(-X0 * SCALE), neck=pixel(arm.matrix_world @ b.head), tail=pixel(arm.matrix_world @ t.head),
+        meta = dict(id=fm.NAME, size=[w, h], center_x=round(-X0 * FRAMES.get(fm.NAME, FRAME)[0]), neck=pixel(arm.matrix_world @ b.head), tail=pixel(arm.matrix_world @ t.head),
                     mouth=mb, eyes=eb, head=hb, opens=OPENS, lips=[q[0] for q in LIPS], moods=list(MOODS), steps=STEPS, face_steps=FACE_STEPS,
                     expressions=[x for x in fm.EXPRESSIONS if x != "neutral"], blinks=list(BLINKS), front_hand=list(FRONT_HAND))
-        (out / "fox.json").write_text(json.dumps(meta))
+        (out / "character.json").write_text(json.dumps(meta))
         print("face", flush=True)
         return
 
@@ -179,6 +182,8 @@ def main():
     for o in fur:
         o.hide_render = True                                # not in the picture, and slow to load
     boxes = {}
+    scale, _, top = FRAMES.get(fm.NAME, FRAME)
+    area = (round((-1.75 - X0) * scale), max(0, round((top - 7.0) * scale)), round((3.0 - X0) * scale), h)      # arms never leave this part
     for name, spec in list(fm.POSES.items()):
         if name.startswith("_") or (a.only and name not in a.only):
             continue
@@ -193,19 +198,20 @@ def main():
             body = set(every) - head - tail
             only(body - hand if front else body)
             f = "hub" if k == 0 else f"{name}_{k}"
-            boxes[f] = trim(shoot(sc, out / f"a_{f}"), out / f"a_{f}.webp")
+            boxes[f] = trim(shoot(sc, out / f"a_{f}", area, w, h), out / f"a_{f}.webp", area)
             if front:
                 only(hand, body - hand)
-                boxes[f + "_hand"] = trim(shoot(sc, out / f"a_{f}_hand"), out / f"a_{f}_hand.webp")
+                boxes[f + "_hand"] = trim(shoot(sc, out / f"a_{f}_hand", area, w, h), out / f"a_{f}_hand.webp", area)
         (out / f"arms_{name}.json").write_text(json.dumps({k: v for k, v in boxes.items() if k == "hub" or k.startswith(name)}))
         print("arms", name, flush=True)
 
 
-def trim(im, path):
+def trim(im, path, area=(0, 0)):
     """Cut away the empty border and return where the picture belongs."""
     box = im.getchannel("A").getbbox() or (0, 0, 1, 1)
+    assert box[0] > 0 and box[1] > 0 and box[2] < im.width, f"{path.name} is cut off"
     im.crop(box).save(path, quality=90, method=6)
-    return list(box)
+    return [box[0] + area[0], box[1] + area[1], box[2] + area[0], box[3] + area[1]]
 
 
 if __name__ == "__main__":

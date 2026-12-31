@@ -9,7 +9,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from . import fox
+from . import presenter
+from .cast import CAST
 from .illustrate import draw_art
 from .schemas import Beat, Brief
 from .voice import make_voice
@@ -123,8 +124,11 @@ def render_video(
 ) -> tuple[Path, bool]:
     """Render brief to MP4. Returns (path, has_voice). Each scene's length follows its narration."""
     work.mkdir(parents=True, exist_ok=True)
-    if brief.character and brief.presenter == "fox" and fox.available():
-        has_voice = fox.render(brief, lang, work, out, target_seconds, image, use_voice, make_voice)
+    who = CAST.get(brief.presenter)
+    if brief.character and who and who.ready(brief.outfit):
+        voice_name = None if who.id == "fox" else who.voice           # the Fox's voice can be changed with FOX_VOICE
+        speak = lambda text, lang, out: make_voice(text, lang, out, voice_name)
+        has_voice = presenter.render(brief, lang, work, out, target_seconds, image, use_voice, speak)
         shutil.rmtree(work, ignore_errors=True)
         return out, has_voice
     narration = " ".join(b.voiceover for b in brief.beats if b.voiceover)

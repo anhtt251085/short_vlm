@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from typing import Literal
 
+from .cast import CAST
 from .illustrate import POSES, PROPS
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class ProjectIn(BaseModel):
@@ -46,8 +47,22 @@ class Brief(BaseModel):
     accent: str = Field(default="#ffb703", pattern=r"^#[0-9a-fA-F]{6}$")
     ai_disclosure: bool = True
     character: bool = True
-    presenter: Literal["fox", "simple"] = "fox"  # fox: the 3D Fox speaks the script; simple: flat drawn character
+    presenter: str = "fox"  # someone from cast.py speaks the script; simple: flat drawn character
+    outfit: str = ""        # empty: the usual clothes
     claims_flags: list[str] = Field(default_factory=list)
+
+    @field_validator("presenter")
+    @classmethod
+    def _known(cls, v: str) -> str:
+        if v != "simple" and v not in CAST:
+            raise ValueError(f"unknown character: {v}")
+        return v
+
+    @model_validator(mode="after")
+    def _outfit(self) -> "Brief":
+        if self.outfit and (self.presenter == "simple" or self.outfit not in CAST[self.presenter].outfits):
+            raise ValueError(f"{self.presenter} has no outfit called {self.outfit}")
+        return self
 
 
 class Project(BaseModel):
@@ -59,3 +74,70 @@ class Project(BaseModel):
     video: str | None = None
     qa: list[dict] | None = None
     created_at: str
+
+
+# ------------------------------------------------------------------ the factory
+
+Status = Literal["writing", "script", "queued", "rendering", "checking", "review", "approved", "rejected", "failed"]
+Platform = Literal["youtube", "tiktok"]
+
+
+class EpisodeIn(BaseModel):
+    """What a person or an AI agent hands in."""
+    story: str = Field(min_length=10, max_length=4000)
+    context: str = Field(default="", max_length=6000)
+    sources: list[str] = Field(default_factory=list, max_length=20)
+    title: str = Field(default="", max_length=100)
+    character: str = "auto"                     # auto: chosen from the story
+    outfit: str = "auto"                        # auto: chosen from the story; empty: the usual clothes
+    language: Literal["vi", "en"] = "vi"
+    target_seconds: int = Field(default=30, ge=10, le=60)
+    use_voice: bool = True
+    check_script_first: bool = False            # stop after writing, so someone can read the script before it is filmed
+    reviewer: Literal["human", "ai"] = "human"  # who may approve the finished video
+    sponsored: bool = False                     # paid partnership or gifted product
+    created_by: str = Field(default="person", max_length=60)
+
+    @model_validator(mode="after")
+    def _known(self) -> "EpisodeIn":
+        if self.character != "auto" and self.character not in CAST:
+            raise ValueError(f"unknown character: {self.character}")
+        if self.outfit not in ("auto", "") and (self.character == "auto" or self.outfit not in CAST[self.character].outfits):
+            raise ValueError(f"unknown outfit: {self.outfit}")
+        return self
+
+
+class Check(BaseModel):
+    name: str
+    ok: bool
+    level: Literal["must", "look"] = "must"     # must: stops approval by AI; look: a person should look at it
+    detail: str = ""
+
+
+class Post(BaseModel):
+    platform: Platform
+    privacy: Literal["private", "unlisted", "public"] = "private"
+    at: str | None = None                       # when to post (UTC); empty: as soon as possible
+    status: Literal["waiting", "sending", "processing", "in_inbox", "posted", "failed", "unknown"] = "waiting"
+    remote_id: str = ""
+    url: str = ""
+    error: str = ""
+
+
+class Episode(EpisodeIn):
+    id: str
+    status: Status = "writing"
+    brief: Brief | None = None
+    brief_source: Literal["llm", "template", "user"] | None = None
+    verify: list[str] = Field(default_factory=list)       # statements the writer wants someone to check
+    checks: list[Check] = Field(default_factory=list)
+    has_video: bool = False
+    has_voice: bool = False
+    seconds: float = 0
+    reviewed_by: str = ""
+    review_note: str = ""
+    posts: list[Post] = Field(default_factory=list)
+    error: str = ""
+    log: list[dict] = Field(default_factory=list)
+    created_at: str = ""
+    updated_at: str = ""

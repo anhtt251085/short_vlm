@@ -1,4 +1,4 @@
-"""The Fox's voice: a deep, clear Vietnamese man, made on this computer with VieNeu-TTS v3 Turbo.
+"""The characters' voices, made on this computer with VieNeu-TTS v3 Turbo. Each one is set in cast.py.
 
 The model and its built-in voices are Apache-2.0, and the author states that generated audio may be
 used commercially. The first use downloads the model; after that no internet is needed.
@@ -16,8 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-# Chosen from twelve built-in men for a deep pitch (109 Hz) and clear words. Others that read clearly:
-# "Đức Trí" (south, deeper, slower storyteller) and "Minh Đức" (north, higher, news reader)
+# The Fox: chosen from twelve built-in men for a deep pitch (109 Hz) and clear words
 VOICE = os.environ.get("FOX_VOICE", "Phạm Tuyên")
 RATE = 48000
 LOUDNESS = 0.11                       # average level of the spoken parts
@@ -46,12 +45,12 @@ def plausible(seconds: float, text: str) -> bool:
     return n / 9 <= seconds <= n / 1.6 + 1.5
 
 
-def make_voice(text: str, lang: str, out: Path) -> Path | None:
+def make_voice(text: str, lang: str, out: Path, voice: str | None = None) -> Path | None:
     """Speak the text into a WAV file next to `out`. Returns None if the voice is unavailable."""
     try:
         with _one_at_a_time:
             for _ in range(3):
-                a = np.asarray(_model().infer(text, voice=VOICE), np.float32).ravel()
+                a = np.asarray(_model().infer(text, voice=voice or VOICE), np.float32).ravel()
                 if plausible(len(a) / RATE, text):
                     break
             else:

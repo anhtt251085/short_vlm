@@ -76,6 +76,7 @@ def main():
     p.add_argument("cmd", choices=["build", "render"])
     p.add_argument("--out", required=True)
     p.add_argument("--blend")
+    p.add_argument("--character", default="fox", choices=list(fox_model.LOOKS), help="who to build")
     p.add_argument("--views", nargs="+", default=["front"], choices=list(VIEWS))
     p.add_argument("--poses", nargs="+", default=["idle"], choices=list(fox_model.POSES))
     p.add_argument("--size", nargs=2, type=int, default=[720, 1000])
@@ -87,20 +88,21 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     t = time.time()
     if a.cmd == "build":
-        fox_model.build()
+        fox_model.build(a.character)
         stage()
         aim(bpy.context.scene.camera, 0)
-        bpy.ops.wm.save_as_mainfile(filepath=str(out / "fox.blend"), compress=True)
+        bpy.ops.wm.save_as_mainfile(filepath=str(out / f"{a.character}.blend"), compress=True)
         # GLB for web and game viewers: meshes, colours, and the skeleton.
         for o in ("floor", "camera", "key", "fill", "rim_l", "rim_r"):
             bpy.data.objects[o].select_set(False)
         for o in bpy.data.collections["Fox"].objects:
             o.select_set(o.type != "CURVES" and not o.hide_viewport)
-        bpy.ops.export_scene.gltf(filepath=str(out / "fox.glb"), use_selection=True, export_apply=True,
+        bpy.ops.export_scene.gltf(filepath=str(out / f"{a.character}.glb"), use_selection=True, export_apply=True,
                                   export_vertex_color="ACTIVE", export_all_vertex_colors=False)
-        print(f"built in {time.time() - t:.0f}s")
+        print(f"{a.character} built in {time.time() - t:.0f}s")
         return
     bpy.ops.wm.open_mainfile(filepath=a.blend)
+    fox_model.opened()
     sc = bpy.context.scene
     sc.render.resolution_x, sc.render.resolution_y = a.size
     sc.cycles.samples = a.samples
@@ -110,7 +112,7 @@ def main():
         for view in a.views:
             lift = fox_model.POSES[pose].get("lift", 0) * 0.5
             aim(sc.camera, VIEWS[view], (0, 0, 6.15 + fox_model.LEG) if a.closeup else (0, 0, 4.1 + lift), 9.0 if a.closeup else 24.0)
-            f = out / f"fox_{pose}_{view}{'_close' if a.closeup else ''}.png"
+            f = out / f"{fox_model.NAME}_{pose}_{view}{'_close' if a.closeup else ''}.png"
             sc.render.filepath = str(f)
             bpy.ops.render.render(write_still=True)
             if a.background != "none":
