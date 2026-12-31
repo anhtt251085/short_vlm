@@ -3,7 +3,8 @@
 Each library (assets/character/<id>_sprites) holds one character in layers: tail, body with in-between frames
 for every arm gesture, head, and patches for the mouth, eyes, and brows. For every frame this module
 blends the mouth pictures nearest to the sound being spoken, moves face, head, and arms gradually from
-one emotion to the next, and adds the scene's prop, a headline, and word-by-word captions.
+one emotion to the next, sets the scene in a place that fits the words (world.py, scenery.py), shows things
+when they are named, and adds a headline and word-by-word captions.
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ import sys
 import wave
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
-from functools import lru_cache
+from functools import cached_property, lru_cache
 from pathlib import Path
 
 import cv2
@@ -27,20 +28,23 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT / "model_lab"))  # lip-sync lives with the model tools
 from modellab import lipsync  # noqa: E402
 
+from . import world  # noqa: E402
 from .cast import CAST  # noqa: E402
+from .scenery import Scenery, bubble, ease, thing  # noqa: E402
 from .schemas import Brief  # noqa: E402
 
 cv2.setNumThreads(1)          # frames are drawn side by side instead
 
 LIBRARY = ROOT / "assets" / "character"
 W, H, FPS, RATE = 1080, 1920, 30, 24000
-TOP = 398                       # where the top of a pose picture sits on the frame
+SIZE = 0.88                     # how large the character is drawn; smaller shows more of the place
+TOP = 562                       # where the top of a pose picture sits on the frame; its lower end stays below the frame
 LEAD, GAP, TAIL = 0.25, 0.40, 0.80   # silence before, between, and after the scenes (seconds)
 NAVY, WHITE = (28, 34, 71), (255, 255, 255)
 # Where the character stands (x of its centre) and where the prop goes (centre x, y), with a prop on screen
-PLACE = {"pointing": (330, (905, 1000)), "celebrate": (425, (915, 640))}
-DEFAULT_PLACE = (395, (895, 720))
-PROP_SIZE = 330
+PLACE = {"pointing": (330, (846, 1105)), "celebrate": (400, (846, 760))}
+DEFAULT_PLACE = (365, (846, 770))
+THING = 346                     # size of a thing in its round window
 PAD = 70                        # empty border around moving parts, so turning them never cuts them off
 FONTS = ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
          "/System/Library/Fonts/Supplemental/Arial Bold.ttf", "C:/Windows/Fonts/arialbd.ttf"]
@@ -113,7 +117,7 @@ class Presenter:
 
     @lru_cache(maxsize=48)
     def arms(self, name):
-        """A body picture, with a soft shadow under the chin."""
+        """A body picture at drawing size, with a soft shadow under the chin."""
         im, box = self._load(f"a_{name}"), self.boxes[name]
         if not name.endswith("_hand"):
             a = np.asarray(im, np.float32).copy()
@@ -121,7 +125,10 @@ class Presenter:
             d = ((x - self.neck[0]) / 170) ** 2 + ((y - self.neck[1] - 50) / 62) ** 2
             a[..., :3] *= (1 - 0.42 * np.exp(-d))[..., None]
             im = Image.fromarray(a.astype(np.uint8), "RGBA")
-        return im, (box[0], box[1])
+        x, y = math.floor(box[0] * SIZE), math.floor(box[1] * SIZE)
+        m = np.array([[SIZE, 0, box[0] * SIZE - x], [0, SIZE, box[1] * SIZE - y]])
+        size = (math.ceil(im.width * SIZE) + 1, math.ceil(im.height * SIZE) + 1)
+        return cv2.warpAffine(self._multiply(im), m, size, flags=cv2.INTER_LINEAR), (x, y)
 
     def mouth_picture(self, v, mood=1.0):
         """Blend of the pictures around this mouth: jaw opening, lip shape, and mood (-1 sad to 1 smiling)."""
@@ -152,53 +159,67 @@ class Presenter:
         return p0 + (blink - s0) / (s1 - s0) * (p1 - p0)
 
     @staticmethod
-    def _turn(im, pivot, degrees, move=(0.0, 0.0), how=cv2.INTER_CUBIC):
-        """Rotate about a point and shift, by fractions of a pixel, so slow movement stays smooth."""
-        c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
-        qx, qy = pivot[0] + move[0], pivot[1] + move[1]
-        m = np.array([[c, -s, qx - c * pivot[0] + s * pivot[1]], [s, c, qy - s * pivot[0] - c * pivot[1]]])
-        out = cv2.warpAffine(im, m, (im.shape[1], im.shape[0]), flags=how)
-        return np.minimum(out, out[..., 3:])                    # sharpening must not make a colour stronger than its opacity
+    def _turn(im, corner, pivot, degrees, move=(0.0, 0.0), how=cv2.INTER_CUBIC):
+        """Turn a layer about a point, shift it, and bring it to drawing size, by fractions of a pixel, so slow movement stays smooth.
+
+        corner: where the layer sits in the character's picture; pivot: the point it turns about, in the same picture.
+        Returns the layer and where it goes.
+        """
+        c, s = SIZE * math.cos(math.radians(degrees)), SIZE * math.sin(math.radians(degrees))
+        x, y = math.floor(corner[0] * SIZE), math.floor(corner[1] * SIZE)
+        px, py = pivot[0] - corner[0], pivot[1] - corner[1]
+        qx, qy = (pivot[0] + move[0]) * SIZE - x, (pivot[1] + move[1]) * SIZE - y
+        m = np.array([[c, -s, qx - c * px + s * py], [s, c, qy - s * px - c * py]])
+        out = cv2.warpAffine(im, m, (math.ceil(im.shape[1] * SIZE) + 1, math.ceil(im.shape[0] * SIZE) + 1), flags=how)
+        return np.minimum(out, out[..., 3:]), (x, y)            # sharpening must not make a colour stronger than its opacity
 
     @staticmethod
     def _lay(frame, im, x, y):
         """Lay a turned picture over the frame."""
         x0, y0, x1, y1 = max(x, 0), max(y, 0), min(x + im.shape[1], frame.width), min(y + im.shape[0], frame.height)
+        if x1 <= x0 or y1 <= y0:
+            return                                              # completely outside the picture
         im = im[y0 - y:y1 - y, x0 - x:x1 - x]
         under = np.asarray(frame.crop((x0, y0, x1, y1)), np.uint16)
         out = im[..., :3] + (under * (255 - im[..., 3:].astype(np.uint16)) + 127) // 255
         frame.paste(Image.fromarray(np.minimum(out, 255).astype(np.uint8)), (x0, y0))
 
+    @cached_property
+    def shade(self):
+        """A soft shadow the size of the whole character, to set it off from the place behind."""
+        body, (bx, by) = self.arms("hub")
+        n = 1500
+        a = np.zeros((n, n), np.uint8)
+        hx, hy = round(self.head_box[0] * SIZE), round(self.head_box[1] * SIZE)
+        head = cv2.resize(self.head[..., 3], None, fx=SIZE, fy=SIZE, interpolation=cv2.INTER_AREA)
+        for alpha, x, y in ((body[..., 3], bx, by), (head, hx, hy)):
+            part = a[y:y + alpha.shape[0], x:x + alpha.shape[1]]
+            np.maximum(part, alpha[:part.shape[0], :part.shape[1]], out=part)
+        small = cv2.GaussianBlur(cv2.copyMakeBorder(cv2.resize(a, (n // 4, n // 4), interpolation=cv2.INTER_AREA), 40, 0, 40, 40, cv2.BORDER_CONSTANT), (0, 0), 10)
+        return Image.fromarray((cv2.resize(small, None, fx=4, fy=4) * 0.40).astype(np.uint8))
+
     def draw(self, frame, cx, y, p):
         """p: one moment of a performance (see perform)."""
-        x = cx - self.center
-        tx, ty = self.tail_box
-        tail = self._turn(self.tail, (self.tail_at[0] - tx, self.tail_at[1] - ty), p["wag"], how=cv2.INTER_LINEAR)
+        x = round(cx - self.center * SIZE)
+        tail, (tx, ty) = self._turn(self.tail, self.tail_box, self.tail_at, p["wag"], how=cv2.INTER_LINEAR)
         self._lay(frame, tail, x + tx, y + ty)
         step = round(p["reach"] * self.steps)
         name = "hub" if step == 0 else f"{p['gesture']}_{step}"
         body, (bx, by) = self.arms(name)
-        frame.paste(body, (x + bx, y + by), body)
+        self._lay(frame, body, x + bx, y + by)
         head = self.head.copy()
         for (area, mask), new in ((self.eyes, self.eye_picture(p["face"], p["amount"], p["blink"])), (self.mouth, self.mouth_picture(p["mouth"], p["mood"]))):
             head[area] = (head[area] * (1 - mask) + new * mask).round()
-        hx, hy = self.head_box[0] - PAD, self.head_box[1] - PAD
-        head = self._turn(self._pad(head), (self.neck[0] - hx, self.neck[1] - hy), p["tilt"], p["nod"])
+        head, (hx, hy) = self._turn(self._pad(head), (self.head_box[0] - PAD, self.head_box[1] - PAD), self.neck, p["tilt"], p["nod"])
         self._lay(frame, head, x + hx, y + hy)
         if step and p["gesture"] in self.front:
             hand, (bx, by) = self.arms(name + "_hand")
-            frame.paste(hand, (x + bx, y + by), hand)
+            self._lay(frame, hand, x + bx, y + by)
 
 
 @lru_cache(maxsize=3)
 def character(name: str = "fox", outfit: str = "") -> Presenter:
     return Presenter(name, outfit)
-
-
-@lru_cache(maxsize=None)
-def prop_picture(name: str):
-    f = LIBRARY / "props" / f"prop_{name}.webp"
-    return Image.open(f).convert("RGBA") if f.exists() else None
 
 
 # ------------------------------------------------------------------ voice and timing
@@ -476,7 +497,8 @@ def plan(brief, lang, work, target_seconds, use_voice, make_voice):
         talk = [(a + p, a + q) for p, q in lipsync.phrases(spans)]
         parts += talk
         words = [(w, a + p, a + q) for w, p, q in word_times(beat.voiceover or beat.on_screen, spans, lang)]
-        scenes.append(dict(beat=beat, start=0.0 if i == 0 else a - GAP / 2, talk=talk, captions=chunks(words)))
+        v = beat.visual.sanitized()
+        scenes.append(dict(beat=beat, start=0.0 if i == 0 else a - GAP / 2, talk=talk, words=words, captions=chunks(words), place=v.place, time=v.time))
     for s, nxt in zip(scenes, scenes[1:]):
         s["end"] = nxt["start"]
     scenes[-1]["end"] = total
@@ -494,20 +516,37 @@ def pose_at(scene, index, t):
     return name, scene["start"]
 
 
-def render(brief: Brief, lang: str, work: Path, out: Path, target_seconds: int, image, use_voice: bool, make_voice) -> bool:
-    """Write the MP4. Returns whether it has a voice."""
-    scenes, times, track, sound, parts, has_voice = plan(brief, lang, work, target_seconds, use_voice, make_voice)
+def close_ups(things, photos, first=2.4, apart=6.0, longest=2.1):
+    """Which things fill the whole picture for a moment, as (start, end, moment). Never at the very start, and not too often."""
+    out = []
+    for moments, photo in zip(things, photos):
+        done = False
+        for m in moments:
+            length = min(m.end - m.start, longest)
+            if m.strong and m.label and not photo and not done and length >= 1.4 and m.start >= (out[-1][1] + apart if out else first) and thing(m.name) is not None:
+                out.append((m.start, m.start + length, m))
+                done = True
+    return out
+
+
+@lru_cache(maxsize=64)
+def tag(text, size=38):
+    """The name of a thing, as it was said."""
+    f, h = font(size), round(size * 1.7)
+    text = text[:1].upper() + text[1:]
+    w = int(f.getlength(text)) + round(size * 1.4)
+    im = Image.new("RGBA", (w * 2, h * 2), (*NAVY, 0))
+    ImageDraw.Draw(im).rounded_rectangle([0, 0, w * 2 - 1, h * 2 - 1], h, fill=(*NAVY, 255))
+    im = im.resize((w, h), Image.LANCZOS)
+    ImageDraw.Draw(im).text((w // 2, h // 2 - 1), text, font=f, fill=WHITE, anchor="mm")
+    return im
+
+
+def film(brief: Brief, scenes, times, track, sound, parts, has_voice, image=None):
+    """Everything that happens in the video. Returns a function that draws any one frame, so frames can be made side by side."""
     accent = tuple(int(brief.accent[i:i + 2], 16) for i in (1, 3, 5))
-    back = backdrop(brief)
     blinks = lipsync.blink_times(parts or [(0.0, times[-1])], times[-1])
     photo = photo_card(image) if image else None
-    write_wav(work / "sound.wav", sound)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    ff = subprocess.Popen(
-        ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-         "-i", str(work / "sound.wav"), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
-         "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", str(out)],
-        stdin=subprocess.PIPE, stderr=subprocess.PIPE)
     level = np.convolve(np.interp(times, np.arange(len(sound) // 800) / 30, np.abs(sound[: len(sound) // 800 * 800].reshape(-1, 800)).mean(1)),
                         np.ones(5) / 5, "same")
     level = level / max(level.max(), 1e-6)
@@ -515,60 +554,98 @@ def render(brief: Brief, lang: str, work: Path, out: Path, target_seconds: int, 
     ends = [s["end"] for s in scenes]
     at = [min(int(np.searchsorted(ends, t, "right")), len(scenes) - 1) for t in times]
     poses = [pose_at(scenes[k], k, t)[0] for k, t in zip(at, times)]
-    items = []
-    for k, s in enumerate(scenes):
-        show_photo = photo is not None and (0 < k < len(scenes) - 1 or len(scenes) < 3)
-        items.append((photo if show_photo else prop_picture(s["beat"].visual.sanitized().prop), show_photo))
-    stand = [PLACE.get(scenes[k]["beat"].visual.pose, DEFAULT_PLACE)[0] if items[k][0] else 400 if poses[n] == "pointing" else 540 for n, k in enumerate(at)]
-    stand = smooth(stand, 0.45)
+    photos = [photo is not None and (0 < k < len(scenes) - 1 or len(scenes) < 3) for k in range(len(scenes))]
+    things = [[] if photos[k] else [m for m in world.moments(s["words"], s["end"], s["beat"].visual.sanitized().prop, s["start"]) if thing(m.name) is not None]
+              for k, s in enumerate(scenes)]
+    closer = close_ups(things, photos)
+    # Room is made from the first thing in a scene to the last, so the character does not go back and forth
+    aside = [photos[k] or bool(things[k]) and things[k][0].start - 0.25 <= t < things[k][-1].end for k, t in zip(at, times)]
+    stand = smooth([PLACE.get(scenes[k]["beat"].visual.pose, DEFAULT_PLACE)[0] if a else 540 for a, k in zip(aside, at)], 0.45)
+    scenery = Scenery(world.shots(scenes, brief.presenter), times, smooth, np.asarray(backdrop(brief)))
     acts = perform(times, poses, level, parts if has_voice else [], track, blinks)
     who = character(brief.presenter, brief.outfit)
-    began = [scenes[q]["start"] for q in at]
+    cards = [headline(s["beat"].on_screen, accent) for s in scenes]
+    window = bubble(accent)
+
+    @lru_cache(maxsize=64)
+    def line(scene, group, word):
+        return caption(scenes[scene]["captions"][group], word, accent)
 
     def stage(k):
-        """The background with the character on it."""
-        t, frame = times[k], back.copy()
+        """The place with the character in it."""
+        t = times[k]
         dy = 4 * math.sin(t * 2.1)                         # breathing
         if poses[k] == "celebrate":
-            since = t - began[k]
+            since = t - scenes[at[k]]["start"]
             dy -= 42 * abs(math.sin(math.pi * since / 0.52)) * math.exp(-since / 1.5)
-        who.draw(frame, round(stand[k]), TOP + round(dy), acts[k])
+        x, y = round(stand[k]), TOP + round(dy)
+        frame = Image.fromarray(scenery.behind(k))
+        frame.paste((14, 18, 44), (round(x - who.center * SIZE) - 160 + 26, y - 160 + 24), who.shade)
+        who.draw(frame, x, y, acts[k])
+        return scenery.drift(Image.fromarray(scenery.grade(scenery.zoom(np.asarray(frame), k), k)), k)
+
+    def beside(frame, k, m, spot):
+        """A thing in its round window next to the character."""
+        t = times[k]
+        shown = max([m.start] + [b for _, b, c in closer if c is m and b <= t])                # again after its close-up
+        grow = pop(t - shown) * (1 - ease((t - m.end + 0.16) / 0.16))
+        if grow <= 0.05:
+            return
+        y = spot[1] + 7 * math.sin(t * 2.3)
+        b = window if grow == 1 else window.resize([max(1, round(q * grow)) for q in window.size], Image.BILINEAR)
+        frame.paste(b, (round(spot[0] - b.width / 2), round(y - b.height / 2)), b)
+        scenery.place_thing(frame, m.name, spot[0], y, THING * grow, 3 * math.sin(t * 1.7))
+        if m.label and grow > 0.95:
+            q = tag(m.label)
+            frame.paste(q, (min(spot[0], W - 24 - q.width // 2) - q.width // 2, spot[1] + 186), q)
+
+    def picture(k):
+        t, i = times[k], at[k]
+        s, since = scenes[i], t - scenes[i]["start"]
+        spot = PLACE.get(s["beat"].visual.pose, DEFAULT_PLACE)[1]
+        full = next((m for a, b, m in closer if a <= t < b), None)
+        if full:
+            frame = scenery.close_up(k, full, accent)
+            q = tag(full.label, 62)
+            frame.paste(q, ((W - q.width) // 2, 1350), q)
+        else:
+            frame = stage(k)
+            m, grow = next((m for m in things[i] if m.start <= t < m.end), None), pop(since - 0.18)
+            if m:
+                beside(frame, k, m, spot)
+            elif photos[i] and grow > 0.05:
+                im = photo if grow == 1 else photo.resize([max(1, round(q * grow)) for q in photo.size], Image.BILINEAR)
+                frame.paste(im, (spot[0] - im.width // 2, round(spot[1] - im.height / 2 + 9 * math.sin(t * 2.6))), im)
+        c, slide = cards[i], 1 - pop(since - 0.02, 0.30)
+        frame.paste(c, ((W - c.width) // 2, 135 + max(0, (300 - c.height) // 2) - round(420 * max(slide, 0))), c)
+        # Captions: the group being spoken, kept until the next one starts
+        started = [q for q, g in enumerate(s["captions"]) if t >= g[0][1] - 0.08]
+        if started and t < s["captions"][started[-1]][-1][2] + 0.5:
+            words = s["captions"][started[-1]]
+            c = line(i, started[-1], max([q for q, w in enumerate(words) if t >= w[1] - 0.04] or [0]))
+            frame.paste(c, (0, 1530), c)
         return frame
+    return picture
+
+
+def render(brief: Brief, lang: str, work: Path, out: Path, target_seconds: int, image, use_voice: bool, make_voice) -> bool:
+    """Write the MP4. Returns whether it has a voice."""
+    scenes, times, track, sound, parts, has_voice = plan(brief, lang, work, target_seconds, use_voice, make_voice)
+    picture = film(brief, scenes, times, track, sound, parts, has_voice, image)
+    write_wav(work / "sound.wav", sound)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    ff = subprocess.Popen(
+        ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+         "-i", str(work / "sound.wav"), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+         "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", str(out)],
+        stdin=subprocess.PIPE, stderr=subprocess.PIPE)
     pool, ahead, drawn = ThreadPoolExecutor(4), deque(), 0
-    i, cards, lines = 0, {}, {}
     try:
-        for k, t in enumerate(times):
-            while i + 1 < len(scenes) and t >= scenes[i]["end"]:
-                i += 1
-                lines = {}
-            s = scenes[i]
-            since = t - s["start"]
-            item, show_photo = items[i]
-            spot = PLACE.get(s["beat"].visual.pose, DEFAULT_PLACE)[1]
+        for k in range(len(times)):
             while drawn < min(k + 12, len(times)):         # keep a few frames ahead, drawn side by side
-                ahead.append(pool.submit(stage, drawn))
+                ahead.append(pool.submit(lambda n: picture(n).tobytes(), drawn))
                 drawn += 1
-            frame = ahead.popleft().result()
-            grow = pop(since - 0.18)
-            if item and grow > 0.05:
-                base = 414 if show_photo else PROP_SIZE
-                im = item if show_photo and grow == 1 else item.resize([max(1, round(q * grow * base / max(item.size))) for q in item.size], Image.BILINEAR)
-                frame.paste(im, (spot[0] - im.width // 2 - (20 if show_photo else 0), round(spot[1] - im.height / 2 + 9 * math.sin(t * 2.6))), im)
-            if i not in cards:
-                cards[i] = headline(s["beat"].on_screen, accent)
-            c = cards[i]
-            slide = 1 - pop(since - 0.02, 0.30)
-            frame.paste(c, ((W - c.width) // 2, 135 + max(0, (300 - c.height) // 2) - round(420 * max(slide, 0))), c)
-            # Captions: the group being spoken, kept until the next one starts
-            started = [q for q, g in enumerate(s["captions"]) if t >= g[0][1] - 0.08]
-            if started and t < s["captions"][started[-1]][-1][2] + 0.5:
-                g = s["captions"][started[-1]]
-                word = max([q for q, w in enumerate(g) if t >= w[1] - 0.04] or [0])
-                key = (started[-1], word)
-                if key not in lines:
-                    lines[key] = caption(g, word, accent)
-                frame.paste(lines[key], (0, 1530), lines[key])
-            ff.stdin.write(frame.tobytes())
+            ff.stdin.write(ahead.popleft().result())
     except BrokenPipeError:
         pass
     finally:

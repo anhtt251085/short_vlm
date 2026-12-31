@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 
-from . import factory, llm, publish, review, store, writer
+from . import factory, llm, publish, review, store, writer, world
 from .cast import CAST, choose, choose_outfit
 from .schemas import Brief, Episode, EpisodeIn, Platform, Post
 
@@ -77,7 +77,7 @@ def _portrait(cid: str) -> bytes:
     calm = dict(wag=0, reach=0, gesture="idle", face="neutral", amount=0, blink=0, mouth=[0.0] * 6, mood=1.0, tilt=0, nod=(0, 0))
     who = presenter.character(cid)
     who.draw(im, 540, presenter.TOP, calm)
-    x0, y0, x1, y1 = who.head_box
+    x0, y0, x1, y1 = (round(q * presenter.SIZE) for q in who.head_box)
     side, cy = max(x1 - x0, y1 - y0) + 40, presenter.TOP + (y0 + y1) // 2 + 20
     out = BytesIO()
     im.crop((540 - side // 2, cy - side // 2, 540 + side // 2, cy + side // 2)).resize((320, 320), Image.LANCZOS).save(out, "WEBP", quality=88)
@@ -108,6 +108,12 @@ def ideas(t: Theme) -> list[dict]:
         return writer.ideas(t.character, t.theme, t.count, t.language)
     except Exception as e:
         raise HTTPException(502, f"The AI could not write ideas: {e}") from e
+
+
+@router.get("/world")
+def the_world() -> dict:
+    """Places and things a scene can show."""
+    return dict(places={k: v[0] for k, v in world.PLACES.items() if world.place_file(k)}, things={k: v[0] for k, v in world.OBJECTS.items() if world.object_file(k).exists()})
 
 
 @router.get("/status")

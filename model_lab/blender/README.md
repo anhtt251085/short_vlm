@@ -19,6 +19,9 @@ python render_fox.py render --blend out/fox.blend --out out --poses idle happy -
 | `sdf.py` | Smooth volume modelling (blend shapes together, then mesh them) |
 | `render_fox.py` | Studio lights, camera, command line, GLB export |
 | `sprites.py`, `props.py` | The picture library the app builds videos from |
+| `sets.py` | The 19 places, by day and in the evening |
+| `objects.py` | 53 things people talk about |
+| `kit.py` | Building blocks for sets and objects: boxes, turned shapes, tubes, cloth, text |
 | `talk.py` | Talking: 8 mouth shapes that blend, eyelids, lip-sync, head and hand movement |
 
 ## Talking
@@ -36,7 +39,7 @@ ffmpeg -framerate 24 -i out/frames/%04d.png -i line.wav -pix_fmt yuv420p -c:a aa
 ```bash
 python sprites.py face --blend out/fox.blend --out ../../assets/character/fox_sprites
 python sprites.py arms --blend out/fox.blend --out ../../assets/character/fox_sprites
-python sprites.py props --out ../../assets/character/fox_sprites
+python sprites.py props --out ../../assets/character/props
 ```
 
 Rerun these after changing the model. Expect about an hour on 4 cores. They render the Fox in layers, so the app can move each part by itself:
@@ -44,6 +47,15 @@ Rerun these after changing the model. Expect about an hour on 4 cores. They rend
 - `face`: the tail, the head, 99 mouths (8 openings, 4 lip shapes, and "f/v", each sad, calm, and smiling), 6 in-between steps for each emotion, and blinks.
 - `arms`: 10 in-between frames from the resting position to each gesture. `--only idle happy` renders just those.
 - `props`: the ten story props as 3D objects (`props.py`).
+
+## Places and objects
+
+```bash
+python sets.py --out ../../assets/places --samples 12 --size 0.75            # --only cafe market --when night
+python objects.py --out ../../assets/character/props                          # --only scarf coffee
+```
+
+Then add the words that call for a new one to `app/world.py`. Units in `sets.py` are metres. The character covers the middle of the picture, so put what matters above and beside it.
 
 **Rig:** 16 bones (root, chest, head, tail, arms, legs). `set_mouth` re-sculpts the head for any mouth, `set_expression` moves brows, eyelids, and gaze by any amount between neutral and an emotion (`EXPRESSIONS`). Paws (5 per hand) are swappable parts.
 

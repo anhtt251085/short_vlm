@@ -93,7 +93,8 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const POSES = { idle:'Explaining', thinking:'Thinking', pointing:'Presenting', happy:'Happy', worried:'Worried', celebrate:'Celebrating' };
-const PROPS = { none:'Nothing', lightbulb:'Light bulb', chart_up:'Rising chart', checklist:'Checklist', coins:'Coins', phone:'Phone', question:'Question mark', cart:'Shopping cart', clock:'Clock', customer:'People', trophy:'Trophy' };
+const PROPS = { auto:'As it is mentioned', none:'Nothing' }, PLACES = { '':'Follows the words' };
+const TIMES = { '':'Follows the words', day:'Day', night:'Evening' };
 const NAMES = { writing:'Writing', script:'Read the script', queued:'Waiting to film', rendering:'Filming', checking:'Checking', review:'Watch and decide', approved:'Approved', rejected:'Rejected', failed:'Failed' };
 const POSTS = { waiting:'planned', sending:'sending', processing:'TikTok is processing it', in_inbox:'waiting in your TikTok app', posted:'posted', failed:'failed', unknown:'not sure, please look' };
 const GROUPS = { all:'All', you:'Needs you', work:'In production', approved:'Approved', stopped:'Stopped' };
@@ -197,7 +198,8 @@ async function detail() {
     ${canEdit ? `<details ${e.status === 'script' ? 'open' : ''}><summary>Script</summary>
       <label for="t">Title</label><input id="t" maxlength="100" value="${esc(e.title)}">
       ${b.beats.map((x, i) => `<div class="beat"><label>Scene ${i + 1}: text on screen</label><input class="on" maxlength="120" value="${esc(x.on_screen)}"><label>What ${esc(c.name)} says</label><textarea class="vo" maxlength="400">${esc(x.voiceover)}</textarea>
-        <div class="row"><div><label>Gesture</label><select class="po">${pick(POSES, x.visual.pose)}</select></div><div><label>Object</label><select class="pr">${pick(PROPS, x.visual.prop)}</select></div></div></div>`).join('')}
+        <div class="row"><div><label>Gesture</label><select class="po">${pick(POSES, x.visual.pose)}</select></div><div><label>Object</label><select class="pr">${pick(PROPS, x.visual.prop)}</select></div></div>
+        <div class="row"><div><label>Place</label><select class="pl">${pick(PLACES, x.visual.place)}</select></div><div><label>Time of day</label><select class="ti">${pick(TIMES, x.visual.time)}</select></div></div></div>`).join('')}
       <label for="cap">Caption</label><textarea id="cap">${esc(b.caption)}</textarea><label for="tags">Hashtags</label><input id="tags" value="${esc(b.hashtags.join(' '))}">
       ${c.outfits.length ? `<label for="fit">Outfit</label><select id="fit">${pick({ '': 'Usual clothes', ...Object.fromEntries(c.outfits.map(o => [o.id, o.name])) }, e.outfit)}</select>` : ''}
       <button id="save">Save script</button> <span class="muted">Saving means the video is filmed again and needs a new approval.</span>
@@ -208,9 +210,9 @@ async function detail() {
   on('yes', () => api(`/episodes/${e.id}/approve`, 'POST', { who: 'owner' }));
   on('no', () => { const note = prompt('What should change?'); return note === null ? false : api(`/episodes/${e.id}/reject`, 'POST', { who: 'owner', note }); });
   on('film', () => api(`/episodes/${e.id}/film`, 'POST', { who: 'owner' }));
-  on('save', () => { const q = s => [...box.querySelectorAll(s)].map(x => x.value.trim()); const [o, v, p, r] = ['.on','.vo','.po','.pr'].map(q);
+  on('save', () => { const q = s => [...box.querySelectorAll(s)].map(x => x.value.trim()); const [o, v, p, r, l, d] = ['.on','.vo','.po','.pr','.pl','.ti'].map(q);
     return api(`/episodes/${e.id}/script`, 'PUT', { title: $('t').value.trim(), who: 'owner', brief: { ...b, outfit: $('fit')?.value ?? e.outfit, cta: v.at(-1).slice(0, 120), caption: $('cap').value.trim(), hashtags: $('tags').value.split(/\s+/).filter(Boolean),
-      beats: o.map((x, i) => ({ on_screen: x, voiceover: v[i], visual: { pose: p[i], prop: r[i] } })) } }); });
+      beats: o.map((x, i) => ({ on_screen: x, voiceover: v[i], visual: { pose: p[i], prop: r[i], place: l[i], time: d[i] } })) } }); });
   on('redo', () => { say('Rewriting…'); return api(`/episodes/${e.id}/rewrite`, 'POST', { who: 'owner', note: $('wish').value.trim() }); });
   on('del', () => confirm('Delete this episode and its video?') ? api(`/episodes/${e.id}`, 'DELETE') : false);
   on('copy', async () => { await navigator.clipboard.writeText($('under').textContent); say('Copied.'); return false; });
@@ -233,7 +235,8 @@ function accounts() {
 
 async function refresh() { all = await api('/episodes'); draw(); await detail(); }
 async function load() {
-  const [c, s] = await Promise.all([api('/characters'), api('/status')]);
+  const [c, s, w] = await Promise.all([api('/characters'), api('/status'), api('/world')]);
+  Object.assign(PROPS, w.things); Object.assign(PLACES, w.places);
   cast = Object.fromEntries(c.map(x => [x.id, x])); st = s;
   $('state').textContent = (s.ai ? 'AI writer and reviewer are on.' : 'No AI key: stories are spoken as written, and you are the reviewer.') + (s.ai_approval ? ' AI may approve.' : '');
   people(); accounts(); await refresh();

@@ -68,6 +68,7 @@ def test_the_story_finds_its_character(story, who):
 
 def test_words_are_matched_whole_and_outfit_follows_the_story():
     assert not matches("hai bài toán", ("ai", "bà"))
+    assert not matches("Ai cũng khen, ai cũng thích", ("ai",)) and matches("Hỏi AI một câu", ("ai",))
     assert choose_outfit("leopard", "Mặc gì ngày Tết") == "aodai" and choose_outfit("leopard", "Phối đồ mùa đông") == ""
 
 
@@ -103,12 +104,13 @@ def test_ai_writer_gets_the_persona_and_rules(monkeypatch):
     def ask(system, text, schema, **_):
         seen.update(system=system, text=text)
         return dict(title="Quán của Lan", hook="Ít khách?", caption="Chuyện quán nhỏ", hashtags=["quán nhỏ", "#kinhdoanh"], claims_to_verify=["Quán đông hơn"],
-                    beats=[dict(on_screen="Ít khách", voiceover="Lan lo vì ít khách.", pose="worried", prop="customer"), dict(on_screen="Theo dõi", voiceover="Theo dõi nhé!", pose="celebrate", prop="none")])
+                    beats=[dict(on_screen="Ít khách", voiceover="Lan lo vì ít khách.", pose="worried", prop="customer", place="cafe", time="night"), dict(on_screen="Theo dõi", voiceover="Theo dõi nhé!", pose="celebrate", prop="none", place="auto", time="auto")])
     monkeypatch.setattr(llm, "available", lambda: True)
     monkeypatch.setattr(llm, "ask", ask)
     ep = Episode(id="0" * 12, story=STORY, context="Vốn 50 triệu", character="raccoon", outfit="")
     writer.write(ep)
     assert ep.brief_source == "llm" and ep.verify == ["Quán đông hơn"] and ep.brief.hashtags == ["#quánnhỏ", "#kinhdoanh"]
+    assert (ep.brief.beats[0].visual.place, ep.brief.beats[0].visual.time, ep.brief.beats[1].visual.place) == ("cafe", "night", "")
     assert CAST["raccoon"].rules[0] in seen["system"] and "Vốn 50 triệu" in seen["text"]
     assert ep.brief.presenter == "raccoon" and ep.brief.background == CAST["raccoon"].background
 
@@ -374,3 +376,16 @@ def test_portrait_is_a_small_picture_of_the_face():
     im = Image.open(BytesIO(client.get("/api/characters/fox/portrait").content))
     assert im.size == (320, 320) and len(im.getcolors(200000)) > 2000
     assert client.get("/api/characters/wolf/portrait").status_code == 404
+
+
+def test_places_and_things_can_be_listed_and_chosen():
+    w = client.get("/api/world").json()
+    assert "scarf" in w["things"] or "coins" in w["things"]
+    assert all(isinstance(v, str) for v in {**w["places"], **w["things"]}.values())
+    ep = client.post("/api/episodes", json={"story": STORY, "character": "fox", "check_script_first": True}).json()
+    factory.work_once()
+    b = client.get(f"/api/episodes/{ep['id']}").json()["brief"]
+    assert b["beats"][0]["visual"]["prop"] == "auto" and b["beats"][-1]["visual"]["prop"] == "none"
+    b["beats"][0]["visual"] |= dict(place="market", time="night", prop="lantern")
+    saved = client.put(f"/api/episodes/{ep['id']}/script", json={"title": "Chợ đêm", "who": "owner", "brief": b}).json()
+    assert saved["brief"]["beats"][0]["visual"] == dict(pose=b["beats"][0]["visual"]["pose"], prop="lantern", place="market", time="night")

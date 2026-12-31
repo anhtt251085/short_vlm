@@ -89,7 +89,8 @@ const CAST = { fox: 'Cáo the Fox', simple: 'Simple drawn character' };
 fetch('/api/characters').then(r => r.json()).then(all => all.filter(c => c.ready).forEach(c => CAST[c.id] = `${c.name} (${c.domain})`));
 let pid = null, brief = null;
 const POSES = { idle:'Explaining', thinking:'Thinking', pointing:'Presenting', happy:'Happy', worried:'Worried', celebrate:'Celebrating' };
-const PROPS = { none:'Nothing', lightbulb:'Light bulb', chart_up:'Rising chart', checklist:'Checklist', coins:'Coins', phone:'Phone', question:'Question mark', cart:'Shopping cart', clock:'Clock', customer:'Customers', trophy:'Trophy' };
+const PROPS = { auto:'As it is mentioned', none:'Nothing' }, PLACES = { '':'Follows the words' };
+const world = fetch('/api/world').then(r => r.json()).then(w => { Object.assign(PROPS, w.things); Object.assign(PLACES, w.places); });
 const options = (all, now) => Object.entries(all).map(([k, v]) => `<option value="${k}" ${k === now ? 'selected' : ''}>${v}</option>`).join('');
 const $ = id => document.getElementById(id);
 const msg = t => $('msg').textContent = t;
@@ -121,13 +122,14 @@ function renderBrief() {
     <div class="beat"><label>Beat ${i+1}: on-screen text</label><input class="on" value="${esc(b.on_screen)}">
     <label>Voiceover</label><input class="vo" value="${esc(b.voiceover)}">
     <div class="row"><div><label>Pose</label><select class="pose">${options(POSES, b.visual?.pose)}</select></div>
-    <div><label>Object shown</label><select class="prop">${options(PROPS, b.visual?.prop)}</select></div></div></div>`).join('');
+    <div><label>Object shown</label><select class="prop">${options(PROPS, b.visual?.prop)}</select></div>
+    <div><label>Place</label><select class="place">${options(PLACES, b.visual?.place || '')}</select></div></div></div>`).join('');
 }
 
 function readBrief() {
   const beats = [...document.querySelectorAll('.beat')].map(el => ({
     on_screen: el.querySelector('.on').value.trim(), voiceover: el.querySelector('.vo').value.trim(),
-    visual: { pose: el.querySelector('.pose').value, prop: el.querySelector('.prop').value } }));
+    visual: { pose: el.querySelector('.pose').value, prop: el.querySelector('.prop').value, place: el.querySelector('.place').value } }));
   return {
     story: brief.story, character: brief.character, presenter: $('presenter').value,
     hook: $('hook').value.trim(), beats, cta: $('cta').value.trim(), caption: $('caption').value.trim(),
@@ -138,6 +140,7 @@ function readBrief() {
 
 async function setBrief(p) {
   brief = p.brief; window.briefSource = { llm: 'AI model', template: 'template (no AI key set)', user: 'your edits' }[p.brief_source] || '';
+  await world;
   renderBrief();
 }
 

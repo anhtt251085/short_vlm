@@ -11,9 +11,10 @@ from PIL import Image, ImageDraw, ImageFont
 
 from . import presenter
 from .cast import CAST
-from .illustrate import draw_art
+from .illustrate import PROPS, draw_art
 from .schemas import Beat, Brief
 from .voice import make_voice
+from .world import scan
 
 W, H, FPS = 1080, 1920, 30
 ART_Y = 150  # top of the illustration panel
@@ -73,7 +74,10 @@ def make_scene(beat: Beat, product: str, brief: Brief, out: Path, image: Path | 
         photo.thumbnail((W - 160, 1000))
         img.paste(photo, ((W - photo.width) // 2, ART_Y + 40), photo)
     elif brief.character:
-        art = draw_art(beat.visual.pose, beat.visual.prop)
+        prop = beat.visual.prop
+        if prop == "auto":                          # the simple drawings show one thing per scene
+            prop = next((o for _, _, o in scan(beat.voiceover.split(), "object") if o in PROPS), "none")
+        art = draw_art(beat.visual.pose, prop)
         img.paste(art, (0, ART_Y), art)
 
     font = _font(FONT_BOLD, 84)

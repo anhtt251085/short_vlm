@@ -23,7 +23,7 @@ def test_library_covers_every_pose_and_prop_the_brief_can_ask_for():
         for k in range(1, f.steps + 1):
             assert f"{name}_{k}" in f.boxes and (name not in f.front or f"{name}_{k}_hand" in f.boxes)
     for name in PROPS:
-        assert name == "none" or fox.prop_picture(name) is not None
+        assert name == "none" or fox.thing(name) is not None
 
 
 def test_mouth_blends_smoothly_and_hits_the_library_pictures():
@@ -48,13 +48,15 @@ def test_expressions_grow_out_of_the_neutral_face():
 def test_turning_keeps_the_neck_in_place_and_moves_by_the_nod():
     im = np.zeros((101, 101, 4), np.uint8)
     im[48:53, 48:53] = 255
-    out = fox.Presenter._turn(im, (50, 50), 30, (4, -7))[..., 3].astype(float)
-    y, x = np.mgrid[:101, :101]
-    assert abs((out * x).sum() / out.sum() - 54) < 0.1 and abs((out * y).sum() / out.sum() - 43) < 0.1
+    out, (x0, y0) = fox.Presenter._turn(im, (20, 30), (70, 80), 30, (4, -7))
+    out = out[..., 3].astype(float)
+    y, x = np.mgrid[:out.shape[0], :out.shape[1]]
+    assert abs((out * x).sum() / out.sum() + x0 - 74 * fox.SIZE) < 0.1 and abs((out * y).sum() / out.sum() + y0 - 73 * fox.SIZE) < 0.1
     im = np.zeros((101, 101, 4), np.uint8)
     im[18:23, 48:53] = 255                       # a point above the pivot leans to the right
-    out = fox.Presenter._turn(im, (50, 50), 10)[..., 3].astype(float)
-    assert (out * x).sum() / out.sum() > 54
+    out, (x0, _) = fox.Presenter._turn(im, (0, 0), (50, 50), 10)
+    out = out[..., 3].astype(float)
+    assert (out * x).sum() / out.sum() + x0 > 54 * fox.SIZE
 
 
 def test_emotions_and_gestures_never_jump():
@@ -139,3 +141,11 @@ def test_headline_stays_above_the_ears_with_even_lines():
         assert 135 + max(0, (300 - fox.headline(text, "#ffb703").height) // 2) + fox.headline(text, "#ffb703").height <= 460
     f = fox.font(82)
     assert fox.headline("Minh định giảm giá", "#ffb703").width < f.getlength("Minh định giảm") + 140
+
+
+def test_a_layer_outside_the_picture_is_left_out():
+    from PIL import Image
+    frame = Image.new("RGB", (100, 100), "white")
+    for x, y in ((-60, 10), (120, 10), (10, -60), (10, 120)):
+        fox.Presenter._lay(frame, np.full((40, 40, 4), 255, np.uint8), x, y)
+    assert np.asarray(frame).min() == 255

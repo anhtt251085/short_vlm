@@ -120,7 +120,7 @@ def words(text: str) -> str:
 
 
 def matches(text: str, keywords) -> list[str]:
-    t = words(text)
+    t = words(re.sub(r"\b[aA]i\b", "", text))      # in Vietnamese, "ai" means "who"; the technology is written "AI"
     return [k for k in keywords if words(k) in t]
 
 

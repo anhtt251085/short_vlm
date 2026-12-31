@@ -118,7 +118,7 @@ def main():
             cam.rotation_euler = (c - cam.location).to_track_quat("-Z", "Y").to_euler()
             for o in bpy.data.lights:
                 o.energy *= 0.55
-            sc.render.resolution_x = sc.render.resolution_y = 480
+            sc.render.resolution_x = sc.render.resolution_y = 720
             sc.cycles.samples = a.samples
             shoot(sc, out / f"prop_{name}")
             print("prop", name, flush=True)

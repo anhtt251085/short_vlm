@@ -5,7 +5,8 @@ from __future__ import annotations
 from typing import Literal
 
 from .cast import CAST
-from .illustrate import POSES, PROPS
+from .illustrate import POSES
+from .world import OBJECTS, PLACES
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -21,12 +22,15 @@ class ProjectIn(BaseModel):
 
 class Visual(BaseModel):
     pose: str = "idle"  # one of illustrate.POSES
-    prop: str = "none"  # one of illustrate.PROPS
+    prop: str = "none"  # one of world.OBJECTS, "none", or "auto": things appear as they are mentioned
+    place: str = ""     # one of world.PLACES; empty: follows the words
+    time: Literal["", "day", "night"] = ""
 
     def sanitized(self) -> "Visual":
         return Visual(
             pose=self.pose if self.pose in POSES else "idle",
-            prop=self.prop if self.prop in PROPS else "none",
+            prop=self.prop if self.prop in OBJECTS or self.prop == "auto" else "none",
+            place=self.place if self.place in PLACES else "", time=self.time,
         )
 
 

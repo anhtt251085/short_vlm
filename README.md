@@ -31,6 +31,20 @@ story + context  ->  script  ->  video  ->  checks  ->  approval  ->  YouTube / 
 
 Looks, outfits, voices, and rules are described in `docs/character-bible.md`.
 
+## Places and things
+
+Each sentence decides what the viewer sees:
+
+- **Place.** 19 sets, by day and in the evening: café, shop, office, living room, bedroom, dressing room, kitchen, classroom, library, tech desk, bank, market, old street, village, citadel, gym, park, beach, and order warehouse. "Đi làm" moves to the office, "đi chơi" to the old street, and "buổi tối" turns the lights on. If a sentence names no place, the video stays where it was.
+- **Things.** 57 objects, from a bowl of phở to a bronze drum. Each one appears as its word is spoken, with its name under it. Now and then one fills the whole picture.
+- **Camera.** It moves slowly, comes closer, and looks at another part of the place from shot to shot. The place moves less than the character, which gives depth.
+
+In the script editor every scene has **Place**, **Time of day**, and **Object**. Leave them on "Follows the words" and "As it is mentioned", or choose. Through the API these are `visual.place`, `visual.time`, and `visual.prop`; `GET /api/world` lists the choices.
+
+Stories that name real places and things look best: "Tú mở ví tiền ở quán cà phê" gives the picture much more than "Tú suy nghĩ về tài chính".
+
+To add a place or a thing, build it in `model_lab/blender/sets.py` or `objects.py`, render it, and add its words to `app/world.py`.
+
 ## Run it
 
 You need Python 3.10+ and ffmpeg (with ffprobe). The first video downloads the voice model.
@@ -126,7 +140,9 @@ app/
   cast.py          who the characters are: field, voice, way of speaking, rules
   writer.py        story -> script (Claude, or word for word)
   factory.py       the production line and the posting clock
-  presenter.py     the video: lip-sync, gestures, props, captions
+  presenter.py     the video: lip-sync, gestures, captions
+  world.py         places and things, and the words that call for them
+  scenery.py       draws the places, the moving camera, evening light, and close-ups
   review.py        all checks, and the text under the video
   publish.py       YouTube and TikTok
   factory_api.py   web API            store.py   episodes on disk
@@ -134,6 +150,7 @@ app/
   main.py, brief.py, render.py, illustrate.py, qa.py   the older studio and shared parts
 static/index.html  the dashboard      static/studio.html   the older studio
 assets/character/  picture libraries, one folder per character
+assets/places/     the sets, day and evening
 model_lab/         3D models (Blender) and model training, a separate project
 ```
 
@@ -142,7 +159,8 @@ model_lab/         3D models (Blender) and model training, a separate project
 - Posting has been tested only against stand-ins for YouTube and TikTok, not with real accounts.
 - The AI writer and reviewer have not yet run with a real key.
 - Lip-sync is built for Vietnamese. English gets approximate mouth shapes and voices.
-- Without an AI key, props and gestures are picked from single words, so look them over.
+- Without an AI key, places, things, and gestures are picked from the words alone, so look them over. A thing that is not in the library is not shown.
+- People in the sets are simple figures; the characters in a story (Minh, Hà) are not shown acting it out.
 - With a voice, the length follows the text, not the requested number of seconds.
 - The voices come from VieNeu-TTS v3 Turbo (Apache-2.0). Its author allows commercial use and states that the speakers agreed.
 - One computer makes one video at a time.

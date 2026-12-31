@@ -102,7 +102,7 @@ Details: {desc}
 
 BRIEF = llm.obj(story=llm.STR, hook=llm.STR,
                 beats=llm.list_of(llm.obj(on_screen=llm.STR, voiceover=llm.STR,
-                                          visual=llm.obj(pose={"type": "string", "enum": list(POSES)}, prop={"type": "string", "enum": list(PROPS)}))),
+                                          visual=llm.obj(pose={"type": "string", "enum": list(POSES)}, prop={"type": "string", "enum": ["auto", *PROPS]}))),
                 cta=llm.STR, caption=llm.STR, hashtags=llm.list_of(llm.STR), background=llm.STR, accent=llm.STR)
 
 
