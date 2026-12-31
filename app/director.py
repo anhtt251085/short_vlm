@@ -257,6 +257,21 @@ def stage(brief: Brief, story: str, skip=()) -> None:
     repair(brief)
 
 
+def show_clothes(brief: Brief) -> None:
+    """For a story about clothes: nobody wears them before the words bring them, and no desk or blanket hides them."""
+    named = [{o for keys, o in WEARS.items() if any(f" {q} " in f" {' '.join(token(w) for w in b.voiceover.split())} " for q in keys)} for b in brief.beats]
+    for r in brief.cast:
+        mine = [(k, a) for k, b in enumerate(brief.beats) for a in b.visual.actors + b.visual.then if a.who.lower() == r.name.lower()]
+        since = next((k for k, o in enumerate(named) if r.outfit in o), None)
+        if r.outfit in ("coat", "aodai", "dress") and since is not None and mine and mine[0][0] < since:
+            for k, a in mine:
+                a.wears = a.wears or (r.outfit if k >= since else "")
+            r.outfit = "casual"
+        for k, a in mine:
+            if (a.wears or r.outfit) in named[k] and a.action in ("work", "type", "sit", "write", "sleep"):
+                a.action = "stand"
+
+
 def repair(brief: Brief) -> None:
     """Whatever wrote the scenes, make sure each one can be filmed."""
     roles = {r.name.lower(): r for r in brief.cast}

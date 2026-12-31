@@ -177,3 +177,14 @@ def test_a_scarf_goes_with_any_clothes(look):
         return f.astype(int)
     changed = (np.abs(paint("orange") - paint("")).sum(-1) > 60).sum()
     assert changed == 0 if LOOKS[look].child else changed > 3000
+
+
+def test_clothes_wait_for_the_words_and_are_not_hidden():
+    act = lambda action, wears="": [Act(who="Lan", action=action, feeling="happy", wears=wears)]
+    beat = lambda text, a: Beat(on_screen="x", voiceover=text, visual=Visual(actors=a))
+    b = Brief(hook="x", caption="x", cta="x", cast=[Role(name="Lan", look="woman", outfit="coat", colour="grey")], beats=[
+        beat("Lan mặc gì đây?", act("think")), beat("Buổi sáng Lan khoác áo khoác dài đi dạo.", act("walk")),
+        beat("Buổi trưa Lan mặc váy xanh đi làm.", act("work", "dress")), beat("Lan làm việc chăm chỉ.", act("work", "dress"))])
+    director.show_clothes(b)
+    assert b.cast[0].outfit == "casual"
+    assert [(q.visual.actors[0].wears, q.visual.actors[0].action) for q in b.beats] == [("", "think"), ("coat", "walk"), ("dress", "stand"), ("dress", "work")]

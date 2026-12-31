@@ -174,6 +174,7 @@ The last scene invites people to follow, close to: "{c.cta if ep.language == "vi
     beats[-1].visual.actors = beats[-1].visual.then = []
     people = [Role(name=r["name"][:40], look=r["look"], outfit=r["outfit"], colour=r["colour"]) for r in d["cast"][:6] if r["name"].strip()]
     brief = Brief(hook=d["hook"][:200], cast=people, beats=beats, cta=beats[-1].voiceover[:120], caption=d["caption"][:2000], hashtags=(tags or list(c.hashtags))[:8])
+    director.show_clothes(brief)
     director.repair(brief)
     return brief, d["title"][:100], d["claims_to_verify"]
 
