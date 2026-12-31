@@ -4,3 +4,4 @@ __pycache__/
 data/
 data-test/
 assets/character/*_sprites/*.png
+assets/places/*.png
