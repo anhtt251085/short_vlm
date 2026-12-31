@@ -23,7 +23,7 @@ Status: seven characters are modelled in 3D and talk in the app. This version re
 | **Bông**, lop rabbit | Study skills, languages | Gentle, encouraging | coral cable cardigan, Peter Pan collar, navy bow, round gold glasses, soft blush | Đoan Trang |
 | **Nghé**, buffalo calf | Vietnamese history and culture | Slow, deep, a storyteller from the delta | indigo áo bà ba, red checked khăn rằn | Đức Trí (southern) |
 | **Vằn**, tiger | Healthy habits, exercise | Upbeat coach, celebrates small wins | teal retro track jacket, headband, whistle | Thanh Bình |
-| **Gấm**, clouded leopard | Fashion, beauty, lifestyle | Stylish older sister, kindly honest | camel trench, silk scarf, gold hoops and bangles, winged liner, berry lips and nails; second outfit: crimson brocade áo dài | Ngọc Linh |
+| **Gấm**, clouded leopard | Fashion, beauty, lifestyle | Stylish older sister, kindly honest | camel trench, silk scarf, gold hoops and bangles, winged liner, berry lips and nails; second outfit: crimson brocade áo dài | Ngọc Huyền |
 
 Xu means coin. Mực is ink, and a common name for a black cat or dog. Bông is cotton. Nghé is a buffalo calf. Vằn is stripes. Gấm is brocade, and the clouded leopard is *báo gấm* in Vietnamese.
 

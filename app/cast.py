@@ -106,7 +106,7 @@ CAST = {c.id: c for c in (
         "A stylish older sister with an eye for detail and kind honesty. Shows how to wear what you already own. Loves Vietnamese fabric and craft.",
         ("thời trang", "phối đồ", "quần áo", "áo dài", "váy", "trang điểm", "làm đẹp", "son", "phong cách", "phụ kiện", "tủ đồ", "màu sắc", "nhà cửa", "fashion",
          "outfit", "style", "makeup", "beauty", "wardrobe", "lifestyle"),
-        "Ngọc Linh", "#7a2f45", "#e8b04a", ("#thoitrang", "#phoido", "#phongcachsong"),
+        "Ngọc Huyền", "#7a2f45", "#e8b04a", ("#thoitrang", "#phoido", "#phongcachsong"),
         "Theo dõi Gấm để mặc đẹp theo cách của bạn!", "Follow Gấm and dress like yourself!",
         ("No comments that shame bodies, skin colour, or age.", "Say clearly when a product is sponsored.", "No medical or skin-treatment claims."),
         ("trị mụn", "trắng da cấp tốc", "che khuyết điểm cơ thể", "mặc cho đỡ béo"),
