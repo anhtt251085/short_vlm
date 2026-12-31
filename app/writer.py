@@ -9,11 +9,12 @@ from __future__ import annotations
 import logging
 import re
 
-from . import llm
+from . import director, llm
+from .actors import ACTIONS, COLOURS, FEELINGS, LOOKS, OUTFITS
 from .brief import find_claims
 from .cast import CAST, Character, choose, matches
 from .illustrate import POSES
-from .schemas import Beat, Brief, Episode, Visual
+from .schemas import Act, Beat, Brief, Episode, Role, Visual
 from .world import OBJECTS, PLACES, scan
 
 log = logging.getLogger(__name__)
@@ -65,8 +66,8 @@ def plain_script(ep: Episode) -> Brief:
     """The story exactly as given, split into scenes."""
     c = CAST[ep.character]
     parts = sentences(ep.story)
-    most = 7
-    if len(parts) > most:                       # join neighbours into at most seven scenes of similar length
+    most = 10
+    if len(parts) > most:                       # join neighbours into at most ten scenes of similar length
         size = sum(map(len, parts)) / most
         groups, now = [], ""
         for i, s in enumerate(parts):
@@ -81,7 +82,7 @@ def plain_script(ep: Episode) -> Brief:
             k = p.rfind(" ", 0, 380)
             scenes.append(p[:k]); p = p[k:].strip()
         scenes.append(p)
-    scenes, left = scenes[:7], scenes[7:]
+    scenes, left = scenes[:10], scenes[10:]
     cta = c.cta if ep.language == "vi" else c.cta_en
     beats = []
     for i, s in enumerate(scenes):
@@ -89,13 +90,22 @@ def plain_script(ep: Episode) -> Brief:
     beats.append(Beat(on_screen=f"Theo dõi {c.name} nhé!" if ep.language == "vi" else f"Follow {c.name}!", voiceover=cta, visual=visual("", 0, True)))
     if left:
         log.warning("The story is too long; %d parts were left out", len(left))
-    return Brief(hook=headline(scenes[0], 90, 30), beats=beats, cta=cta, caption=ep.title or headline(scenes[0], 90, 30), hashtags=list(c.hashtags))
+    brief = Brief(hook=headline(scenes[0], 90, 30), beats=beats, cta=cta, caption=ep.title or headline(scenes[0], 90, 30), hashtags=list(c.hashtags))
+    director.stage(brief, ep.story, {c.name.lower()})
+    return brief
+
+
+def one_of(names) -> dict:
+    return {"type": "string", "enum": list(names)}
 
 
 SCRIPT = llm.obj(
     title=llm.STR, hook=llm.STR,
+    cast=llm.list_of(llm.obj(name=llm.STR, look=one_of(LOOKS), outfit=one_of(OUTFITS), colour=one_of(COLOURS))),
     beats=llm.list_of(llm.obj(on_screen=llm.STR, voiceover=llm.STR, pose={"type": "string", "enum": list(POSES)}, prop={"type": "string", "enum": ["auto", "none", *OBJECTS]},
-                              place={"type": "string", "enum": ["auto", *PLACES]}, time={"type": "string", "enum": ["auto", "day", "night"]})),
+                              place={"type": "string", "enum": ["auto", *PLACES]}, time={"type": "string", "enum": ["auto", "day", "night"]},
+                              actors=llm.list_of(llm.obj(who=llm.STR, action=one_of(ACTIONS), feeling=one_of(FEELINGS), holds=one_of(["none", *OBJECTS]))),
+                              then=llm.list_of(llm.obj(who=llm.STR, action=one_of(ACTIONS), feeling=one_of(FEELINGS), holds=one_of(["none", *OBJECTS]))))),
     caption=llm.STR, hashtags=llm.list_of(llm.STR), claims_to_verify=llm.list_of(llm.STR))
 
 
@@ -108,6 +118,16 @@ Tell the story you are given; do not replace it with general advice. Open with t
 The voiceover is read aloud by a speech program: short sentences, everyday words, numbers and symbols written the way they are said, no emoji and no abbreviations.
 The video shows what you say. Set the story in real places and name things people can picture (a cup, a scarf, a parcel, a scooter), not abstract ideas.
 For each scene pick the place and time of day where it happens, and the pose. Change place when the story moves; a scene should not jump between places.
+
+You are also the director: the people in the story act it out while {c.name} tells it.
+- cast: everyone who is seen, at most 6, usually 1 to 3. Give each a short name as the story uses it ("Minh", "khách", "bà ngoại"), and the look, outfit, and shirt colour that fit their age, work, and part in the story. Two people should not share a look.
+- actors: who is in this scene (at most 3), what each one does, how they feel, and what they hold. Use names from cast. The first is the most important one.
+- then: only for a voiceover that turns after a comma ("..., but ...", "..., then ..."): what the same people do from there on. Otherwise empty.
+- Show the change in the story: feelings at the start and the end should differ. Do not give the same person the same action twice in a row.
+- When one person speaks, another listens or reacts. "sleep", "type", and "write" need the person alone.
+- Leave actors empty when {c.name} speaks to the viewer: the lesson, and always the last scene. At least half of the scenes should have actors.
+Actions: {"; ".join(f"{k}: {v.lower()}" for k, v in ACTIONS.items())}.
+
 prop "auto" makes each thing appear at the moment it is named, which is usually best. Pick one yourself only when the scene is about a thing its words do not name.
 Facts, names, dates, prices, and numbers may come only from the story and context. List any statement a person should verify in claims_to_verify.
 
@@ -131,15 +151,20 @@ def ai_script(ep: Episode, note: str = "") -> tuple[Brief, str, list[str]]:
 {chr(10).join(ep.sources) or "(none)"}
 </sources>
 
-Language: {"Vietnamese" if ep.language == "vi" else "English"}. About {count} spoken words in total, in 4 to 6 scenes.
+Language: {"Vietnamese" if ep.language == "vi" else "English"}. About {count} spoken words in total, in 5 to 9 scenes of one or two short sentences each, so the picture changes often.
 on_screen: at most 34 characters. title: at most 90 characters. 3 to 6 hashtags.
 The last scene invites people to follow, close to: "{c.cta if ep.language == "vi" else c.cta_en}\""""
     if note and ep.brief:
-        ask += f"\n\nThe current script:\n{ep.brief.model_dump_json(include={'hook', 'beats', 'caption'})}\n\nRewrite it to follow this note from the reviewer: {note}"
+        ask += f"\n\nThe current script:\n{ep.brief.model_dump_json(include={'hook', 'cast', 'beats', 'caption'})}\n\nRewrite it to follow this note from the reviewer: {note}"
     d = llm.ask(system_prompt(c), ask, SCRIPT)
-    beats = [Beat(on_screen=b["on_screen"][:120], voiceover=b["voiceover"][:400], visual=Visual(pose=b["pose"], prop=b["prop"], place=b["place"].replace("auto", ""), time=b["time"].replace("auto", ""))) for b in d["beats"][:8]]
+    acts = lambda q: [Act(who=a["who"][:40], action=a["action"], feeling=a["feeling"], holds=a["holds"].replace("none", "")) for a in q[:3]]
+    beats = [Beat(on_screen=b["on_screen"][:120], voiceover=b["voiceover"][:400], visual=Visual(pose=b["pose"], prop=b["prop"], place=b["place"].replace("auto", ""), time=b["time"].replace("auto", ""),
+                  actors=acts(b["actors"]), then=acts(b["then"]))) for b in d["beats"][:12]]
     tags = ["#" + re.sub(r"[^\w]", "", h) for h in d["hashtags"] if re.sub(r"[^\w]", "", h)]
-    brief = Brief(hook=d["hook"][:200], beats=beats, cta=beats[-1].voiceover[:120], caption=d["caption"][:2000], hashtags=(tags or list(c.hashtags))[:8])
+    beats[-1].visual.actors = beats[-1].visual.then = []
+    people = [Role(name=r["name"][:40], look=r["look"], outfit=r["outfit"], colour=r["colour"]) for r in d["cast"][:6] if r["name"].strip()]
+    brief = Brief(hook=d["hook"][:200], cast=people, beats=beats, cta=beats[-1].voiceover[:120], caption=d["caption"][:2000], hashtags=(tags or list(c.hashtags))[:8])
+    director.repair(brief)
     return brief, d["title"][:100], d["claims_to_verify"]
 
 

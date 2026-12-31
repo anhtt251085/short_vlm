@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
+from .actors import ACTIONS, COLOURS, FEELINGS, LOOKS, OUTFITS
 from .cast import CAST
 from .illustrate import POSES
 from .world import OBJECTS, PLACES
@@ -20,17 +21,49 @@ class ProjectIn(BaseModel):
     use_voice: bool = True
 
 
+def _one_of(value, known, otherwise):
+    return value if value in known else otherwise
+
+
+class Role(BaseModel):
+    """Somebody in the story. They look the same in every scene."""
+    name: str = Field(min_length=1, max_length=40)
+    look: str = "man"
+    outfit: str = "casual"
+    colour: str = "blue"
+
+    @model_validator(mode="after")
+    def _known(self) -> "Role":
+        self.look, self.outfit, self.colour = _one_of(self.look, LOOKS, "man"), _one_of(self.outfit, OUTFITS, "casual"), _one_of(self.colour, COLOURS, "blue")
+        return self
+
+
+class Act(BaseModel):
+    """What one person does in one scene."""
+    who: str = Field(max_length=40)
+    action: str = "stand"
+    feeling: str = "neutral"
+    holds: str = ""     # one of world.OBJECTS, in the hands or on the table
+
+    @model_validator(mode="after")
+    def _known(self) -> "Act":
+        self.action, self.feeling, self.holds = _one_of(self.action, ACTIONS, "stand"), _one_of(self.feeling, FEELINGS, "neutral"), _one_of(self.holds, OBJECTS, "")
+        return self
+
+
 class Visual(BaseModel):
     pose: str = "idle"  # one of illustrate.POSES
     prop: str = "none"  # one of world.OBJECTS, "none", or "auto": things appear as they are mentioned
     place: str = ""     # one of world.PLACES; empty: follows the words
     time: Literal["", "day", "night"] = ""
+    actors: list[Act] = Field(default_factory=list, max_length=3)   # empty: the presenter is on screen
+    then: list[Act] = Field(default_factory=list, max_length=3)     # what changes halfway through the scene; empty: nothing
 
     def sanitized(self) -> "Visual":
         return Visual(
             pose=self.pose if self.pose in POSES else "idle",
             prop=self.prop if self.prop in OBJECTS or self.prop == "auto" else "none",
-            place=self.place if self.place in PLACES else "", time=self.time,
+            place=self.place if self.place in PLACES else "", time=self.time, actors=self.actors, then=self.then,
         )
 
 
@@ -43,7 +76,8 @@ class Beat(BaseModel):
 class Brief(BaseModel):
     story: str = Field(default="problem_idea_action_result", max_length=60)
     hook: str = Field(min_length=1, max_length=200)
-    beats: list[Beat] = Field(min_length=1, max_length=8)
+    cast: list[Role] = Field(default_factory=list, max_length=6)    # the people in the story
+    beats: list[Beat] = Field(min_length=1, max_length=12)
     cta: str = Field(min_length=1, max_length=120)
     caption: str = Field(default="", max_length=2200)
     hashtags: list[str] = Field(default_factory=list, max_length=15)
@@ -116,6 +150,7 @@ class Check(BaseModel):
     ok: bool
     level: Literal["must", "look"] = "must"     # must: stops approval by AI; look: a person should look at it
     detail: str = ""
+    fix: str = ""                               # what the writer should change, if a new script can solve it
 
 
 class Post(BaseModel):
@@ -133,6 +168,7 @@ class Episode(EpisodeIn):
     status: Status = "writing"
     brief: Brief | None = None
     brief_source: Literal["llm", "template", "user"] | None = None
+    fixes: int = 0                                         # how often the AI has corrected its own video
     verify: list[str] = Field(default_factory=list)       # statements the writer wants someone to check
     checks: list[Check] = Field(default_factory=list)
     has_video: bool = False

@@ -161,6 +161,12 @@ def find_place(words: list[str], now: str = "") -> str:
     return max(score, key=score.get) if score else ""
 
 
+def turning_point(words: list[str], least: int = 3) -> int | None:
+    """The word where a sentence turns ("..., but", "..., then"): after the comma nearest to its middle."""
+    cuts = [i + 1 for i, w in enumerate(words[:-1]) if w[-1:] in ",;:.!?…–" and i + 1 >= least and len(words) - i - 1 >= least]
+    return min(cuts, key=lambda i: abs(i - len(words) / 2)) if cuts else None
+
+
 def find_time(words: list[str]) -> str:
     found = scan(words, "time")
     return found[-1][2] if found else ""

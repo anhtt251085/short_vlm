@@ -93,7 +93,7 @@ def test_without_ai_the_story_is_spoken_word_for_word():
 def test_any_story_shape_fits_the_scenes(story):
     ep = Episode(id="0" * 12, story=story, character="cat", outfit="")
     writer.write(ep)
-    assert 2 <= len(ep.brief.beats) <= 8 and all(len(b.on_screen) <= 60 for b in ep.brief.beats)
+    assert 2 <= len(ep.brief.beats) <= 11 and all(len(b.on_screen) <= 60 for b in ep.brief.beats)
     if len(story) < 2000:
         assert " ".join(b.voiceover for b in ep.brief.beats[:-1]).split() == story.split()
 
@@ -104,13 +104,16 @@ def test_ai_writer_gets_the_persona_and_rules(monkeypatch):
     def ask(system, text, schema, **_):
         seen.update(system=system, text=text)
         return dict(title="Quán của Lan", hook="Ít khách?", caption="Chuyện quán nhỏ", hashtags=["quán nhỏ", "#kinhdoanh"], claims_to_verify=["Quán đông hơn"],
-                    beats=[dict(on_screen="Ít khách", voiceover="Lan lo vì ít khách.", pose="worried", prop="customer", place="cafe", time="night"), dict(on_screen="Theo dõi", voiceover="Theo dõi nhé!", pose="celebrate", prop="none", place="auto", time="auto")])
+                    cast=[dict(name="Lan", look="woman", outfit="apron", colour="teal")],
+                    beats=[dict(on_screen="Ít khách", actors=[dict(who="Lan", action="worry", feeling="worried", holds="none"), dict(who="Somebody", action="talk", feeling="sad", holds="none")], then=[], voiceover="Lan lo vì ít khách.", pose="worried", prop="customer", place="cafe", time="night"), dict(on_screen="Theo dõi", actors=[dict(who="Lan", action="cheer", feeling="joy", holds="none")], then=[], voiceover="Theo dõi nhé!", pose="celebrate", prop="none", place="auto", time="auto")])
     monkeypatch.setattr(llm, "available", lambda: True)
     monkeypatch.setattr(llm, "ask", ask)
     ep = Episode(id="0" * 12, story=STORY, context="Vốn 50 triệu", character="raccoon", outfit="")
     writer.write(ep)
     assert ep.brief_source == "llm" and ep.verify == ["Quán đông hơn"] and ep.brief.hashtags == ["#quánnhỏ", "#kinhdoanh"]
     assert (ep.brief.beats[0].visual.place, ep.brief.beats[0].visual.time, ep.brief.beats[1].visual.place) == ("cafe", "night", "")
+    assert [(a.who, a.action) for a in ep.brief.beats[0].visual.actors] == [("Lan", "worry")]          # nobody outside the cast
+    assert not ep.brief.beats[1].visual.actors and ep.brief.cast[0].look == "woman"                    # the goodbye belongs to the presenter
     assert CAST["raccoon"].rules[0] in seen["system"] and "Vốn 50 triệu" in seen["text"]
     assert ep.brief.presenter == "raccoon" and ep.brief.background == CAST["raccoon"].background
 
@@ -180,6 +183,76 @@ def test_batch_and_bad_input():
     assert client.post("/api/episodes", json={"story": STORY, "character": "wolf"}).status_code == 422
     assert client.post("/api/episodes", json={"story": STORY, "character": "fox", "outfit": "aodai"}).status_code == 422
     assert client.get("/api/episodes/..%2Fx").status_code == 404 and client.get("/api/episodes/zzz").status_code == 404
+
+
+# ------------------------------------------------------------------ the AI corrects its own work
+
+@pytest.fixture
+def ai(monkeypatch, quick):
+    """An AI that writes a script, and a reviewer whose answers are given by the test."""
+    log = dict(notes=[], verdicts=[], voice="Lan lo vì ít khách.")
+
+    def ask(system, text, schema, **_):
+        if "approve" in schema["properties"]:
+            return log["verdicts"].pop(0)
+        log["notes"].append(text.split("note from the reviewer: ")[-1] if "note from the reviewer" in text else "")
+        beat = lambda t, a: dict(on_screen="Quán của Lan", voiceover=t, pose="idle", prop="auto", place="cafe", time="auto", actors=a, then=[])
+        return dict(title="Quán của Lan", hook="Ít khách?", caption="Chuyện quán", hashtags=["#kinhdoanh"], claims_to_verify=[], cast=[dict(name="Lan", look="woman", outfit="apron", colour="teal")],
+                    beats=[beat(log["voice"], [dict(who="Lan", action="worry", feeling="worried", holds="none")]), beat("Theo dõi nhé!", [])])
+    monkeypatch.setattr(llm, "available", lambda: True)
+    monkeypatch.setattr(llm, "ask", ask)
+    return log
+
+
+GOOD, BAD = dict(approve=True, problems=[], summary="Fine", fix=""), dict(approve=False, problems=["Lan smiles while she worries"], summary="", fix="Lan should look worried")
+
+
+def test_story_and_context_are_enough(ai):
+    ai["verdicts"] = [GOOD]
+    eid = client.post("/api/episodes", json={"story": STORY, "context": "Quán ở Huế"}).json()["id"]
+    while factory.work_once():
+        pass
+    ep = store.get(eid)
+    assert ep.status == "review" and ep.has_video and ep.brief_source == "llm" and ep.fixes == 0 and ep.brief.cast[0].name == "Lan"
+
+
+def test_the_ai_corrects_its_video_before_anyone_sees_it(ai):
+    ai["verdicts"] = [BAD, GOOD]
+    ep = store.get(finished())
+    assert ai["notes"] == ["", "Lan should look worried"] and ep.fixes == 1 and ep.status == "review"
+    assert next(c for c in ep.checks if c.name == "AI reviewer").ok
+
+
+def test_corrections_end_and_a_person_decides(ai):
+    ai["verdicts"] = [BAD] * 9
+    ep = store.get(finished())
+    assert ep.fixes == factory.MOST_FIXES and ep.status == "review" and len(ai["verdicts"]) == 9 - 1 - factory.MOST_FIXES
+
+
+def test_a_script_someone_edited_is_never_rewritten(ai):
+    ai["verdicts"] = [GOOD]
+    eid = finished()
+    client.put(f"/api/episodes/{eid}/script", json={"brief": store.get(eid).brief.model_dump()})
+    ai["verdicts"] = [BAD]
+    client.post(f"/api/episodes/{eid}/film", json={})
+    while factory.work_once():
+        pass
+    assert store.get(eid).brief_source == "user" and store.get(eid).fixes == 0 and len(ai["notes"]) == 1
+
+
+def test_a_script_that_breaks_a_field_rule_is_written_again(ai):
+    ai["voice"] = "Bạn nên mua bitcoin ngay."
+    eid = finished(character="raccoon")
+    assert store.get(eid).status == "script" and len(ai["notes"]) == 1 + factory.MOST_FIXES and "bitcoin" in ai["notes"][1]
+
+
+def test_a_wish_is_written_and_filmed_in_one_step(ai):
+    ai["verdicts"] = [GOOD, GOOD]
+    eid = finished()
+    assert client.post(f"/api/episodes/{eid}/rewrite", json={"note": "Vui hơn", "film": True}).json()["status"] == "queued"
+    while factory.work_once():
+        pass
+    assert store.get(eid).status == "review" and ai["notes"][-1] == "Vui hơn"
 
 
 # ------------------------------------------------------------------ checks and approval
@@ -388,4 +461,4 @@ def test_places_and_things_can_be_listed_and_chosen():
     assert b["beats"][0]["visual"]["prop"] == "auto" and b["beats"][-1]["visual"]["prop"] == "none"
     b["beats"][0]["visual"] |= dict(place="market", time="night", prop="lantern")
     saved = client.put(f"/api/episodes/{ep['id']}/script", json={"title": "Chợ đêm", "who": "owner", "brief": b}).json()
-    assert saved["brief"]["beats"][0]["visual"] == dict(pose=b["beats"][0]["visual"]["pose"], prop="lantern", place="market", time="night")
+    assert saved["brief"]["beats"][0]["visual"] == {**b["beats"][0]["visual"], "prop": "lantern", "place": "market", "time": "night"}

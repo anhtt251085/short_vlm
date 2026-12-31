@@ -18,6 +18,7 @@ from .render import render_video
 from .schemas import Brief, Episode, EpisodeIn, Post
 
 log = logging.getLogger(__name__)
+MOST_FIXES = 2                              # the AI corrects its own work at most this often, then a person decides
 wake = threading.Event()
 _stop = threading.Event()
 _threads: list[threading.Thread] = []
@@ -66,8 +67,8 @@ def film(eid: str, who: str) -> Episode:
     return ep
 
 
-def rewrite(eid: str, note: str, who: str) -> Episode:
-    """Ask the AI writer to change the script. The result waits for someone to read it."""
+def rewrite(eid: str, note: str, who: str, then_film: bool = False) -> Episode:
+    """Ask the AI writer to change the script. The result waits for someone to read it, or is filmed right away."""
     need(store.get(eid), "script", "review", "rejected", "failed")
     ep = store.change(eid, lambda e: setattr(e, "status", "writing"), who, f"rewrite: {note[:200]}")
     try:
@@ -78,8 +79,13 @@ def rewrite(eid: str, note: str, who: str) -> Episode:
 
     def fn(e: Episode):
         e.brief, e.verify, e.title, e.brief_source = ep.brief, ep.verify, ep.title, ep.brief_source
-        e.status, e.has_video, e.checks = "script", False, review.check_script(ep)
-    return store.change(eid, fn, "AI writer", "script rewritten")
+        e.checks = review.check_script(ep)
+        go = then_film and not blocked(e.checks)
+        e.status, e.has_video, e.reviewed_by, e.review_note, e.error, e.fixes = "queued" if go else "script", False, "", "", "", 0
+        e.posts = [p for p in e.posts if p.status != "waiting"]
+    ep = store.change(eid, fn, "AI writer", "script rewritten")
+    wake.set()
+    return ep
 
 
 def approve(eid: str, who: str, note: str = "") -> Episode:
@@ -134,6 +140,10 @@ def cancel_post(eid: str, platform: str, who: str) -> Episode:
 
 # ------------------------------------------------------------------ the work itself
 
+def blocked(checks) -> bool:
+    return any(not c.ok and c.level == "must" for c in checks)
+
+
 def write_script(ep: Episode) -> None:
     text = f"{ep.title} {ep.story} {ep.context}"
     if ep.character == "auto":
@@ -142,14 +152,21 @@ def write_script(ep: Episode) -> None:
         ep.outfit = choose_outfit(ep.character, f"{ep.title} {ep.story}")
     writer.write(ep)
     checks = review.check_script(ep)
-    blocked = any(not c.ok and c.level == "must" for c in checks)
+    while blocked(checks) and ep.brief_source == "llm" and ep.fixes < MOST_FIXES:      # broke a field rule: write it again
+        ep.fixes += 1
+        try:
+            writer.write(ep, "This breaks a rule and must change: " + "; ".join(c.detail for c in checks if not c.ok and c.level == "must"))
+        except RuntimeError:
+            break
+        checks = review.check_script(ep)
+    stop = blocked(checks)
 
     def fn(e: Episode):
         for k in ("character", "outfit", "title", "brief", "brief_source", "verify"):
             setattr(e, k, getattr(ep, k))
-        e.checks = checks
-        e.status = "script" if e.check_script_first or blocked else "queued"
-    store.change(ep.id, fn, CAST[ep.character].name, "script written" + (", stopped by the field rules" if blocked else ""))
+        e.checks, e.fixes = checks, 0
+        e.status = "script" if e.check_script_first or stop else "queued"
+    store.change(ep.id, fn, CAST[ep.character].name, "script written" + (", stopped by the field rules" if stop else ""))
 
 
 def make_video(ep: Episode) -> None:
@@ -167,12 +184,34 @@ def make_video(ep: Episode) -> None:
 
 def check_video(ep: Episode) -> None:
     checks, seconds = review.check(ep, store.video(ep.id))
+    if correct(ep, checks):
+        return
 
     def checked(e: Episode):
         e.checks, e.seconds, e.status = checks, seconds, "review"
         if review.ai_may_approve(e):
             e.status, e.reviewed_by = "approved", "AI reviewer"
     store.change(ep.id, checked, what=f"checked: {sum(c.ok for c in checks)} of {len(checks)} fine")
+
+
+def correct(ep: Episode, checks) -> bool:
+    """The AI reviewer found something a new script can solve: change it and film again, without asking anyone."""
+    fix = "; ".join(c.fix for c in checks if not c.ok and c.fix)
+    if not fix or ep.brief_source != "llm" or ep.fixes >= MOST_FIXES:
+        return False
+    try:
+        writer.write(ep, fix)
+    except Exception:
+        log.exception("Could not correct %s; a person decides", ep.id)
+        return False
+    script = review.check_script(ep)
+    if blocked(script):
+        return False
+
+    def fn(e: Episode):
+        e.brief, e.verify, e.checks, e.fixes, e.status, e.has_video = ep.brief, ep.verify, script, e.fixes + 1, "queued", False
+    store.change(ep.id, fn, "AI reviewer", f"asked for a correction: {fix[:200]}")
+    return True
 
 
 def work_once() -> bool:

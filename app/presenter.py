@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT / "model_lab"))  # lip-sync lives with the model tools
 from modellab import lipsync  # noqa: E402
 
-from . import world  # noqa: E402
+from . import actors, world  # noqa: E402
 from .cast import CAST  # noqa: E402
 from .scenery import Scenery, bubble, ease, thing  # noqa: E402
 from .schemas import Brief  # noqa: E402
@@ -529,6 +529,21 @@ def close_ups(things, photos, first=2.4, apart=6.0, longest=2.1):
     return out
 
 
+@lru_cache(maxsize=16)
+def round_frame(accent, size):
+    """A round frame, and the round shape of the picture in it."""
+    q = 4
+    out = Image.new("RGBA", ((size + 60) * q,) * 2, (18, 22, 48, 0))
+    d = ImageDraw.Draw(out)
+    c = (size + 60) * q // 2
+    d.ellipse([c - size * q // 2 - 8 * q, c - size * q // 2 + 2 * q, c + size * q // 2 + 8 * q, c + size * q // 2 + 18 * q], fill=(18, 22, 48, 100))
+    out = out.filter(ImageFilter.GaussianBlur(7 * q))
+    ImageDraw.Draw(out).ellipse([c - size * q // 2 - 8 * q, c - size * q // 2 - 8 * q, c + size * q // 2 + 8 * q, c + size * q // 2 + 8 * q], fill=(*accent, 255))
+    mask = Image.new("L", (size * q,) * 2, 0)
+    ImageDraw.Draw(mask).ellipse([0, 0, size * q - 1, size * q - 1], fill=255)
+    return out.resize((size + 60,) * 2, Image.LANCZOS), mask.resize((size, size), Image.LANCZOS)
+
+
 @lru_cache(maxsize=64)
 def tag(text, size=38):
     """The name of a thing, as it was said."""
@@ -540,6 +555,26 @@ def tag(text, size=38):
     im = im.resize((w, h), Image.LANCZOS)
     ImageDraw.Draw(im).text((w // 2, h // 2 - 1), text, font=f, fill=WHITE, anchor="mm")
     return im
+
+
+# ------------------------------------------------------------------ people in the story
+
+INSET = (150, 590, 214)                 # the round window with the presenter: middle and width
+MARKS = {1: ((430, 1),), 2: ((285, 1), (850, -1)), 3: ((215, 1), (570, 1), (885, -1))}     # where people stand, and which way they look
+
+
+def marks(acts):
+    """(pixels per metre, floor, where each stands). One person is seen from closer than three."""
+    first, n = acts[0].action, len(acts)
+    if first == "sleep":
+        return 545, 1660, ((560, 1),)
+    if n == 1:
+        wide = first in ("type", "write", "sit", "work")
+        return (680, 1840, ((345, 1),)) if wide else (730, 1890, ((370 if first != "tired" else 320, 1),)) if first not in ("walk", "cheer", "exercise") else (630, 1790, ((430, 1),))
+    px, floor, spots = (590, 1800, MARKS[2]) if n == 2 else (520, 1760, MARKS[3])
+    if all(a.action == "walk" for a in acts):                           # side by side, all going the same way
+        spots = tuple((x, 1) for x, _ in spots)
+    return px, floor, spots
 
 
 def film(brief: Brief, scenes, times, track, sound, parts, has_voice, image=None):
@@ -560,7 +595,19 @@ def film(brief: Brief, scenes, times, track, sound, parts, has_voice, image=None
         seen = frozenset(m.name for before in things for m in before)
         found = [] if photos[k] else world.moments(s["words"], s["end"], s["beat"].visual.sanitized().prop, s["start"], seen=seen)
         things.append([m for m in found if thing(m.name) is not None])
-    closer = close_ups(things, photos)
+    # Scenes that people act out. Everybody keeps their looks from scene to scene.
+    roles = {r.name.lower(): actors.Actor(r.look, r.outfit, r.colour, n) for n, r in enumerate(brief.cast)} if actors.ready() else {}
+    known = lambda acts_: [a for a in acts_ if a.who.lower() in roles]
+    acting = []                                                     # for each scene: [(from this time on, who does what)]
+    for k, s in enumerate(scenes):
+        v = s["beat"].visual
+        turns = [(s["start"], known(v.actors))] if not photos[k] and known(v.actors) else []
+        if turns and known(v.then) and (cut := world.turning_point([w[0] for w in s["words"]])):
+            turns.append((s["words"][cut][1] - 0.12, known(v.then)))
+        acting.append(turns)
+        held = [a.holds for _, q in turns for a in q]               # what is in somebody's hands needs no second picture
+        things[k] = [m for m in things[k] if m.name not in held]
+    closer = close_ups(things, [p or bool(a) for p, a in zip(photos, acting)])
     # Room is made from the first thing in a scene to the last, so the character does not go back and forth
     aside = [photos[k] or bool(things[k]) and things[k][0].start - 0.25 <= t < things[k][-1].end for k, t in zip(at, times)]
     stand = smooth([PLACE.get(scenes[k]["beat"].visual.pose, DEFAULT_PLACE)[0] if a else 540 for a, k in zip(aside, at)], 0.45)
@@ -573,6 +620,49 @@ def film(brief: Brief, scenes, times, track, sound, parts, has_voice, image=None
     @lru_cache(maxsize=64)
     def line(scene, group, word):
         return caption(scenes[scene]["captions"][group], word, accent)
+
+    def story(i, turn, k):
+        """The people of scene i, acting in the place where it happens, with the presenter in a small round window."""
+        began, here = acting[i][turn]
+        t, since = times[k], times[k] - began
+        px, floor, spots = marks(here)
+        near = 1 + 0.05 * ease((t - scenes[i]["start"]) / max(scenes[i]["end"] - scenes[i]["start"], 1))      # the camera moves in slowly
+        close = px / 590 * near
+        frame = np.ascontiguousarray(scenery.around(k, max(close, 1.0), min(max(0.35 + (close - 1) * 0.9, 0.35), 0.75)))
+        turned = {}
+        for a, (x, way) in zip(here, spots):
+            base = np.array([[way * px * near, 0, 540 + (x - 540) * near], [0, -px * near, 900 + (floor - 900) * near], [0, 0, 1.0]])
+            turned[a.who] = base
+            if a.action not in ("sleep", "type", "work"):
+                shift = actors.pose(a.action, t, since).x
+                actors.shadow(frame, base[0, 2] + shift * base[0, 0], base[1, 2] + 6, px * 0.62)
+        loud = level[k] > 0.06 or not has_voice
+        for a in sorted(here, key=lambda a: -here.index(a)):                       # the first person is in front
+            roles[a.who.lower()].draw(frame, turned[a.who], a.action, a.feeling, t, since, a.action in ("talk", "greet") and loud, thing(a.holds) if a.holds else None)
+        im = scenery.drift(Image.fromarray(scenery.grade(frame, k)), k)
+        teller(im, k)
+        return im
+
+    ring = round_frame(accent, INSET[2])
+
+    def teller(im, k):
+        """The presenter tells the story from a small round window."""
+        n = 640
+        small = Image.new("RGB", (n, n), tuple(int(c) for c in light(brief.background)))
+        who.draw(small, n // 2, 18, {**acts[k], "gesture": "hub", "reach": 0.0})
+        small = small.resize((INSET[2], INSET[2]), Image.BILINEAR, reducing_gap=2.0)
+        im.paste(ring[0], (INSET[0] - ring[0].width // 2, INSET[1] - ring[0].height // 2), ring[0])
+        im.paste(small, (INSET[0] - INSET[2] // 2, INSET[1] - INSET[2] // 2), ring[1])
+
+    def base(k):
+        """The moving picture under the words. One shot melts into the next."""
+        i = at[k]
+        turn = max([n for n, (a, _) in enumerate(acting[i]) if times[k] >= a] or [0])
+        shown = lambda j, n: story(j, n, k) if acting[j] else stage(k)
+        frame, since = shown(i, turn), times[k] - (acting[i][turn][0] if turn else scenes[i]["start"])
+        if since < 0.24 and (turn or i and (acting[i] or acting[i - 1])):
+            return Image.blend(shown(i, turn - 1) if turn else shown(i - 1, len(acting[i - 1]) - 1), frame, ease((since + 0.03) / 0.27))
+        return frame
 
     def stage(k):
         """The place with the character in it."""
@@ -596,11 +686,13 @@ def film(brief: Brief, scenes, times, track, sound, parts, has_voice, image=None
             return
         y = spot[1] + 7 * math.sin(t * 2.3)
         b = window if grow == 1 else window.resize([max(1, round(q * grow)) for q in window.size], Image.BILINEAR)
+        if acting[at[k]]:
+            grow, b = grow * 0.8, b.resize((max(1, round(b.width * 0.8)),) * 2, Image.BILINEAR)
         frame.paste(b, (round(spot[0] - b.width / 2), round(y - b.height / 2)), b)
         scenery.place_thing(frame, m.name, spot[0], y, THING * grow, 3 * math.sin(t * 1.7))
-        if m.label and grow > 0.95:
+        if m.label and grow > (0.76 if acting[at[k]] else 0.95):
             q = tag(m.label)
-            frame.paste(q, (min(spot[0], W - 24 - q.width // 2) - q.width // 2, spot[1] + 186), q)
+            frame.paste(q, (min(spot[0], W - 24 - q.width // 2) - q.width // 2, spot[1] + (148 if acting[at[k]] else 186)), q)
 
     def picture(k):
         t, i = times[k], at[k]
@@ -612,7 +704,9 @@ def film(brief: Brief, scenes, times, track, sound, parts, has_voice, image=None
             q = tag(full.label, 62)
             frame.paste(q, ((W - q.width) // 2, 1350), q)
         else:
-            frame = stage(k)
+            frame = base(k)
+            if acting[i]:
+                spot = (560, 620) if len(acting[i][0][1]) > 1 else (880, 640)
             m, grow = next((m for m in things[i] if m.start <= t < m.end), None), pop(since - 0.18)
             if m:
                 beside(frame, k, m, spot)

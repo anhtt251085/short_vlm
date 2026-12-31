@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 
-from . import factory, llm, publish, review, store, writer, world
+from . import actors, factory, llm, publish, review, store, writer, world
 from .cast import CAST, choose, choose_outfit
 from .schemas import Brief, Episode, EpisodeIn, Platform, Post
 
@@ -54,6 +54,7 @@ class Edit(BaseModel):
 class Note(BaseModel):
     who: str = Field(default="person", max_length=60)
     note: str = Field(default="", max_length=1000)
+    film: bool = False                          # rewrite: film the new script right away
 
 
 class Theme(BaseModel):
@@ -112,8 +113,8 @@ def ideas(t: Theme) -> list[dict]:
 
 @router.get("/world")
 def the_world() -> dict:
-    """Places and things a scene can show."""
-    return dict(places={k: v[0] for k, v in world.PLACES.items() if world.place_file(k)}, things={k: v[0] for k, v in world.OBJECTS.items() if world.object_file(k).exists()})
+    """Places, things, and people a scene can show."""
+    return dict(looks={k: v.label for k, v in actors.LOOKS.items()}, actions=actors.ACTIONS, feelings=list(actors.FEELINGS), outfits=actors.OUTFITS, colours=actors.COLOURS, places={k: v[0] for k, v in world.PLACES.items() if world.place_file(k)}, things={k: v[0] for k, v in world.OBJECTS.items() if world.object_file(k).exists()})
 
 
 @router.get("/status")
@@ -168,7 +169,7 @@ def film(eid: str, n: Note) -> dict:
 @router.post("/episodes/{eid}/rewrite")
 def rewrite(eid: str, n: Note) -> dict:
     try:
-        return attempt(factory.rewrite, eid, n.note, n.who)
+        return attempt(factory.rewrite, eid, n.note, n.who, n.film)
     except RuntimeError as e:
         raise HTTPException(409, str(e)) from e
 

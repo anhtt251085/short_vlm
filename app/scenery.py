@@ -62,14 +62,15 @@ class Scenery:
         self.run_at = np.clip(np.searchsorted([r[0] for r in self.runs], np.arange(n), "right") - 1, 0, None)
         self.bits = {}
 
-    def view(self, name, night, look, close, blur=0.0):
+    def view(self, name, night, look, close, blur=0.0, rise=0.35):
+        """rise: which part of the height is seen when the picture is larger than the frame, from top (0) to bottom (1)."""
         im = place_picture(name, night)
         if im is None:
             return self.plain
         h, w = im.shape[:2]
         s = max(H / h, W / w) * 1.09 * close
         x = np.clip(look, 0, 1) * (w * s - W)
-        out = cv2.warpAffine(im, np.array([[s, 0, -x], [0, s, -0.35 * (h * s - H)]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        out = cv2.warpAffine(im, np.array([[s, 0, -x], [0, s, -rise * (h * s - H)]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         if blur:
             small = cv2.GaussianBlur(cv2.resize(out, (W // 4, H // 4), interpolation=cv2.INTER_AREA), (0, 0), blur / 4)
             out = cv2.resize(small, (W, H), interpolation=cv2.INTER_LINEAR)
@@ -86,6 +87,11 @@ class Scenery:
             before = self.view(*self.runs[i - 1][1:], self.look[first - 1], z)
             out = cv2.addWeighted(before, 1 - ease((since + 1) / 9), out, ease((since + 1) / 9), 0)
         return out
+
+    def around(self, k, close, rise):
+        """The place around people who act: seen whole, down to the floor."""
+        i = self.run_at[k]
+        return self.view(*self.runs[i][1:], self.look[k], close, rise=rise)
 
     def night(self, k):
         return self.runs[self.run_at[k]][2]
