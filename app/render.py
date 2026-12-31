@@ -7,12 +7,12 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from gtts import gTTS
 from PIL import Image, ImageDraw, ImageFont
 
 from . import fox
 from .illustrate import draw_art
 from .schemas import Beat, Brief
+from .voice import make_voice
 
 W, H, FPS = 1080, 1920, 30
 ART_Y = 150  # top of the illustration panel
@@ -95,15 +95,6 @@ def probe_duration(path: Path) -> float:
         capture_output=True, text=True, check=True,
     ).stdout
     return float(json.loads(out)["format"]["duration"])
-
-
-def make_voice(text: str, lang: str, out: Path) -> Path | None:
-    """Text-to-speech via gTTS (needs internet). Returns None if unavailable."""
-    try:
-        gTTS(text=text, lang=lang).save(str(out))
-        return out
-    except Exception:
-        return None
 
 
 def _run(cmd: list[str], cwd: Path | None = None) -> None:

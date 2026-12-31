@@ -16,7 +16,7 @@ Risky advertising words ("best", "guaranteed", "cures", and Vietnamese equivalen
 
 ## Run locally
 
-Requirements: Python 3.10+, ffmpeg (with ffprobe) on PATH, internet access for voiceover.
+Requirements: Python 3.10+, ffmpeg (with ffprobe) on PATH, internet access on first use to download the voice model.
 
 ```bash
 pip install -r requirements.txt
@@ -61,7 +61,8 @@ app/
   brief.py       Brief Agent (story template, LLM with fallback, claims check)
   illustrate.py  Presenter poses and props (Pillow)
   fox.py         The Fox video: voice timing, lip-sync, poses, props, captions
-  render.py      Voiceover (gTTS) and the simple drawn style (ffmpeg)
+  render.py      The simple drawn style (ffmpeg)
+  voice.py       The Fox's male voice (VieNeu-TTS, runs on the CPU)
   qa.py          Technical checks via ffprobe
   schemas.py     Pydantic models
 static/index.html    Single-page UI
@@ -75,7 +76,7 @@ model_lab/          Separate project: fine-tuning our own video, speech, and voi
 
 - The Fox holds still poses; only the mouth, eyes, props, and captions move, plus a gentle bob. Smooth full-body movement needs the Blender version.
 - Lip-sync is built for Vietnamese. English gets approximate mouth shapes.
-- Voiceover uses gTTS, which needs internet and is not a commercial-grade voice.
+- The voice is "Phạm Tuyên" from VieNeu-TTS v3 Turbo (Apache-2.0; its author allows commercial use and states that the speakers consented). Set `FOX_VOICE` to use another built-in voice. If the voice fails, the video has captions only.
 - With voiceover, the video length follows the narration, so it can be shorter than the target length.
 - No generated video clips yet. A text-to-video adapter is planned.
 - No frame-level AI check yet; QA is technical only.

@@ -20,7 +20,7 @@ Revision 2 (November 2026). Revision 1 assumed template-only videos. This revisi
 | Story brief (rule-based fallback and LLM path) | Built, tested | Brief schema includes story arc, pose and prop per scene |
 | Illustrated presenter with poses and props | Built | 6 poses, 10 props; drawn with Pillow |
 | Vietnamese text rendering | Tested | Diacritics display correctly with DejaVu Sans |
-| Voiceover (gTTS) | Built, tested | Free, unofficial Google service; needs internet |
+| Voiceover (VieNeu-TTS, male voice) | Built, tested | Apache-2.0, runs on our own CPU; the author allows commercial use |
 | Camera move (zoompan) per scene | Built | Slow zoom; no transitions yet |
 | Technical QA (ffprobe) | Built, tested | Checks shape, length, audio, size |
 | Text-to-video clips | Not built | Adapter needed; no GPU or video API key in the current environment |
@@ -46,7 +46,7 @@ Sources: [Runway and vendor listings aggregated by ModelsLab](https://modelslab.
 
 | Route | Model cost | Platform cost | Total (approx.) |
 |---|---|---|---|
-| Illustrated story (default) | LLM brief $0.00 to $0.02 | Render about $0.0001; voice free (gTTS) or a few cents on a paid TTS | $0.01 to $0.05 |
+| Illustrated story (default) | LLM brief $0.00 to $0.02 | Render about $0.0001; voice free (own CPU) or a few cents on a paid TTS | $0.01 to $0.05 |
 | Illustrated + VLM check (10 frames) | as above + about $0.02 | as above | $0.03 to $0.07 |
 | Generated clips (4 to 5 scenes), 720p, no audio | $0.60 to $2.60 | as above | $0.65 to $2.70 |
 | Generated clips with audio | $6 to $8 | as above | about $6 to $8.10 |
@@ -276,7 +276,7 @@ Team assumption: 2 engineers part-time, and you as product owner and first custo
 
 - Produce 20 story videos for your channel; record watch time and retention.
 - Improve the presenter art: more poses, better hands, and a second character option.
-- Replace gTTS with a paid voice provider for quality, or keep it for testing only.
+- gTTS is replaced by VieNeu-TTS on our own CPU. Compare it with a paid provider before launch.
 - Add the optional music bed from licensed sources.
 - **Exit:** a measured comparison of your channel's results before and after.
 
@@ -322,7 +322,7 @@ Team assumption: 2 engineers part-time, and you as product owner and first custo
 
 1. **Default route:** illustrated story video as the default, with generated clips as a paid add-on. Recommended.
 2. **Generated clips:** silent model only, unless you accept the audio cost of about $8 per 20-second video.
-3. **Voice:** keep gTTS for testing, or pay for a better provider now?
+3. **Voice:** keep the free VieNeu-TTS male voice, or pay for a provider?
 4. **Target first:** your own channel, then Vietnamese creators. Or agencies first?
 5. **Budget for Phase 2:** the hosted video model cost per test run, if you want the generated route tested.
 
