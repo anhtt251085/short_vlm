@@ -479,3 +479,15 @@ def test_places_and_things_can_be_listed_and_chosen():
     b["beats"][0]["visual"] |= dict(place="market", time="night", prop="lantern")
     saved = client.put(f"/api/episodes/{ep['id']}/script", json={"title": "Chợ đêm", "who": "owner", "brief": b}).json()
     assert saved["brief"]["beats"][0]["visual"] == {**b["beats"][0]["visual"], "prop": "lantern", "place": "market", "time": "night"}
+
+
+def test_the_reviewer_looks_inside_each_scene(tmp_path):
+    import subprocess
+    from app import review
+    from app.schemas import Beat, Brief, Episode, Visual
+    v = tmp_path / "v.mp4"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=s=64x64:d=6", "-metadata", "comment=scenes 2.00 5.00 6.00", str(v)], check=True)
+    ep = Episode(id="x", character="fox", story="A story for the test.", brief=Brief(hook="x", caption="x", cta="x", beats=[Beat(on_screen="x", voiceover="x", visual=Visual()) for _ in range(3)]))
+    assert [(round(t, 2), n) for t, n in review.moments(ep, v, 6)] == [(1.3, "Scene 1"), (3.95, "Scene 2"), (5.65, "Scene 3")]
+    ep.brief.beats.pop()
+    assert len(review.moments(ep, v, 6)) == 8                     # an older video, or a changed script: evenly spaced

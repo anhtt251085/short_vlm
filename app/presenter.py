@@ -764,7 +764,8 @@ def render(brief: Brief, lang: str, work: Path, out: Path, target_seconds: int, 
     ff = subprocess.Popen(
         ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
          "-i", str(work / "sound.wav"), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
-         "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(out)],
+         "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart",
+         "-metadata", "comment=scenes " + " ".join(f"{s['end']:.2f}" for s in scenes), str(out)],       # review.moments reads it
         stdin=subprocess.PIPE, stderr=subprocess.PIPE)
     pool, ahead, drawn = ThreadPoolExecutor(4), deque(), 0
     try:
