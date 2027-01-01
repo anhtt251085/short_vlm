@@ -1,0 +1,329 @@
+{
+ "a1": {
+  "who": "otto",
+  "text": "The last ticket on Earth.",
+  "dur": 1.52,
+  "words": [
+   [
+    0.043,
+    0.123,
+    "ðə",
+    "The"
+   ],
+   [
+    0.204,
+    0.487,
+    "lˈɑːst",
+    "last"
+   ],
+   [
+    0.649,
+    0.912,
+    "tˈɪkɪt",
+    "ticket"
+   ],
+   [
+    1.033,
+    1.093,
+    "ˌɒn",
+    "on"
+   ],
+   [
+    1.195,
+    1.356,
+    "ˈɜːθ.",
+    "Earth."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "b1": {
+  "who": "pip",
+  "text": "The very last one?",
+  "dur": 1.38,
+  "words": [
+   [
+    0.042,
+    0.123,
+    "ðə",
+    "The"
+   ],
+   [
+    0.224,
+    0.487,
+    "vˈɛɹi",
+    "very"
+   ],
+   [
+    0.629,
+    0.932,
+    "lˈæst",
+    "last"
+   ],
+   [
+    1.154,
+    1.337,
+    "wˈʌn?",
+    "one?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "c1": {
+  "who": "otto",
+  "text": "Yes! Pay now! No time!",
+  "dur": 2.83,
+  "words": [
+   [
+    0.031,
+    0.292,
+    "jˈɛs!",
+    "Yes!"
+   ],
+   [
+    1.098,
+    1.279,
+    "pˈA",
+    "Pay"
+   ],
+   [
+    1.38,
+    1.581,
+    "nˈW!",
+    "now!"
+   ],
+   [
+    2.165,
+    2.266,
+    "nˈQ",
+    "No"
+   ],
+   [
+    2.407,
+    2.77,
+    "tˈIm!",
+    "time!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "d1": {
+  "who": "pip",
+  "text": "What is that behind you?",
+  "dur": 1.57,
+  "words": [
+   [
+    0.122,
+    0.263,
+    "wˌʌt",
+    "What"
+   ],
+   [
+    0.425,
+    0.486,
+    "ɪz",
+    "is"
+   ],
+   [
+    0.567,
+    0.709,
+    "ðæt",
+    "that"
+   ],
+   [
+    0.83,
+    1.195,
+    "bəhˈInd",
+    "behind"
+   ],
+   [
+    1.296,
+    1.499,
+    "ju?",
+    "you?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "e1": {
+  "who": "otto",
+  "text": "Nothing! A bird!",
+  "dur": 1.43,
+  "words": [
+   [
+    0.092,
+    0.456,
+    "nˈʌθɪŋ!",
+    "Nothing!"
+   ],
+   [
+    0.962,
+    0.983,
+    "ɐ",
+    "A"
+   ],
+   [
+    1.064,
+    1.367,
+    "bˈɜːd!",
+    "bird!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "f1": {
+  "who": "pip",
+  "text": "The bird prints tickets.",
+  "dur": 1.78,
+  "words": [
+   [
+    0.082,
+    0.162,
+    "ðə",
+    "The"
+   ],
+   [
+    0.304,
+    0.566,
+    "bˈɜɹd",
+    "bird"
+   ],
+   [
+    0.768,
+    1.051,
+    "pɹˈɪnts",
+    "prints"
+   ],
+   [
+    1.172,
+    1.576,
+    "tˈɪkəts.",
+    "tickets."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "g1": {
+  "who": "miso",
+  "text": "Hurry is a sales trick.",
+  "dur": 1.61,
+  "words": [
+   [
+    0.092,
+    0.435,
+    "hˈʌɹi",
+    "Hurry"
+   ],
+   [
+    0.557,
+    0.617,
+    "ɪz",
+    "is"
+   ],
+   [
+    0.698,
+    0.718,
+    "ɐ",
+    "a"
+   ],
+   [
+    0.819,
+    1.224,
+    "sˈAlz",
+    "sales"
+   ],
+   [
+    1.345,
+    1.567,
+    "tɹˈɪk.",
+    "trick."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "h1": {
+  "who": "pip",
+  "text": "I'll ask the real box office.",
+  "dur": 2.08,
+  "words": [
+   [
+    0.081,
+    0.263,
+    "ˌIl",
+    "I'll"
+   ],
+   [
+    0.424,
+    0.545,
+    "ˈæsk",
+    "ask"
+   ],
+   [
+    0.686,
+    0.787,
+    "ðə",
+    "the"
+   ],
+   [
+    0.928,
+    1.15,
+    "ɹˈiᵊl",
+    "real"
+   ],
+   [
+    1.292,
+    1.473,
+    "bˈɑks",
+    "box"
+   ],
+   [
+    1.655,
+    1.998,
+    "ˈɔfəs.",
+    "office."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "i1": {
+  "who": "otto",
+  "text": "At least I'm invited.",
+  "dur": 1.66,
+  "words": [
+   [
+    0.142,
+    0.202,
+    "ˌat",
+    "At"
+   ],
+   [
+    0.303,
+    0.566,
+    "lˈiːst",
+    "least"
+   ],
+   [
+    0.769,
+    0.89,
+    "ˌIm",
+    "I'm"
+   ],
+   [
+    0.991,
+    1.598,
+    "ɪnvˈItɪd.",
+    "invited."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ }
+}
