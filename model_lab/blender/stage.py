@@ -51,10 +51,20 @@ SOUND = {**{c: (1.0, 0, .15) for c in "ɑa"}, "æ": (.9, 0, .35), "ɐ": (.55, 0,
 
 
 class Speech:
-    def __init__(self, folder, at):
-        """at: line id -> start time."""
-        self.lines = json.loads((Path(folder) / "lines.json").read_text())
-        self.at, self.folder = at, Path(folder)
+    """The spoken lines, and the clock of the story.
+
+    A story is written for planned times. Real voices are never exactly that long, so the acting is stretched while a line is
+    spoken and kept as planned in between. `real` and `plan` turn one time into the other.
+    """
+
+    def __init__(self, folder, plan):
+        """plan: line id -> (planned start, planned length)."""
+        self.lines, self.folder = json.loads((Path(folder) / "lines.json").read_text()), Path(folder)
+        p, r, self.at = [0.0], [0.0], {}
+        for k, (start, length) in plan.items():
+            self.at[k] = r[-1] + start - p[-1]
+            p += [start, start + length]; r += [self.at[k], self.at[k] + self.lines[k]["dur"]]
+        self._p, self._r, at = np.array([*p, p[-1] + 600]), np.array([*r, r[-1] + 600]), self.at
         self.end = max(at[k] + self.lines[k]["dur"] for k in at)
         n = int((self.end + 2) * 100)
         self.track = {}
@@ -80,22 +90,30 @@ class Speech:
             for c in range(4):
                 m[:, c] = np.convolve(m[:, c], g, "same")
 
+    def real(self, t):
+        return float(np.interp(t, self._p, self._r))
+
+    def plan(self, t):
+        return float(np.interp(t, self._r, self._p))
+
     def sound(self, k):
         with wave.open(str(self.folder / f"{k}.wav")) as w:
             return np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(np.float32) / 32768, w.getframerate()
 
     def mouth(self, who, t):
-        """open, round, wide, loudness. The mouth leads the sound a little, as it does in life."""
-        m = self.track[who]
+        """open, round, wide, loudness at a planned time. The mouth leads the sound a little, as it does in life."""
+        m, t = self.track[who], self.real(t)
         return m[min(max(int((t + .04) * 100), 0), len(m) - 1)]
 
-    def voice(self, rate=24000, seconds=None):
+    def voice(self, seconds=None):
+        """All lines in one track, and its rate."""
+        rate = self.sound(next(iter(self.at)))[1]
         out = np.zeros(int((seconds or self.end + .5) * rate), np.float32)
         for k, t in self.at.items():
             a, _ = self.sound(k)
             i = int(t * rate)
             out[i:i + len(a)] += a[: len(out) - i]
-        return out
+        return out, rate
 
 
 # ------------------------------------------------------------------ things and sets

@@ -1,0 +1,27 @@
+{
+  "pip": {
+    "audition": "Ten gift cards? Yes, boss! Right away, boss! Wait... why do you sound so wet?",
+    "voices": {
+      "A": "A cheerful young man with a bright, high, slightly squeaky cartoon voice. Eager, innocent, easily excited, a little out of breath",
+      "B": "A young man in his early twenties, light warm tenor voice with a smile in it. Hopeful, naive, talks fast and gets carried away",
+      "C": "A small cute animated animal character with a very high, sweet, bouncy voice. Full of wonder, nervous and trusting"
+    }
+  },
+  "otto": {
+    "audition": "Hey, Pip! It's your boss. Listen, I'm in a very important meeting. Buy ten gift cards, right now! And tell... nobody.",
+    "voices": {
+      "A": "A middle-aged male con man with a deep, smooth, oily voice. Theatrical, over-friendly and sneaky, stretches his words like a slick old-time salesman",
+      "B": "A man in his fifties with a low, gravelly, booming voice. Pompous, bossy and impatient, pretending to be very important",
+      "C": "A British stage actor with a rich, dramatic bass voice, playing a funny cartoon villain. Sly, velvety, overacting"
+    }
+  },
+  "miso": {
+    "audition": "Stop. A big hurry, and a big secret. That is not your boss, Pip. That is an octopus in a moustache.",
+    "voices": {
+      "A": "A mature British woman with a low, velvety voice. Dry, calm and deadpan, very clever, slightly bored",
+      "B": "An older woman with a husky, smoky, low voice, like a detective in an old film. Slow, ironic, unimpressed",
+      "C": "A cool young woman with a smooth alto voice. Relaxed, sarcastic, confident, speaks quietly and takes her time"
+    },
+    "british": true
+  }
+}

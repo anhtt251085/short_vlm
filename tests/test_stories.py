@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 FOLDER = Path(__file__).resolve().parent.parent / "model_lab/blender"
-STORIES = sorted((FOLDER / "stories").glob("*.json"))
+STORIES = sorted(f for f in (FOLDER / "stories").glob("*.json") if (FOLDER / f"story_{f.stem}.py").exists())
 
 
 def timetable(name):
@@ -19,8 +19,11 @@ def timetable(name):
 
 @pytest.mark.parametrize("file", STORIES, ids=lambda f: f.stem)
 def test_every_line_has_a_speaker_and_a_time(file):
-    lines, at = json.loads(file.read_text())["lines"], timetable(file.stem)
-    assert [l[0] for l in lines] == list(at), "same lines in the same order"
-    assert list(at.values()) == sorted(at.values())
-    assert {l[1] for l in lines} <= {"pip", "otto", "miso"}
-    assert all(l[2].strip() and len(l[2]) <= 30 for l in lines), "short enough for one caption line"
+    turns, plan = json.loads(file.read_text())["turns"], timetable(file.stem)
+    lines = [l for t in turns for l in t["lines"]]
+    assert [l[0] for l in lines] == list(plan), "same lines in the same order"
+    ends = [0] + [a + n for a, n in plan.values()]
+    assert all(start >= end for (start, _), end in zip(plan.values(), ends)), "no line starts before the last one ends"
+    cast = json.loads((FOLDER / "stories/cast.json").read_text())
+    assert all(t["who"] in cast and t["how"].strip() for t in turns)
+    assert all(l[1].strip() and len(l[1]) <= 30 for l in lines), "short enough for one caption line"

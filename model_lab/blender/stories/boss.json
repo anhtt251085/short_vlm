@@ -1,25 +1,15 @@
 {
   "title": "Your boss is calling",
-  "lines": [
-    ["o1a", "otto", "Hey, Pip!"],
-    ["o1b", "otto", "It's your boss."],
-    ["p1a", "pip", "Boss?"],
-    ["p1b", "pip", "You sound... wet."],
-    ["o2a", "otto", "I'm in a meeting!"],
-    ["o2b", "otto", "Buy ten gift cards."],
-    ["o2c", "otto", "Right now!"],
-    ["o2d", "otto", "And tell nobody."],
-    ["p2a", "pip", "Ten gift cards!"],
-    ["p2b", "pip", "Yes, boss!"],
-    ["m1", "miso", "Stop.", [0.13, 0]],
-    ["m2a", "miso", "A big hurry."],
-    ["m2b", "miso", "A big secret.", [0, 0.235]],
-    ["m2c", "miso", "That is not your boss."],
-    ["m2d", "miso", "That is a trick.", [0, 0.235]],
-    ["m3a", "miso", "Hang up."],
-    ["m3b", "miso", "Then call the real number.", [0, 0.20]],
-    ["p3a", "pip", "I will call you back, boss."],
-    ["p3b", "pip", "On your real number."],
-    ["o3", "otto", "Oh, no."]
+  "turns": [
+    {"who": "otto", "how": "fake friendly, smiling, smooth and theatrical", "lines": [["o1a", "Hey, Pip!"], ["o1b", "It's your boss."]]},
+    {"who": "pip", "how": "puzzled and unsure, slowing down", "lines": [["p1a", "Boss?"], ["p1b", "You sound... wet."]]},
+    {"who": "otto", "how": "loud, bossy and in a big hurry", "lines": [["o2a", "I'm in a meeting!"], ["o2b", "Buy ten gift cards."], ["o2c", "Right now!"]]},
+    {"who": "otto", "how": "whispering, sneaky, very close to the phone", "before": "Oh, and one more thing.", "lines": [["o2d", "And tell nobody."]]},
+    {"who": "pip", "how": "thrilled, shouting with joy, fast", "lines": [["p2a", "Ten gift cards!"], ["p2b", "Yes, boss!"]]},
+    {"who": "miso", "how": "calm and firm, deadpan, with pauses", "lines": [["m1", "Stop."], ["m2a", "A big hurry."], ["m2b", "A big secret."]]},
+    {"who": "miso", "how": "dry, slow, a little amused", "lines": [["m2c", "That is not your boss."], ["m2d", "That is a trick."]]},
+    {"who": "miso", "how": "quiet, kind and certain", "lines": [["m3a", "Hang up."], ["m3b", "Then call the real number."]]},
+    {"who": "pip", "how": "brave, proud and determined", "lines": [["p3a", "I will call you back, boss."], ["p3b", "On your real number."]]},
+    {"who": "otto", "how": "shocked, then miserable, voice sinking", "lines": [["o3", "Oh, no. My moustache!"]]}
   ]
 }

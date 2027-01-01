@@ -18,12 +18,14 @@ import rig  # noqa: E402
 import stage  # noqa: E402
 from stage import DEN, Speech, blink, film, group, hold, key, pop  # noqa: E402
 
-LINES = {"o1a": .12, "o1b": 1.03, "p1a": 2.35, "p1b": 3.15, "o2a": 4.75, "o2b": 6.15, "o2c": 8.05, "o2d": 9.20, "p2a": 10.85, "p2b": 12.20, "m1": 14.20,
-         "m2a": 15.35, "m2b": 16.75, "m2c": 18.35, "m2d": 20.10, "m3a": 22.25, "m3b": 23.50, "p3a": 25.60, "p3b": 27.20, "o3": 29.75}
+# Planned start and length of every line; the real voices stretch this, see stage.Speech
+LINES = {"o1a": (0.12, 0.88), "o1b": (1.03, 1.07), "p1a": (2.35, 0.59), "p1b": (3.15, 1.17), "o2a": (4.75, 1.05), "o2b": (6.15, 1.71), "o2c": (8.05,
+         0.83), "o2d": (9.2, 1.31), "p2a": (10.85, 1.23), "p2b": (12.2, 0.85), "m1": (14.2, 0.53), "m2a": (15.35, 1.14), "m2b": (16.75, 1.09), "m2c":
+         (18.35, 1.49), "m2d": (20.1, 1.13), "m3a": (22.25, 0.89), "m3b": (23.5, 1.49), "p3a": (25.6, 1.43), "p3b": (27.2, 1.11), "o3": (29.75, 0.80)}
 STOP, GO, END = 14.0, 21.85, 32.4                                          # Miso stops time, and lets it go
 TIP = (30.9, "Big hurry + big secret = a trick")
 CUES = [(0, "open"), (2.20, "cut"), (4.55, "cut"), (6.35, "pop"), (8.95, "cut"), (10.65, "cut"), (11.0, "joy"), (12.18, "pop"), (12.95, "step"), (13.15, "coin"), (13.35, "coin"), (13.5, "step"), (13.6, "coin"),
-        (STOP, "freeze"), *[(t, "tick") for t in (15.0, 16, 17, 18, 19, 20, 21)], (GO, "go"), (22.05, "coin"), (22.4, "coin"), (25.35, "cut"), (28.45, "cut"), (28.72, "pop"), (29.30, "sad"), (30.9, "big")]
+        (STOP, "freeze"), (GO, "go"), (22.05, "coin"), (22.4, "coin"), (25.35, "cut"), (28.45, "cut"), (28.72, "pop"), (29.30, "sad"), (30.9, "big")]
 MOODS = [(0, 1), (4.55, 0), (10.65, 2), (21.85, 1), (28.45, 2)]            # 0 trouble, 1 calm, 2 bright
 SILENT = [(STOP, GO)]                                                      # no music while time stands still
 PLACES = [(0, 2.2, "office", False), (21.9, 28.4, "office", False)]
@@ -231,6 +233,7 @@ def build(voices, actors, size, samples, threads=0):
                 show["den" if who == "otto" else "home"].append(o)
 
     def at(t):
+        t = sp.plan(t)
         place = film(cam, SHOTS, t, END)
         for k, cols in show.items():
             for c in cols:
@@ -242,7 +245,7 @@ def build(voices, actors, size, samples, threads=0):
             pip(a["pip"], t, sp, th); miso(a["miso"], t, sp, th)
             light_mood(lights, t)
         bpy.context.view_layer.update()
-    return at
+    return at, sp.real(END)
 
 
 def main():
@@ -258,10 +261,10 @@ def main():
     a.add_argument("--threads", type=int, default=0, help="processor cores to use, 0 for all")
     a.add_argument("--part", type=int, nargs=2, default=(0, 1), help="render every n-th frame starting at i, to share the work")
     a = a.parse_args()
-    at = build(a.voices, a.actors, a.size, a.samples, a.threads)
+    at, end = build(a.voices, a.actors, a.size, a.samples, a.threads)
     folder = a.out / "frames" if a.what == "clip" else a.out
     folder.mkdir(parents=True, exist_ok=True)
-    jobs = [(t, folder / f"at_{t:05.2f}.png") for t in a.at] if a.what == "still" else [(i / a.fps, folder / f"{i:04d}.png") for i in range(int(END * a.fps))][a.part[0]::a.part[1]]
+    jobs = [(t, folder / f"at_{t:05.2f}.png") for t in a.at] if a.what == "still" else [(i / a.fps, folder / f"{i:04d}.png") for i in range(int(end * a.fps))][a.part[0]::a.part[1]]
     for t, f in jobs:
         if a.what == "clip" and f.exists():
             continue

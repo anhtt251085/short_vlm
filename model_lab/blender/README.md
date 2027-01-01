@@ -99,8 +99,8 @@ python rig.py build --who otto --out ../../assets/actors
 ```
 
 ## A story, from text to video
-1. Write the lines in `stories/<name>.json` and speak them with `voices.py` (separate Python 3.12, see the top of that file).
-2. Write `story_<name>.py`: when each line starts, the shots, and how each character moves. Copy `story_boss.py`; the shared parts are in `stage.py`.
+1. Write the lines in `stories/<name>.json`, each turn with a short acting direction (`how`), and speak them with `voices.py` (VoxCPM2, separate Python 3.12, see the top of that file). The voices are described in `stories/cast.json`.
+2. Write `story_<name>.py`: the planned start and length of each line, the shots, and how each character moves. Real voices are never exactly that long, so the movement, cuts, sounds, and captions stretch to fit them. Copy `story_boss.py`; the shared parts are in `stage.py`.
 3. Check single pictures first, then render. Finished pictures are kept, so a stopped render continues where it was.
 
 ```bash

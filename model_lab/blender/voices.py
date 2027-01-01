@@ -1,62 +1,179 @@
-"""Speak a story's lines in English with Kokoro (Apache-2.0), and note when every word and sound starts.
+"""Act a story's lines with VoxCPM2 (Apache-2.0), and note when every word and sound starts.
 
-  python voices.py stories/boss.json --out out/boss/voices
+  python voices.py audition --out out/audition                       # several voices per character, to choose from
+  python voices.py story stories/boss.json --out out/boss/voices
 
-Needs its own Python 3.12 with `pip install kokoro soundfile torch==2.7.1`; Blender is not used here. Writes one WAV per line and
-`lines.json`, which `stage.Speech` reads to move the mouths. A line may end with [start, end]: seconds to cut off, for
-the small extra sounds this voice sometimes adds. Always listen to the result.
+Needs its own Python 3.12: `pip install torch==2.7.1 torchaudio==2.7.1 voxcpm "misaki[en]" faster-whisper`. Runs without a graphics
+card (about 6 seconds of work per second of speech on 4 cores). No real person's voice is copied: every voice is designed
+from the words in `stories/cast.json`, and the chosen audition is kept in `assets/actors/voices/` so the character always sounds the same.
+
+A turn is spoken as one performance, because very short texts come out badly, then cut into lines. Each turn is tried
+several times; the takes with every word right are kept, and among those the one closest to the character's voice wins.
+`before` is text that is spoken for a run-up and then cut away. Writes one WAV per line and `lines.json` for `stage.Speech`.
 """
 
 import argparse
+import difflib
 import json
+import re
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 import soundfile as sf
-from kokoro import KPipeline
+import torch
+import torchaudio
 
-RATE = 24000
-CAST = {"otto": ("am_onyx", .90, 1.0), "pip": ("am_puck", .88, 1.20), "miso": ("bf_emma", .86, 1.0)}      # voice, speed, pitch
+ROOT = Path(__file__).resolve().parents[2]
+CAST = json.loads((Path(__file__).resolve().parent / "stories/cast.json").read_text())
+VOICES = ROOT / "assets/actors/voices"
+letters = lambda s: re.sub(r"[^a-z']", "", s.lower().replace("’", "'"))  # noqa: E731
 
 
-def speak(engine, text, voice, speed, pitch, trim=(0, 0)):
-    """The sound, and [start, end, sounds, word] for every word."""
-    parts, words, t0 = [], [], 0.0
-    for r in engine(text, voice=voice, speed=speed / pitch):
-        for t in r.tokens or []:
-            if t.start_ts is not None:
-                words.append([(t0 + t.start_ts) / pitch, (t0 + t.end_ts) / pitch, t.phonemes, t.text])
-        parts.append(r.audio.numpy())
-        t0 += len(parts[-1]) / RATE
-    a = np.concatenate(parts)
-    a = np.interp(np.arange(int(len(a) / pitch)) * pitch, np.arange(len(a)), a)                            # faster playback, higher voice
-    a = a / np.abs(a).max() * .85
-    loud = np.flatnonzero(np.abs(a) > .02)
-    last = max(w[1] for w in words if any(c.isalnum() for c in w[3]))
-    s = max(0, loud[0] - 600) + int(trim[0] * RATE)
-    e = min(len(a), loud[-1] + 1800, int((last + .07) * RATE)) - int(trim[1] * RATE)
-    a = a[s:e].copy()
-    k = int((.03 if trim[1] else .05) * RATE)
-    a[:240] *= np.linspace(0, 1, 240); a[-k:] *= np.linspace(1, 0, k)
-    return a, [[round(x - s / RATE, 3), round(y - s / RATE, 3), p, w] for x, y, p, w in words]
+@lru_cache(1)
+def engine():
+    from voxcpm import VoxCPM
+    return VoxCPM.from_pretrained("openbmb/VoxCPM2", load_denoiser=False, optimize=False)
+
+
+def speak(text, how, seed, ref=None):
+    torch.manual_seed(seed)
+    a = engine().generate(text=f"({how}){text}", reference_wav_path=str(ref) if ref else None, cfg_value=2.0, inference_timesteps=10)
+    return np.asarray(a, np.float32), engine().tts_model.sample_rate
+
+
+@lru_cache(1)
+def _aligner():
+    b = torchaudio.pipelines.WAV2VEC2_ASR_BASE_960H
+    return b.get_model().eval(), {c: i for i, c in enumerate(b.get_labels())}, b.sample_rate
+
+
+def align(a, rate, words):
+    """Start and end, in seconds, of each written word."""
+    net, label, r16 = _aligner()
+    x = torchaudio.functional.resample(torch.tensor(a)[None], rate, r16)
+    with torch.inference_mode():
+        p = torch.log_softmax(net(x)[0], -1)
+    marks, owner = [], []
+    for i, w in enumerate(words):
+        for c in letters(w).upper():
+            marks.append(label[c]); owner.append(i)
+        marks.append(label["|"]); owner.append(-1)
+    path, score = torchaudio.functional.forced_align(p, torch.tensor([marks[:-1]]), blank=0)
+    spans, step = torchaudio.functional.merge_tokens(path[0], score[0]), x.shape[1] / p.shape[1] / r16
+    out = [[1e9, 0.0] for _ in words]
+    for s, i in zip(spans, owner):
+        if i >= 0:
+            out[i] = [min(out[i][0], s.start * step), max(out[i][1], s.end * step)]
+    return out
+
+
+@lru_cache(1)
+def _sounds():
+    from misaki import en
+    return {v: en.G2P(trf=False, british=v, fallback=None) for v in (False, True)}
+
+
+def heard(a, rate):
+    from faster_whisper import WhisperModel
+    heard.net = getattr(heard, "net", None) or WhisperModel("small", compute_type="int8")
+    x = torchaudio.functional.resample(torch.tensor(a), rate, 16000).numpy()
+    return " ".join(s.text for s in heard.net.transcribe(np.pad(x, (4000, 8000)), language="en")[0]).strip()
+
+
+def same_words(a, b):
+    norm = lambda s: [letters(w) for w in s.replace("10", "ten").split() if letters(w)]  # noqa: E731
+    return difflib.SequenceMatcher(None, norm(a), norm(b)).ratio()
+
+
+def pitch(a, rate):
+    """Middle pitch in Hz, and how much it moves in semitones: a flat voice has a small number."""
+    import librosa
+    x = librosa.resample(a, orig_sr=rate, target_sr=16000)
+    f, voiced, _ = librosa.pyin(x, fmin=60, fmax=600, sr=16000, frame_length=1024)
+    f = f[voiced]
+    return (float(np.median(f)), float(np.std(12 * np.log2(f / np.median(f))))) if len(f) > 5 else (0.0, 0.0)
+
+
+def quiet_edges(a, rate, s, e, before, after):
+    """Widen [s, e] to where the sound really starts and stops, without going into the neighbours."""
+    h = rate // 100
+    level = np.array([np.sqrt((a[i * h:(i + 1) * h] ** 2).mean()) for i in range(len(a) // h)])
+    floor = max(level.max() * .02, 1e-4)
+    i, j = int(s * 100), min(int(e * 100), len(level) - 1)
+    while i > int(before * 100) and level[i - 1] > floor:
+        i -= 1
+    while j < min(int(after * 100), len(level)) - 1 and level[j + 1] > floor:
+        j += 1
+    return max(before, i / 100 - .02), min(after, j / 100 + .05)
+
+
+def cut(a, rate, turn, who):
+    """One performance -> its lines: (id, text, sound, [[start, end, sounds, word], ...])."""
+    lead = turn.get("before", "").split()
+    words = lead + [w for _, t in turn["lines"] for w in t.split()]
+    times, n = align(a, rate, words), len(lead)
+    british, total = CAST[who].get("british", False), len(a) / rate
+    for key, text in turn["lines"]:
+        w = text.split(); k = times[n:n + len(w)]
+        before = (times[n - 1][1] + k[0][0]) / 2 if n else 0.0
+        after = (k[-1][1] + times[n + len(w)][0]) / 2 if n + len(w) < len(times) else total
+        s, e = quiet_edges(a, rate, k[0][0], k[-1][1], before, after)
+        x = a[int(s * rate):int(e * rate)].copy()
+        m = int(.012 * rate)
+        x[:m] *= np.linspace(0, 1, m); x[-2 * m:] *= np.linspace(1, 0, 2 * m)
+        yield key, text, x, [[round(p - s, 3), round(q - s, 3), _sounds()[british](t)[0], t] for (p, q), t in zip(k, w)]
+        n += len(w)
+
+
+def story(file, out, takes):
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "takes").mkdir(exist_ok=True)
+    lines = {}
+    for n, turn in enumerate(json.loads(file.read_text())["turns"]):
+        who = turn["who"]; ref = VOICES / f"{who}.wav"
+        text = " ".join([turn.get("before", ""), *[t for _, t in turn["lines"]]]).strip()
+        home, best = pitch(*sf.read(ref, dtype="float32"))[0], None
+        for seed in range(1, takes + 1):
+            f = out / "takes" / f"{n:02d}_{who}_{seed}.wav"
+            if not f.exists():
+                a, rate = speak(text, turn["how"], seed, ref)
+                sf.write(f, a, rate, subtype="PCM_16")
+            a, rate = sf.read(f, dtype="float32")
+            right, (mid, moves) = same_words(text, heard(a, rate)), pitch(a, rate)
+            away = abs(12 * np.log2(max(mid, 1) / home))
+            score = 10 * right - max(0, away - 4) * .5 + min(moves, 5) * .2
+            print(f"{n:02d} {who} take {seed}: words {right:.2f}, {len(a) / rate:.1f} s, {mid:.0f} Hz, moves {moves:.1f}", flush=True)
+            if best is None or score > best[0]:
+                best = score, seed, a, rate
+        _, seed, a, rate = best
+        a = a / np.abs(a).max() * .85
+        print(f"   -> take {seed}")
+        for key, text, x, words in cut(a, rate, turn, who):
+            sf.write(out / f"{key}.wav", x, rate, subtype="PCM_16")
+            lines[key] = dict(who=who, text=text, dur=round(len(x) / rate, 3), words=words)
+    (out / "lines.json").write_text(json.dumps(lines, indent=1, ensure_ascii=False))
+
+
+def audition(out, only):
+    out.mkdir(parents=True, exist_ok=True)
+    for who, c in CAST.items():
+        for k, how in c["voices"].items():
+            if not only or f"{who}_{k}" in only:
+                a, rate = speak(c["audition"], how, 1)
+                sf.write(out / f"{who}_{k}.wav", a, rate, subtype="PCM_16")
+                print(who, k, f"{len(a) / rate:.1f} s, {pitch(a, rate)}", heard(a, rate), flush=True)
 
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("story", type=Path)
+    p.add_argument("what", choices=["audition", "story"])
+    p.add_argument("file", type=Path, nargs="?")
     p.add_argument("--out", type=Path, required=True)
-    p = p.parse_args()
-    p.out.mkdir(parents=True, exist_ok=True)
-    engines, out = {}, {}
-    for key, who, text, *trim in json.loads(p.story.read_text())["lines"]:
-        voice, speed, pitch = CAST[who]
-        if voice[0] not in engines:
-            engines[voice[0]] = KPipeline(lang_code=voice[0], repo_id="hexgrad/Kokoro-82M")
-        a, words = speak(engines[voice[0]], text, voice, speed, pitch, *trim)
-        sf.write(p.out / f"{key}.wav", a, RATE, subtype="PCM_16")
-        out[key] = dict(who=who, text=text, dur=round(len(a) / RATE, 3), words=words)
-        print(key, who, out[key]["dur"], text)
-    (p.out / "lines.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    p.add_argument("--takes", type=int, default=3)
+    p.add_argument("--only", nargs="*", default=[], help="audition: for example otto_A miso_C")
+    a = p.parse_args()
+    audition(a.out, a.only) if a.what == "audition" else story(a.file, a.out, a.takes)
 
 
 if __name__ == "__main__":

@@ -23,7 +23,7 @@ FONT = str(ROOT / "assets/fonts/BeVietnamPro_800ExtraBold.ttf")
 INK, LIT = (18, 20, 34), (255, 214, 64)
 
 
-def captions(speech, story):
+def captions(speech):
     """[(start, end, [(word, start)])] - one short line at a time, shown until just before the next one."""
     out = []
     order = sorted(speech.at, key=speech.at.get)
@@ -67,24 +67,28 @@ def main():
     a = a.parse_args()
     s = importlib.import_module(a.story)
     speech = Speech(a.voices, s.LINES)
-    lines = captions(speech, s)
+    lines, end = captions(speech), speech.real(s.END)
     font, small = ImageFont.truetype(FONT, 74), ImageFont.truetype(FONT, 50)
     frames = sorted(a.frames.glob("*.png"))
-    if len(frames) < int(s.END * a.fps):
-        sys.exit(f"Only {len(frames)} of {int(s.END * a.fps)} pictures are ready.")
+    if len(frames) < int(end * a.fps):
+        sys.exit(f"Only {len(frames)} of {int(end * a.fps)} pictures are ready.")
+    r = speech.real                                                        # the story's own times are planned times
+    cues, moods, silent = [(r(t), k) for t, k in s.CUES], [(r(t), e) for t, e in s.MOODS], [(r(x), r(y)) for x, y in s.SILENT]
+    cues += [(t, "tick") for x, y in silent for t in np.arange(x + 1, y - .9, 1.0)]                       # the watch, while time stands still
+    places, tip = [(r(x), r(y), *z) for x, y, *z in s.PLACES], (r(s.TIP[0]), s.TIP[1])
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        sound.mix(speech.voice(seconds=s.END), 24000, s.CUES, s.MOODS, s.PLACES, "fox", tmp, tmp / "mix.wav", silent=s.SILENT)
+        sound.mix(*speech.voice(seconds=end), cues, moods, places, "fox", tmp, tmp / "mix.wav", silent=silent)
         p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", str(a.fps), "-i", "-", "-i", str(tmp / "mix.wav"), "-c:v", "libx264", "-crf", "18", "-preset", "medium",
-                              "-pix_fmt", "yuv420p", "-r", "24", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", str(s.END), str(a.out)], stdin=subprocess.PIPE)
-        for i in range(int(s.END * a.fps)):
+                              "-pix_fmt", "yuv420p", "-r", "24", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", str(end), str(a.out)], stdin=subprocess.PIPE)
+        for i in range(int(end * a.fps)):
             im = Image.open(frames[i]).convert("RGB").resize((1080, 1920), Image.LANCZOS)
-            draw(im, i / a.fps, lines, s.TIP, font, small)
+            draw(im, i / a.fps, lines, tip, font, small)
             p.stdin.write(im.tobytes())
         p.stdin.close()
         if p.wait():
             sys.exit("ffmpeg could not write the video.")
-    print(json.dumps({"video": str(a.out), "seconds": s.END, "pictures": len(frames)}))
+    print(json.dumps({"video": str(a.out), "seconds": round(end, 2), "pictures": len(frames)}))
 
 
 if __name__ == "__main__":
