@@ -6,12 +6,14 @@ How the trick comes out: the stopped moment, one clue after the other. Run it wi
 import math
 
 import bits
+import bpy
 import numpy as np
+import stage
 from locations import DOOR
 from mathutils import Vector
 from stage import pop
 
-PAUSES = {"a1": .30, "a2": .32, "b1": .40, "c1": .35, "d1": .50, "e1": 1.05, "e2": .45, "e3": .40, "f1": .55, "g1": .85, "h1": .45, "i1": 2.55}
+PAUSES = {"a1": .30, "a2": .32, "b1": .40, "c1": .35, "d1": .50, "e1": 1.35, "e2": .45, "e3": .40, "f1": .55, "g1": .85, "h1": .45, "i1": 2.55}
 OTTO, PIP, MISO, TOWER = (.58, -.12, -14), (-.56, -.06, 16), (.06, .55, .372, 0), (1.06, -.34)
 CUT = {}
 
@@ -24,19 +26,19 @@ def script(S, E):
     return dict(
         end=END, wear={"courier": ("cap",)}, cast={"door": ("pip", "otto", "miso")}, freeze=[(G.FREEZE, G.GO)], watch=True,
         shots=[
-            (0, ("door", (.44, -2.75, .84), (.46, -2.30, .86), (.60, 0, .74), (.60, 0, .76), 50, 2.4)),             # the box cannot wait
-            (G.FEE, ("door", (.50, -2.45, .92), (.46, -2.95, .74), (.55, 0, .74), (.50, 0, .58), 46, 2.8)),          # a tiny fee, and how long it is
+            (0, ("door", (.40, -3.05, .84), (.46, -2.62, .86), (.44, 0, .73), (.52, 0, .75), 50, 2.4)),             # the box cannot wait
+            (G.FEE, ("door", (.56, -2.45, .92), (.62, -3.00, .74), (.60, 0, .74), (.66, 0, .58), 46, 2.8)),          # a tiny fee, and how long it is
             (G.PIP, ("door", (-.36, -2.20, .90), (-.38, -2.02, .90), (-.54, 0, .82), (-.54, 0, .83), 50, 2.4)),
             (G.BACK, ("door", (.26, -2.10, .74), (.30, -1.80, .78), (.56, 0, .78), (.56, 0, .80), 46, 2.4)),
-            (G.WHERE, ("door", (.02, -3.95, .80), (.02, -3.75, .80), (.02, 0, .76), (.02, 0, .76), 42, 5.0)),        # nobody knows
+            (G.WHERE, ("door", (.03, -4.10, .80), (.03, -3.95, .80), (.03, 0, .74), (.03, 0, .74), 42, 5.0)),        # nobody knows
             (G.STOP, ("door", (.01, -1.22, 1.04), (.03, -1.02, 1.04), (.05, .4, .99), (.05, .4, 1.00), 50, 2.2)),
             (G.NAME, ("door", (.30, -1.85, .46), (.30, -1.42, .38), (.50, -.60, .32), (.43, -.62, .265), 50, 2.6)),   # clue one
-            (G.BILL, ("door", (1.05, -2.10, .78), (1.02, -2.05, .34), (.98, -.6, .74), (.92, -.6, .22), 46, 2.6)),    # clue two
+            (G.BILL, ("door", (.80, -2.20, .78), (.84, -2.15, .36), (.92, -.6, .72), (.96, -.6, .24), 46, 2.6)),    # clue two
             (G.REAL, ("door", (.03, -1.16, 1.04), (.04, -.98, 1.04), (.05, .4, .99), (.05, .4, 1.00), 50, 2.2)),
             (G.GO, ("door", (-.44, -2.60, .90), (-.46, -2.38, .92), (-.60, 0, .88), (-.60, 0, .89), 50, 2.4)),
             (G.LOVE, ("door", (.40, -2.20, .76), (.42, -1.95, .80), (.57, 0, .74), (.57, 0, .76), 50, 2.4)),
             (G.DOWN, ("door", (.80, -3.05, .74), (.82, -2.75, .76), (.82, 0, .58), (.82, 0, .62), 46, 3.4)),         # a box in a box in a box
-            (G.DUCK, ("door", (.78, -2.35, .80), (.80, -2.10, .82), (.82, 0, .68), (.83, 0, .70), 50, 3.0)),
+            (G.DUCK, ("door", (.72, -3.0, .80), (.73, -2.85, .82), (.72, 0, .66), (.73, 0, .68), 50, 3.4)),
         ],
         otto=[
             (0, dict(mood="panic", to="us", front="box", side="box", phone=0, at=OTTO, nod=-4, shake=.9, hop=True)), (S("a1", .55), dict(mood="bossy", tilt=-6, nod=4, to=(-16, -12, 0))), (E("a1"), dict(to=(-8, -4, -12), mood="shock", tilt=5)),
@@ -71,13 +73,19 @@ def things():
         th = {}
         for i, (w, c) in enumerate(((.34, "#D2A06A"), (.235, "#E0B27C"), (.155, "#C98F58"))):
             th[f"box{i}"], th[f"lid{i}"] = bits.crate(w, c, label=i == 0)
-        return th | dict(bill=bits.Ribbon(.15), duck=bits.duck(), app=bits.basket())
+        glow = stage.light((DOOR + .5, -1.5, 1.5), 0, "#FFC890", .30, aim=(DOOR + .06, .5, .9))
+        return th | dict(glow=glow, bill=bits.Ribbon(.15), duck=bits.duck(), app=bits.basket())
     return {"door": door}
 
 
 def act(t, c, show):
     th, G = show.th, type("G", (), CUT)
     x, pip = show.x["otto"], show.x["pip"]
+    # stopped time is blue all over, and only Miso stays warm
+    k = min(1, max(0, (t - G.FREEZE) / .14)) * (t < G.GO)
+    v = bpy.context.scene.view_settings
+    v.use_white_balance, v.white_balance_temperature, v.white_balance_tint = k > 0, 6500 - 3200 * k, 10
+    th["glow"].data.energy = 30 * k
     world = lambda p: x.arm.matrix_basis @ Vector(p)  # noqa: E731
     small = [th["box1"], th["box2"], th["duck"]]
     # the parcel: in his arms it trembles and holds its breath, later it stands on the porch
@@ -86,8 +94,8 @@ def act(t, c, show):
         breath = .5 + .5 * math.sin(c * 5)
         at = world((.02, -.555, .165)) + Vector((.010 * math.sin(c * 47) * alarm, 0, .012 * abs(math.sin(c * 31)) * alarm))
         bits.put(th["box0"], at, (0, 2.5 * math.sin(c * 41) * alarm, -14), 1.0)
-        th["box0"].scale = (1 + .03 * breath, 1 + .03 * breath, 1 - .02 * breath)
-        bits.lids(th["lid0"], .025 + .05 * breath * (.3 + alarm))
+        th["box0"].scale = (1 + (.03 + .04 * alarm) * breath, 1 + .03 * breath, 1 + .05 * alarm * breath)
+        bits.lids(th["lid0"], .025 + .07 * breath * (.2 + alarm))
         bits.away(*small)
     else:
         land = pop(t, G.DOWN - .10, .25)
@@ -105,7 +113,7 @@ def act(t, c, show):
     # the tiny fee gets longer and longer
     if G.FEE <= c and t < G.LOVE:
         k = min(1, max(0, (c - G.FEE - .55) / .9)); k = k * k * (3 - 2 * k)
-        hand = world(x.tip["arm1"][-1]) + Vector((.0, -.035, .07))
+        hand = world(x.tip["arm1"][-1]) + Vector((.0, -.035, -.045))
         n = np.linspace(0, 1, 40)
         long = .13 + 1.55 * k
         fall = np.array([(hand.x + .05 * math.sin(6 * q * k + c * 2.2) * q * k, hand.y - .02 - .05 * q * k, hand.z - long * q) for q in n])

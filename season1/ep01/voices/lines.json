@@ -1,0 +1,392 @@
+{
+ "a1": {
+  "who": "otto",
+  "text": "Emergency delivery!",
+  "dur": 1.42,
+  "words": [
+   [
+    0.06,
+    0.825,
+    "ɪmˈɜːʤᵊnsi",
+    "Emergency"
+   ],
+   [
+    0.885,
+    1.307,
+    "dɪlˈɪvəɹi!",
+    "delivery!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "a2": {
+  "who": "otto",
+  "text": "One tiny extra fee!",
+  "dur": 1.69,
+  "words": [
+   [
+    0.171,
+    0.292,
+    "wˈʌn",
+    "One"
+   ],
+   [
+    0.513,
+    0.855,
+    "tˈIni",
+    "tiny"
+   ],
+   [
+    0.996,
+    1.257,
+    "ˈɛkstɹə",
+    "extra"
+   ],
+   [
+    1.317,
+    1.639,
+    "fˈiː!",
+    "fee!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "b1": {
+  "who": "pip",
+  "text": "I didn't order anything.",
+  "dur": 1.31,
+  "words": [
+   [
+    0.062,
+    0.082,
+    "ˌI",
+    "I"
+   ],
+   [
+    0.143,
+    0.345,
+    "dˈɪdᵊnt",
+    "didn't"
+   ],
+   [
+    0.426,
+    0.588,
+    "ˈɔɹdəɹ",
+    "order"
+   ],
+   [
+    0.771,
+    1.236,
+    "ˈɛniθˌɪŋ.",
+    "anything."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "c1": {
+  "who": "otto",
+  "text": "Pay now, or it goes back!",
+  "dur": 1.68,
+  "words": [
+   [
+    0.021,
+    0.142,
+    "pˈA",
+    "Pay"
+   ],
+   [
+    0.202,
+    0.364,
+    "nˈW,",
+    "now,"
+   ],
+   [
+    0.788,
+    0.849,
+    "ɔː",
+    "or"
+   ],
+   [
+    0.97,
+    1.01,
+    "ɪt",
+    "it"
+   ],
+   [
+    1.091,
+    1.313,
+    "ɡˈQz",
+    "goes"
+   ],
+   [
+    1.414,
+    1.636,
+    "bˈak!",
+    "back!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "d1": {
+  "who": "pip",
+  "text": "Goes back... where?",
+  "dur": 1.47,
+  "words": [
+   [
+    0.021,
+    0.243,
+    "ɡˈOz",
+    "Goes"
+   ],
+   [
+    0.385,
+    0.648,
+    "bˈæk...",
+    "back..."
+   ],
+   [
+    1.074,
+    1.418,
+    "wˌɛɹ?",
+    "where?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "e1": {
+  "who": "miso",
+  "text": "Stop.",
+  "dur": 0.66,
+  "words": [
+   [
+    0.211,
+    0.612,
+    "stˈɒp.",
+    "Stop."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "e2": {
+  "who": "miso",
+  "text": "No name on the box.",
+  "dur": 1.55,
+  "words": [
+   [
+    0.136,
+    0.377,
+    "nˈQ",
+    "No"
+   ],
+   [
+    0.618,
+    0.899,
+    "nˈAm",
+    "name"
+   ],
+   [
+    0.999,
+    1.04,
+    "ˌɒn",
+    "on"
+   ],
+   [
+    1.12,
+    1.2,
+    "ðə",
+    "the"
+   ],
+   [
+    1.26,
+    1.501,
+    "bˈɒks.",
+    "box."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "e3": {
+  "who": "miso",
+  "text": "And a surprise fee.",
+  "dur": 1.62,
+  "words": [
+   [
+    0.054,
+    0.154,
+    "ˌand",
+    "And"
+   ],
+   [
+    0.215,
+    0.235,
+    "ɐ",
+    "a"
+   ],
+   [
+    0.315,
+    1.018,
+    "səpɹˈIz",
+    "surprise"
+   ],
+   [
+    1.198,
+    1.56,
+    "fˈiː.",
+    "fee."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "f1": {
+  "who": "miso",
+  "text": "Check the real delivery app.",
+  "dur": 1.68,
+  "words": [
+   [
+    0.051,
+    0.292,
+    "ʧˈɛk",
+    "Check"
+   ],
+   [
+    0.413,
+    0.493,
+    "ðə",
+    "the"
+   ],
+   [
+    0.594,
+    0.835,
+    "ɹˈɪəl",
+    "real"
+   ],
+   [
+    0.956,
+    1.358,
+    "dɪlˈɪvəɹi",
+    "delivery"
+   ],
+   [
+    1.479,
+    1.64,
+    "ˈap.",
+    "app."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "g1": {
+  "who": "pip",
+  "text": "No parcel for me, thanks!",
+  "dur": 1.46,
+  "words": [
+   [
+    0.072,
+    0.153,
+    "nˈO",
+    "No"
+   ],
+   [
+    0.274,
+    0.597,
+    "pˈɑɹsᵊl",
+    "parcel"
+   ],
+   [
+    0.678,
+    0.779,
+    "fɔɹ",
+    "for"
+   ],
+   [
+    0.82,
+    0.921,
+    "mˌi,",
+    "me,"
+   ],
+   [
+    1.022,
+    1.305,
+    "θˈæŋks!",
+    "thanks!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "h1": {
+  "who": "otto",
+  "text": "But the box loves you!",
+  "dur": 2.02,
+  "words": [
+   [
+    0.021,
+    0.122,
+    "bˌʌt",
+    "But"
+   ],
+   [
+    0.243,
+    0.344,
+    "ðə",
+    "the"
+   ],
+   [
+    0.485,
+    0.687,
+    "bˈɒks",
+    "box"
+   ],
+   [
+    1.353,
+    1.656,
+    "lˈʌvz",
+    "loves"
+   ],
+   [
+    1.757,
+    1.898,
+    "juː!",
+    "you!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "i1": {
+  "who": "otto",
+  "text": "Not you, too.",
+  "dur": 1.04,
+  "words": [
+   [
+    0.062,
+    0.244,
+    "nˌɒt",
+    "Not"
+   ],
+   [
+    0.324,
+    0.465,
+    "juː,",
+    "you,"
+   ],
+   [
+    0.667,
+    0.969,
+    "tˈuː.",
+    "too."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ }
+}
