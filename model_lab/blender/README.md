@@ -129,4 +129,6 @@ python voices.py story stories/ep16.json --out out/v16                 # the rea
 python show.py ep16 clip --voices out/v16 --out out/ep16 --fps 12 --size 720 1280 --samples 8    # run again to continue
 ```
 
+From directions to a finished video, step by step: [docs/season1/produce.md](../../docs/season1/produce.md). `setup.sh` prepares a fresh machine, `check.py` looks for faults.
+
 The timetable follows the recorded voices, so a line can be recorded again without touching the directions. What the scripts teach, and why each episode has its own shape: [docs/season1/review.md](../../docs/season1/review.md).
