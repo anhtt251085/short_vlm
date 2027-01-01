@@ -21,6 +21,13 @@ from stage import Speech  # noqa: E402
 
 FONT = str(ROOT / "assets/fonts/BeVietnamPro_800ExtraBold.ttf")
 INK, LIT = (18, 20, 34), (255, 214, 64)
+WIDE = 940                                                                 # longer lines get smaller letters, so they stay off the edges
+
+
+def fit(d, text, font, wide):
+    """The same font, smaller if the text would be wider than `wide`."""
+    w = d.textlength(text, font)
+    return font if w <= wide else font.font_variant(size=int(font.size * wide / w))
 
 
 def captions(speech):
@@ -40,20 +47,22 @@ def captions(speech):
     return out
 
 
-def draw(im, t, lines, tips, font, small):
+def draw(im, t, lines, tips, font, small, y=1510):
     d = ImageDraw.Draw(im)
     for a, b, words in lines:
         if a <= t < b:
+            font = fit(d, " ".join(w for w, _ in words), font, WIDE)
             gap = d.textlength(" ", font)
             x = 540 - (sum(d.textlength(w, font) for w, _ in words) + gap * (len(words) - 1)) / 2
             now = max([i for i, (_, s) in enumerate(words) if s <= t + .04], default=0)
             for i, (w, _) in enumerate(words):
-                d.text((x, 1510), w, font=font, anchor="lm", fill=LIT if i == now else "white", stroke_width=9, stroke_fill=INK)
+                d.text((x, y), w, font=font, anchor="lm", fill=LIT if i == now else "white", stroke_width=9, stroke_fill=INK)
                 x += d.textlength(w, font) + gap
     for start, stop, text in tips:
         if not start <= t < stop:
             continue
         k = min(1, (t - start) / .25, (stop - t) / .15); k = 1 - (1 - k) ** 3
+        small = fit(d, text, small, WIDE - 40)
         w = d.textlength(text, small) / 2 + 44
         y = 330 - 40 * (1 - k)
         layer = Image.new("RGBA", im.size); e = ImageDraw.Draw(layer)
@@ -82,14 +91,16 @@ def main():
     if getattr(s, "WATCH", False):
         cues += [(t, "tick") for x, y in silent for t in np.arange(x + 1, y - .9, 1.0)]                       # the watch, while time stands still
     places, tips = [(r(x), r(y), *z) for x, y, *z in s.PLACES], [(r(x), r(y) + (9 if y >= s.END else 0), text) for x, y, text in s.TIPS]
+    shots = getattr(s, "SHOTS", [])                                        # in a split screen the words stand on the seam, off the faces
+    split = [(r(x[0]), r(y)) for x, y in zip(shots, [*[q[0] for q in shots[1:]], s.END]) if len(x) == 3]
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         sound.mix(*speech.voice(seconds=end), cues, moods, places, "fox", tmp, tmp / "mix.wav", silent=silent)
         p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", str(a.fps), "-i", "-", "-i", str(tmp / "mix.wav"), "-c:v", "libx264", "-crf", "18", "-preset", "medium",
-                              "-pix_fmt", "yuv420p", "-r", "24", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", str(end), str(a.out)], stdin=subprocess.PIPE)
+                              "-pix_fmt", "yuv420p", "-r", "24", "-af", "alimiter=limit=0.84:level=false:latency=true", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", str(end), str(a.out)], stdin=subprocess.PIPE)
         for i in range(int(end * a.fps)):
             im = Image.open(frames[i]).convert("RGB").resize((1080, 1920), Image.LANCZOS)
-            draw(im, i / a.fps, lines, tips, font, small)
+            draw(im, i / a.fps, lines, tips, font, small, 960 if any(x <= i / a.fps + 1e-6 < y for x, y in split) else 1510)
             p.stdin.write(im.tobytes())
         p.stdin.close()
         if p.wait():

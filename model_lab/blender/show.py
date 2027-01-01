@@ -368,7 +368,7 @@ class Show:
 def timetable(name, voices):
     """What cut.py needs to know: all times are real times, so LINES and the voices agree."""
     s = Show(name, voices, draw=False)
-    return SimpleNamespace(speech=s.sp, END=s.s.end, CUES=s.s.cues, MOODS=s.s.moods, SILENT=s.s.silent, PLACES=s.s.places, TIPS=s.s.tips, WATCH=s.s.watch)
+    return SimpleNamespace(speech=s.sp, END=s.s.end, CUES=s.s.cues, MOODS=s.s.moods, SILENT=s.s.silent, PLACES=s.s.places, TIPS=s.s.tips, WATCH=s.s.watch, SHOTS=s.s.shots)
 
 
 def fake(name, out):
