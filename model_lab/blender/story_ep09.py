@@ -81,7 +81,8 @@ def script(S, E):
         moods=[(0, 1), (G.LOOK, 2), (G.PAY, 0), (G.WHAT, 1), (G.PANIC, 0), (G.CAT, 1), (G.REAL, 2), (G.TOP, 0), (G.CATCH, 1)],
         silent=[(0, G.LOOK), (G.BIRD, S("g1", -.1)), (G.TOP, G.CATCH), (G.HURT, E("i1", .50))],
     )
-    out["cues"] += [(p, "pop") for p in slow[:3]] + [(p - .30, "print") for p in slow[3:] + mad[::3]]          # its rhythm, faster and faster
+    talk = lambda p: any(S(f"{k}1") - .35 < p < E(f"{k}1") + .05 for k in "abcdefghi")                       # noqa: E731
+    out["cues"] += [(p, "pop") for p in slow[:3]] + [(p - .30, "print", .28 if talk(p - .30) else 1) for p in slow[3:] + mad[::3]]   # its rhythm, faster and faster, but never over a word
     return out
 
 

@@ -99,7 +99,7 @@ def main():
     if len(frames) < int(end * a.fps):
         sys.exit(f"Only {len(frames)} of {int(end * a.fps)} pictures are ready.")
     r = speech.real                                                        # the story's own times are planned times
-    cues, moods, silent = [(r(t), k) for t, k in s.CUES], [(r(t), e) for t, e in s.MOODS], [(r(x), r(y)) for x, y in s.SILENT]
+    cues, moods, silent = [(r(t), *k) for t, *k in s.CUES], [(r(t), e) for t, e in s.MOODS], [(r(x), r(y)) for x, y in s.SILENT]
     if getattr(s, "WATCH", False):
         cues += [(t, "tick") for x, y in silent for t in np.arange(x + 1, y - .9, 1.0)]                       # the watch, while time stands still
     places, tips = [(r(x), r(y), *z) for x, y, *z in s.PLACES], [(r(x), r(y) + (9 if y >= s.END else 0), text) for x, y, text in s.TIPS]

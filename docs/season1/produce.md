@@ -30,7 +30,7 @@ Step 5 can be stopped and started again; finished pictures are kept. So delete t
 
 Look at fast actions picture by picture, not only on the sheet. Repair in `story_epNN.py`, then look again.
 
-**The video (step 7).** Loudness about -14 LUFS with the peak under -0.5 dB, every line heard as written, captions and tips readable, the ending held for about 2 seconds with its joke still visible.
+**The video (step 7).** Loudness about -14 LUFS with the peak under -0.5 dB, every line heard as written (if one is not, compare with the plain voice file: a sound effect may cover a word; a third value in a cue makes it quieter), captions and tips readable, the ending held for about 2 seconds with its joke still visible.
 
 ## Rules
 

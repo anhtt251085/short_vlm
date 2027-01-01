@@ -254,7 +254,7 @@ def finer(a, rate):
 def mix(voice, rate, cues, moods, places, style, folder: Path, out: Path, silent=()):
     """Voice in front, music and effects behind it, at the loudness phones expect.
 
-    cues: [(time, kind)]; moods: see music; places: [(start, end, place, night)]; silent: [(start, end)] where the music stops.
+    cues: [(time, kind)] or [(time, kind, how loud, 1 is normal)]; moods: see music; places: [(start, end, place, night)]; silent: [(start, end)] where the music stops.
     """
     import wave
     seconds = len(voice) / rate
@@ -292,8 +292,8 @@ def mix(voice, rate, cues, moods, places, style, folder: Path, out: Path, silent
     fx = np.zeros((n, 2), np.float32)
     for a, b, place, night in places:
         add(fx, a, air(place, night, b - a), 1.6)
-    for at, kind in cues:
-        add(fx, at, cue(kind), .85 if kind in ("open", "end") else .55)
+    for at, kind, *loud in cues:
+        add(fx, at, cue(kind), (.85 if kind in ("open", "end") else .55) * (loud[0] if loud else 1))
     total = v[:, None] + bed * gain + fx * (1 - .35 * speaking) * (max(said, .08) / .16)
     total /= max(np.abs(total).max() / .97, 1)
     rough = folder / "rough.wav"
