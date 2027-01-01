@@ -26,7 +26,7 @@ Step 5 can be stopped and started again; finished pictures are kept. So delete t
 - something that jumps from one picture to the next (`check.py jumps`), and something that stands still
 - the mouth moves while the character speaks, and only then
 - the same framing twice in a row; empty space where the joke should be
-- the lower fifth belongs to the captions, and the strip near the top (about y 270 to 390 of 1920) to the tips: no face or important thing there
+- the captions stand around y 1510 of 1920 and the tips at about y 270 to 390: a speaking mouth stays above y 1440 (three quarters of the height), and no face or important thing under a tip
 
 Look at fast actions picture by picture, not only on the sheet. Repair in `story_epNN.py`, then look again.
 

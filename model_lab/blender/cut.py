@@ -47,6 +47,12 @@ def captions(speech, cuts=()):
     return out
 
 
+def row_cost(rows, width):
+    """How bad a tip looks in these two rows: best after a sentence, then after a pause, never with a small word left hanging."""
+    last = rows[0].split()[-1]
+    return width + 5000 * (width > WIDE) + (0 if last[-1] in ".?!" else 250 if last[-1] in ",:;=" else 700 if last.lower() in ("a", "an", "the", "to", "of", "and", "or", "you", "is") else 400)
+
+
 def draw(im, t, lines, tips, font, small, y=1510):
     d = ImageDraw.Draw(im)
     for a, b, words in lines:
@@ -63,9 +69,9 @@ def draw(im, t, lines, tips, font, small, y=1510):
             continue
         k = min(1, (t - start) / .25, (stop - t) / .15); k = 1 - (1 - k) ** 3
         rows = [text]
-        if d.textlength(text, small) > WIDE:                               # two rows, broken where they come out most alike
+        if d.textlength(text, small) > WIDE:                               # two rows
             words = text.split()
-            rows = min(([" ".join(words[:i]), " ".join(words[i:])] for i in range(1, len(words))), key=lambda q: max(d.textlength(x, small) for x in q))
+            rows = min(([" ".join(words[:i]), " ".join(words[i:])] for i in range(1, len(words))), key=lambda q: row_cost(q, max(d.textlength(x, small) for x in q)))
         w = max(d.textlength(x, small) for x in rows) / 2 + 44
         y = 330 - 40 * (1 - k)
         layer = Image.new("RGBA", im.size); e = ImageDraw.Draw(layer)
