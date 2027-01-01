@@ -1,0 +1,91 @@
+"""Join a story's pictures, voices, sound and captions into a 1080 x 1920 video.
+
+  python cut.py story_boss --voices DIR --frames out/frames --fps 12 --out boss.mp4
+"""
+
+import argparse
+import importlib
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(ROOT)]
+from app import sound  # noqa: E402
+from stage import Speech  # noqa: E402
+
+FONT = str(ROOT / "assets/fonts/BeVietnamPro_800ExtraBold.ttf")
+INK, LIT = (18, 20, 34), (255, 214, 64)
+
+
+def captions(speech, story):
+    """[(start, end, [(word, start)])] - one short line at a time, shown until just before the next one."""
+    out = []
+    order = sorted(speech.at, key=speech.at.get)
+    for k, nxt in zip(order, [*order[1:], None]):
+        t, l = speech.at[k], speech.lines[k]
+        words = []
+        for a, _, _, w in l["words"]:
+            if words and not any(c.isalnum() for c in w):
+                words[-1][0] += w                                          # punctuation belongs to the word before it
+            else:
+                words.append([w, t + a])
+        end = t + l["dur"] + .30
+        out.append((t, min(end, speech.at[nxt] - .03) if nxt else end, words))
+    return out
+
+
+def draw(im, t, lines, tip, font, small):
+    d = ImageDraw.Draw(im)
+    for a, b, words in lines:
+        if a <= t < b:
+            gap = d.textlength(" ", font)
+            x = 540 - (sum(d.textlength(w, font) for w, _ in words) + gap * (len(words) - 1)) / 2
+            now = max([i for i, (_, s) in enumerate(words) if s <= t + .04], default=0)
+            for i, (w, _) in enumerate(words):
+                d.text((x, 1510), w, font=font, anchor="lm", fill=LIT if i == now else "white", stroke_width=9, stroke_fill=INK)
+                x += d.textlength(w, font) + gap
+    if tip and t >= tip[0]:
+        k = min(1, (t - tip[0]) / .25); k = 1 - (1 - k) ** 3
+        w = d.textlength(tip[1], small) / 2 + 44
+        y = 330 - 40 * (1 - k)
+        layer = Image.new("RGBA", im.size); e = ImageDraw.Draw(layer)
+        e.rounded_rectangle((540 - w, y - 56, 540 + w, y + 56), 56, fill=(255, 255, 255, int(245 * k)))
+        e.text((540, y - 2), tip[1], font=small, anchor="mm", fill=(*INK, int(255 * k)))
+        im.paste(layer, (0, 0), layer)
+
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument("story"); a.add_argument("--voices", type=Path, required=True); a.add_argument("--frames", type=Path, required=True)
+    a.add_argument("--fps", type=int, default=12); a.add_argument("--out", type=Path, required=True)
+    a = a.parse_args()
+    s = importlib.import_module(a.story)
+    speech = Speech(a.voices, s.LINES)
+    lines = captions(speech, s)
+    font, small = ImageFont.truetype(FONT, 74), ImageFont.truetype(FONT, 50)
+    frames = sorted(a.frames.glob("*.png"))
+    if len(frames) < int(s.END * a.fps):
+        sys.exit(f"Only {len(frames)} of {int(s.END * a.fps)} pictures are ready.")
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        sound.mix(speech.voice(seconds=s.END), 24000, s.CUES, s.MOODS, s.PLACES, "fox", tmp, tmp / "mix.wav", silent=s.SILENT)
+        p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", str(a.fps), "-i", "-", "-i", str(tmp / "mix.wav"), "-c:v", "libx264", "-crf", "18", "-preset", "medium",
+                              "-pix_fmt", "yuv420p", "-r", "24", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", str(s.END), str(a.out)], stdin=subprocess.PIPE)
+        for i in range(int(s.END * a.fps)):
+            im = Image.open(frames[i]).convert("RGB").resize((1080, 1920), Image.LANCZOS)
+            draw(im, i / a.fps, lines, s.TIP, font, small)
+            p.stdin.write(im.tobytes())
+        p.stdin.close()
+        if p.wait():
+            sys.exit("ffmpeg could not write the video.")
+    print(json.dumps({"video": str(a.out), "seconds": s.END, "pictures": len(frames)}))
+
+
+if __name__ == "__main__":
+    main()

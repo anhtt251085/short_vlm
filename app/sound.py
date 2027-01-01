@@ -172,6 +172,12 @@ def cue(kind):
         return (sum(np.pad(band(noise(2600, 40 + i), 90, 900) * np.exp(-np.arange(2600) / 420), (int(i * .5 * SR), len(t)))[: len(t)] for i in range(2)) * .55).astype(np.float32)
     if kind == "coin":
         return (chime((95, 100), .06) * .55).astype(np.float32)
+    if kind == "tick":                                          # a pocket watch
+        return sum(np.pad(band(noise(900, 60 + i), (2600, 1900)[i], 7500) * np.exp(-np.arange(900) / 110), (int(i * .5 * SR), len(t)))[: len(t)] * (.42, .32)[i] for i in range(2)).astype(np.float32)
+    if kind == "freeze":                                        # everything runs down and stops
+        return (sweep(620, 48, .42) * np.exp(-t * 4.5) * .45 + band(noise(len(t), 10), 300, 3000) * np.exp(-t * 9) * .18 + chime((93,), 0) * .35).astype(np.float32)
+    if kind == "go":                                            # and starts again
+        return (sweep(70, 760, .30) * np.sin(np.pi * np.clip(t / .32, 0, 1)) * .34 + chime((81, 86), .06) * .4).astype(np.float32)
     if kind == "end":
         return (chime((69, 73, 76, 81), .06, "keys") * .8).astype(np.float32)
     return np.zeros(1, np.float32)
@@ -208,10 +214,10 @@ def finer(a, rate):
     return (np.fft.irfft(np.fft.rfft(a), n) * n / len(a)).astype(np.float32)
 
 
-def mix(voice, rate, cues, moods, places, style, folder: Path, out: Path):
+def mix(voice, rate, cues, moods, places, style, folder: Path, out: Path, silent=()):
     """Voice in front, music and effects behind it, at the loudness phones expect.
 
-    cues: [(time, kind)]; moods: see music; places: [(start, end, place, night)].
+    cues: [(time, kind)]; moods: see music; places: [(start, end, place, night)]; silent: [(start, end)] where the music stops.
     """
     import wave
     seconds = len(voice) / rate
@@ -243,6 +249,9 @@ def mix(voice, rate, cues, moods, places, style, folder: Path, out: Path):
     said = float(np.sqrt((v[np.abs(v) > .01] ** 2).mean())) if v.any() else 0
     under = .16 if not said else said * 10 ** (-17 / 20) / .16 * .16 / .16          # while speaking, music sits 17 dB below the voice
     gain = (1.0 if not said else under * 2.2) * (1 - speaking) + (under if said else 1.0) * speaking
+    for a, b in silent:
+        s = np.arange(n) / SR
+        gain = gain * (1 - np.clip((s - a) / .05, 0, 1) * np.clip((b - s) / .05, 0, 1))[:, None]
     fx = np.zeros((n, 2), np.float32)
     for a, b, place, night in places:
         add(fx, a, air(place, night, b - a), 1.6)

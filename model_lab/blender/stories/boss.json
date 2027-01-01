@@ -1,0 +1,25 @@
+{
+  "title": "Your boss is calling",
+  "lines": [
+    ["o1a", "otto", "Hey, Pip!"],
+    ["o1b", "otto", "It's your boss."],
+    ["p1a", "pip", "Boss?"],
+    ["p1b", "pip", "You sound... wet."],
+    ["o2a", "otto", "I'm in a meeting!"],
+    ["o2b", "otto", "Buy ten gift cards."],
+    ["o2c", "otto", "Right now!"],
+    ["o2d", "otto", "And tell nobody."],
+    ["p2a", "pip", "Ten gift cards!"],
+    ["p2b", "pip", "Yes, boss!"],
+    ["m1", "miso", "Stop.", [0.13, 0]],
+    ["m2a", "miso", "A big hurry."],
+    ["m2b", "miso", "A big secret.", [0, 0.235]],
+    ["m2c", "miso", "That is not your boss."],
+    ["m2d", "miso", "That is a trick.", [0, 0.235]],
+    ["m3a", "miso", "Hang up."],
+    ["m3b", "miso", "Then call the real number.", [0, 0.20]],
+    ["p3a", "pip", "I will call you back, boss."],
+    ["p3b", "pip", "On your real number."],
+    ["o3", "otto", "Oh, no."]
+  ]
+}

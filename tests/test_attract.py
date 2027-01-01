@@ -188,3 +188,25 @@ def test_clothes_wait_for_the_words_and_are_not_hidden():
     director.show_clothes(b)
     assert b.cast[0].outfit == "casual"
     assert [(q.visual.actors[0].wears, q.visual.actors[0].action) for q in b.beats] == [("", "think"), ("coat", "walk"), ("dress", "stand"), ("dress", "work")]
+
+
+def test_the_music_can_stop_and_start_again(tmp_path):
+    """While a character stops time there is no music, only the effects asked for."""
+    import wave
+
+    def level(silent):
+        out = tmp_path / f"{len(silent)}.wav"
+        sound.mix(np.zeros(24000 * 9, np.float32), 24000, [(5, "tick")], [(0, 1)], [], "fox", tmp_path, out, silent=silent)
+        with wave.open(str(out)) as w:
+            a = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(float).reshape(-1, w.getnchannels())[:, 0] / 32768
+        part = lambda s, e: float(np.sqrt((a[int(s * sound.SR):int(e * sound.SR)] ** 2).mean()))  # noqa: E731
+        return part(1, 3), part(3.5, 4.8), part(6.5, 8.5)
+    before, during, after = level([(3, 6)])
+    assert during < before / 100 and after > before / 4
+    assert level([])[1] > before / 4
+
+
+@pytest.mark.parametrize("kind", ["tick", "freeze", "go"])
+def test_the_clock_sounds_are_heard_and_not_too_loud(kind):
+    a = sound.cue(kind)
+    assert .05 < np.abs(a).max() <= 1.0 and np.abs(a[-200:]).max() < .05

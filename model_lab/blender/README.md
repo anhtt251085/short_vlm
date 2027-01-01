@@ -25,6 +25,9 @@ python render_fox.py render --blend out/fox.blend --out out --poses idle happy -
 | `kit.py` | Building blocks for sets and objects: boxes, turned shapes, tubes, cloth, text |
 | `scene.py` | A test of real 3D shots: the character inside a room, with its light, a moving camera, and acting keys |
 | `trio.py` | The worldwide cast: Pip the penguin, Otto the octopus (with costumes), and Miso the cat; three looks each |
+| `rig.py` | Turns that cast into reusable actors with a skeleton and face controls, and moves them |
+| `stage.py`, `story_boss.py` | What every story with that cast shares (timing, English lip-sync, two sets, shots), and the first story |
+| `voices.py`, `cut.py` | English voices for a story; joining pictures, sound, and captions into a video |
 | `talk.py` | Talking: 8 mouth shapes that blend, eyelids, lip-sync, head and hand movement |
 
 ## Talking
@@ -74,3 +77,40 @@ Each person is a set of parts (head, eyes, brows, mouths, one torso per outfit, 
 - Lip-sync works in rendered clips only. The mouth is re-sculpted by code for each frame, so the saved `.blend` and the GLB hold one mouth.
 - The torso and tail are each one rigid piece, and the paws have no finger bones.
 - The GLB holds the idle face and paws only.
+
+## The worldwide cast, ready to reuse
+`assets/actors/pip.blend`, `otto.blend`, and `miso.blend` each hold one finished character with skin, fur, skeleton, and face controls.
+
+- **In Blender:** File, Append, choose the file, Collection, then the character's name. Select the skeleton: the face sliders (`open`, `blink`, `worry`, and so on) are under Object Properties, Custom Properties.
+- **In a script:**
+
+```python
+otto = rig.Actor.load("assets/actors/otto.blend")
+otto.wear("boss")                                      # or "courier", "banker", None
+otto.face(open=.6, smile=.8, blink=0, gaze_x=-15)      # mouth, eyes, brows
+otto.turn("head", nod=5, tilt=-4, yaw=10)
+otto.reach("arm1", rig.WAVE)                           # lay a tentacle, wing, leg, or tail along a path
+```
+
+To change a look, edit `trio.py` and rebuild. Each character takes under a minute:
+
+```bash
+python rig.py build --who otto --out ../../assets/actors
+```
+
+## A story, from text to video
+1. Write the lines in `stories/<name>.json` and speak them with `voices.py` (separate Python 3.12, see the top of that file).
+2. Write `story_<name>.py`: when each line starts, the shots, and how each character moves. Copy `story_boss.py`; the shared parts are in `stage.py`.
+3. Check single pictures first, then render. Finished pictures are kept, so a stopped render continues where it was.
+
+```bash
+python story_boss.py still --voices out/boss/voices --out out/boss --at 1 5.5 16
+```
+```bash
+python story_boss.py clip --voices out/boss/voices --out out/boss --size 720 1280 --samples 8
+```
+```bash
+python cut.py story_boss --voices out/boss/voices --frames out/boss/frames --out out/boss/boss.mp4
+```
+
+Every movement is written by hand for now. The app does not make these 3D stories from a brief yet.
