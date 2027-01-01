@@ -14,7 +14,7 @@ from mathutils import Vector
 from stage import pop
 
 PAUSES = {"a1": .30, "a2": .32, "b1": .40, "c1": .35, "d1": .50, "e1": 1.35, "e2": .45, "e3": .40, "f1": .55, "g1": .85, "h1": .45, "i1": 2.55}
-OTTO, PIP, MISO, TOWER = (.58, -.12, -14), (-.56, -.06, 16), (.06, .55, .372, 0), (1.06, -.34)
+OTTO, PIP, MISO, TOWER = (.58, -.12, -14), (-.56, -.06, 16), (.06, .55, .372, 0), (1.13, -.34)
 CUT = {}
 
 
@@ -22,23 +22,23 @@ def script(S, E):
     CUT.update(FEE=S("a2", -.16), PIP=S("b1", -.24), BACK=S("c1", -.22), WHERE=S("d1", -.30), FREEZE=E("d1", .45), STOP=S("e1", -.30), NAME=S("e2", -.28), BILL=S("e3", -.24), REAL=S("f1", -.34), GO=E("f1", .30), THANKS=S("g1", -.38), LOVE=S("h1", -.26), DOWN=E("h1", .18), DUCK=S("i1", -.40))
     c = CUT
     c.update(OPEN1=c["DOWN"] + .32, OPEN2=c["DOWN"] + .80, OPEN3=c["DOWN"] + 1.28)
-    G, END = type("G", (), c), E("i1", 2.0)
+    G, END = type("G", (), c), E("i1", 2.2)
     return dict(
         end=END, wear={"courier": ("cap",)}, cast={"door": ("pip", "otto", "miso")}, freeze=[(G.FREEZE, G.GO)], watch=True,
         shots=[
             (0, ("door", (.40, -3.05, .84), (.46, -2.62, .86), (.44, 0, .73), (.52, 0, .75), 50, 2.4)),             # the box cannot wait
-            (G.FEE, ("door", (.56, -2.45, .92), (.62, -3.00, .74), (.60, 0, .74), (.66, 0, .58), 46, 2.8)),          # a tiny fee, and how long it is
+            (G.FEE, ("door", (.61, -2.50, .92), (.66, -3.00, .74), (.64, 0, .74), (.68, 0, .58), 46, 2.8)),          # a tiny fee, and how long it is
             (G.PIP, ("door", (-.36, -2.20, .90), (-.38, -2.02, .90), (-.54, 0, .82), (-.54, 0, .83), 50, 2.4)),
-            (G.BACK, ("door", (.26, -2.10, .74), (.30, -1.80, .78), (.56, 0, .78), (.56, 0, .80), 46, 2.4)),
+            (G.BACK, ("door", (.26, -2.25, .74), (.30, -1.95, .78), (.53, 0, .77), (.50, 0, .79), 46, 2.4)),
             (G.WHERE, ("door", (.03, -4.10, .80), (.03, -3.95, .80), (.03, 0, .74), (.03, 0, .74), 42, 5.0)),        # nobody knows
             (G.STOP, ("door", (.01, -1.22, 1.04), (.03, -1.02, 1.04), (.05, .4, .99), (.05, .4, 1.00), 50, 2.2)),
             (G.NAME, ("door", (.30, -1.85, .46), (.30, -1.42, .38), (.50, -.60, .32), (.43, -.62, .265), 50, 2.6)),   # clue one
             (G.BILL, ("door", (.80, -2.20, .78), (.84, -2.15, .36), (.92, -.6, .72), (.96, -.6, .24), 46, 2.6)),    # clue two
             (G.REAL, ("door", (.03, -1.16, 1.04), (.04, -.98, 1.04), (.05, .4, .99), (.05, .4, 1.00), 50, 2.2)),
             (G.GO, ("door", (-.44, -2.60, .90), (-.46, -2.38, .92), (-.60, 0, .88), (-.60, 0, .89), 50, 2.4)),
-            (G.LOVE, ("door", (.40, -2.20, .76), (.42, -1.95, .80), (.57, 0, .74), (.57, 0, .76), 50, 2.4)),
-            (G.DOWN, ("door", (.80, -3.05, .74), (.82, -2.75, .76), (.82, 0, .58), (.82, 0, .62), 46, 3.4)),         # a box in a box in a box
-            (G.DUCK, ("door", (.72, -3.0, .80), (.73, -2.85, .82), (.72, 0, .66), (.73, 0, .68), 50, 3.4)),
+            (G.LOVE, ("door", (.40, -2.45, .76), (.42, -2.20, .80), (.55, 0, .72), (.51, 0, .74), 50, 2.4)),
+            (G.DOWN, ("door", (.74, -3.15, .74), (.75, -2.90, .76), (.76, 0, .58), (.76, 0, .62), 46, 3.4)),         # a box in a box in a box
+            (G.DUCK, ("door", (1.62, -2.75, .74), (1.56, -2.58, .76), (.70, -.2, .62), (.70, -.2, .64), 50, 3.4)),
         ],
         otto=[
             (0, dict(mood="panic", to="us", front="box", side="box", phone=0, at=OTTO, nod=-4, shake=.9, hop=True)), (S("a1", .55), dict(mood="bossy", tilt=-6, nod=4, to=(-16, -12, 0))), (E("a1"), dict(to=(-8, -4, -12), mood="shock", tilt=5)),
@@ -46,8 +46,8 @@ def script(S, E):
             (G.PIP, dict(mood="sweet", to="left")), (G.BACK, dict(mood="panic", to=(-22, -18, 0), nod=6, tilt=6, back=1)), (S("c1", .7), dict(mood="bossy", nod=-4, tilt=-5, shake=.5)), (E("c1"), dict(mood="greedy", nod=5)),
             (G.WHERE, dict(mood="greedy", back=0, to=(-20, -16, 0), tilt=4, nod=2)), (E("d1", .05), dict(mood="think", to=(6, 10, 12), nod=-5, tilt=-8)),
             (G.GO, dict(mood="greedy", to="left", tilt=0)), (G.LOVE, dict(mood="shock", to="left", front="hug", nod=-3, tilt=-4)), (S("h1"), dict(mood="sad", to=(-14, -10, 2), nod=5, tilt=9)), (S("h1", .7), dict(tilt=-7, mood="plead")), (E("h1"), dict(nod=10, tilt=6)),
-            (G.DOWN, dict(mood="shock", to=(20, 18, -14), front="chin", side="floor", nod=10, tilt=5, back=0)), (G.OPEN1, dict(nod=4, hop=True)), (G.OPEN2, dict(nod=0, to=(20, 18, -8), tilt=8)), (G.OPEN3, dict(nod=-4, to=(20, 18, 0), mood="panic", hop=True)),
-            (G.DUCK, dict(mood="sad", to=(26, 20, 0), nod=2, tilt=6)), (S("i1", .2), dict(tilt=-5, nod=6)), (E("i1", .55), dict(mood="sulk", to="us", nod=3, tilt=0)), (E("i1", 1.15), dict(mood="sad", to="down", nod=15)),
+            (G.DOWN, dict(mood="shock", at=(.43, -.12, -14), to=(20, 18, -14), front="chin", side="floor", nod=10, tilt=5, back=0)), (G.OPEN1, dict(nod=4, hop=True)), (G.OPEN2, dict(nod=0, to=(20, 18, -8), tilt=8)), (G.OPEN3, dict(nod=-4, to=(20, 18, 0), mood="panic", hop=True)),
+            (G.DUCK, dict(mood="sad", to=(26, 20, 0), nod=2, tilt=6)), (S("i1", .2), dict(tilt=-5, nod=6)), (E("i1", .55), dict(mood="sulk", to=(32, 8, 0), nod=3, tilt=0)), (E("i1", 1.15), dict(mood="sad", to=(26, 8, -14), nod=12)),
         ],
         pip=[
             (0, dict(at=PIP, R="down", L="chest", phone=0, mood="unsure", to="right")), (G.PIP, dict(mood="shock", to=(26, 16, -6), nod=3, L="chest", tilt=-4)), (S("b1", .05), dict(mood="unsure", to=(18, 14, 0), tilt=6, L="talk")), (E("b1"), dict(mood="worried", tilt=-4, nod=4)),
@@ -60,7 +60,7 @@ def script(S, E):
             (S("e1", -.05), dict(mood="calm", tilt=5)), (E("e1", .05), dict(mood="dry", to=(18, 14, -8), tilt=-4)), (G.REAL, dict(mood="calm", to=(-16, -8, 0), tilt=-4)), (S("f1", .3), dict(mood="kind", to="us", tilt=5, nod=4)), (E("f1", -.05), dict(nod=0, tilt=-3)),
             (G.GO, dict(mood="dry", to="pip")),
         ],
-        tips=[(.15, E("a1", .1), "Your parcel needs you. NOW!"), (S("e2", -.1), E("e2", .15), "Clue 1: no name"), (S("e3", -.05), E("e3", .2), "Clue 2: a surprise fee"), (E("i1", .45), END, "Not expecting it? Don't pay. Check the real app.")],
+        tips=[(.15, E("a1", .1), "Your parcel needs you. NOW!"), (S("e2", -.1), E("e2", .15), "Clue 1: no name"), (S("e3", -.05), E("e3", .2), "Clue 2: a surprise fee"), (E("i1", .45), END, "Not expected? Check the real app.")],
         cues=[(0, "whine"), (.10, "shock"), (G.FEE + .05, "pop"), (G.FEE + .75, "coin"), (G.PIP, "cut"), (G.BACK, "whine"), (S("c1", -.05), "tap"), (G.WHERE, "cut"), (G.FREEZE, "freeze"), (G.NAME, "tick"), (G.BILL, "tick"), (G.REAL, "tick"), (G.GO, "go"), (G.THANKS + .2, "pop"), (G.LOVE, "sad"),
               (G.OPEN1, "boing"), (G.OPEN2, "boing"), (G.OPEN3, "boing"), (G.OPEN3 + .42, "squeak"), (G.DUCK, "cut"), (E("i1", .20), "squeak"), (E("i1", .75), "big")],
         moods=[(0, 0), (G.PIP, 2), (G.BACK, 0), (G.WHERE, 2), (G.FREEZE, 1), (G.GO, 2), (G.LOVE, 1)],
@@ -73,7 +73,7 @@ def things():
         th = {}
         for i, (w, c) in enumerate(((.34, "#D2A06A"), (.235, "#E0B27C"), (.155, "#C98F58"))):
             th[f"box{i}"], th[f"lid{i}"] = bits.crate(w, c, label=i == 0)
-        glow = stage.light((DOOR + .5, -1.5, 1.5), 0, "#FFC890", .30, aim=(DOOR + .06, .5, .9))
+        glow = stage.light((DOOR + .5, -1.5, 1.5), 0, "#FFB060", .30, aim=(DOOR + .06, .5, .9))
         return th | dict(glow=glow, bill=bits.Ribbon(.15), duck=bits.duck(), app=bits.basket())
     return {"door": door}
 
@@ -82,7 +82,7 @@ def act(t, c, show):
     th, G = show.th, type("G", (), CUT)
     x, pip = show.x["otto"], show.x["pip"]
     # stopped time is blue all over, and only Miso stays warm
-    k = min(1, max(0, (t - G.FREEZE) / .14)) * (t < G.GO)
+    k = min(1, max(0, (t - G.FREEZE) / .14)) * min(1, max(0, (G.GO + .16 - t) / .16))
     v = bpy.context.scene.view_settings
     v.use_white_balance, v.white_balance_temperature, v.white_balance_tint = k > 0, 6500 - 3200 * k, 10
     th["glow"].data.energy = 30 * k
