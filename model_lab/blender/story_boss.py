@@ -23,7 +23,7 @@ LINES = {"o1a": .12, "o1b": 1.03, "p1a": 2.35, "p1b": 3.15, "o2a": 4.75, "o2b": 
 STOP, GO, END = 14.0, 21.85, 32.4                                          # Miso stops time, and lets it go
 TIP = (30.9, "Big hurry + big secret = a trick")
 CUES = [(0, "open"), (2.20, "cut"), (4.55, "cut"), (6.35, "pop"), (8.95, "cut"), (10.65, "cut"), (11.0, "joy"), (12.18, "pop"), (12.95, "step"), (13.15, "coin"), (13.35, "coin"), (13.5, "step"), (13.6, "coin"),
-        (STOP, "freeze"), *[(t, "tick") for t in (15.0, 16, 17, 18, 19, 20, 21)], (GO, "go"), (25.35, "cut"), (28.45, "cut"), (28.72, "pop"), (29.30, "sad"), (30.9, "big")]
+        (STOP, "freeze"), *[(t, "tick") for t in (15.0, 16, 17, 18, 19, 20, 21)], (GO, "go"), (22.05, "coin"), (22.4, "coin"), (25.35, "cut"), (28.45, "cut"), (28.72, "pop"), (29.30, "sad"), (30.9, "big")]
 MOODS = [(0, 1), (4.55, 0), (10.65, 2), (21.85, 1), (28.45, 2)]            # 0 trouble, 1 calm, 2 bright
 SILENT = [(STOP, GO)]                                                      # no music while time stands still
 PLACES = [(0, 2.2, "office", False), (21.9, 28.4, "office", False)]
@@ -158,14 +158,20 @@ def pip(x, t, sp, things):
     right = k(k(down[-1], back[-1], go), ear, call)
     p = x.reach("wing.R", right, under=(1, 0, 0))
     hold(things["pip_phone"], x, p[-1] * .6 + p[-2] * .4 + np.array((.022, -.035 - .035 * call, .035 + .03 * call)), (key([(12.9, 0), (13.2, -50), (21.9, -50), (25, 0)], now), 10 * call, 125 * call + 20))
-    # coins jump out of the bag and hang in the air
+    # coins jump out of the bag, hang in the stopped time, then finish their fall
+    clock = t if t < STOP else STOP if t < GO else STOP + t - GO
+    still = (t - STOP) * (STOP < t < GO) + (GO - STOP) * (t >= GO)
     for i, c in enumerate(things["coins"]):
         r = np.random.default_rng(i + 3)
-        t0 = 13.12 + i * .07
-        q = min(now - t0, 1.2) if now > t0 and now < 25.35 else -1
-        c.location = (.02 + r.uniform(-.06, .10) - .46 * .35 + (.35 + r.uniform(-.25, .55)) * q, -.42 - r.uniform(0, .25) * q - .05 * (i % 3), .42 + r.uniform(1.5, 2.5) * q - 2.3 * q * q) if q > 0 else (0, 0, -3)
-        c.rotation_euler = (q * 7 + i + .10 * (t - STOP) * (STOP < t < GO), q * 4 + i * 2, i * 1.3 + .25 * (t - STOP) * (STOP < t < GO))
-
+        q = clock - (13.12 + i * .07)
+        if q <= 0 or t >= 25.35:
+            c.location = (0, 0, -3)
+            continue
+        side, drift, away, up = r.uniform(-.06, .10), r.uniform(-.25, .55), r.uniform(0, .25), r.uniform(1.5, 2.5)
+        land = (up + math.sqrt(up ** 2 + 4 * 2.3 * .385)) / 4.6                # when it reaches the floor
+        f = min(q, land)
+        c.location = (-.141 + side + (.35 + drift) * f, -.42 - away * f - .05 * (i % 3), .42 + up * f - 2.3 * f * f)
+        c.rotation_euler = (f * 7 + i + .10 * still, f * 4 + i * 2, i * 1.3 + .25 * still) if q < land else (math.pi / 2, 0, i)
 
 def miso(x, t, sp, things):
     K = MISO
