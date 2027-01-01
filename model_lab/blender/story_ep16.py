@@ -12,6 +12,18 @@ from stage import DEN, pop
 PAUSES = {"a1": .95, "a2": .28, "b1": .42, "c1": .30, "d1": .40, "d2": .42, "e1": .45, "f1": .55, "f2": .28, "g1": .75, "g2": .30, "h1": .40, "i1": .50, "j1": .85, "j2": .55}
 SMALL = .62                                                                # the padlock's size next to Pip
 CUT = {}
+MOVES = ("pip_phone",)                                                     # Pip drops it; `fallen` moves it then
+HAND, RUG = Vector((-.335, -.40, .52)), Vector((-.06, -.44, .016))         # where the phone is let go, and where it stays
+
+
+def fallen(t):
+    """The phone t seconds after Pip let go: place and turn. It tumbles, hops once, and lies with its light up."""
+    fall = .32
+    if t < fall:
+        k = t / fall
+        return Vector((HAND.x + (RUG.x - HAND.x) * k * .8, HAND.y + (RUG.y - HAND.y) * k * .8, HAND.z + (RUG.z - HAND.z) * k * k)), (-90 * k, 170 * (1 - k) ** 2, 30 * k)
+    k = min(1, (t - fall) / .22)
+    return Vector((HAND.x + (RUG.x - HAND.x) * (.8 + .2 * k), HAND.y + (RUG.y - HAND.y) * (.8 + .2 * k), RUG.z + .07 * math.sin(math.pi * k))), (-90 + 14 * math.sin(math.pi * k), 0, 30)
 
 
 def script(S, E):
@@ -26,19 +38,19 @@ def script(S, E):
             (G.BANK, ("den", (-.02, -2.70, .96), (-.03, -2.45, .96), (-.09, 0, .86), (-.09, 0, .87), 50, 2.2)),           # your bank, apparently
             (G.ASK, ("home", (-.19, -2.22, .84), (-.18, -2.08, .85), (-.17, 0, .83), (-.16, 0, .84), 50, 2.4)),
             (G.GREED, ("den", (.20, -1.90, .78), (.16, -1.55, .80), (.02, 0, .84), (.02, 0, .85), 46, 2.0)),
-            (G.READ, ("home", (-.14, -2.55, .88), (.02, -2.25, .88), (-.13, 0, .80), (.06, 0, .80), 50, 2.8)),      # the jump
+            (G.READ, ("home", (-.14, -2.55, .88), (-.04, -2.25, .88), (-.13, 0, .80), (-.02, 0, .80), 50, 2.8)),      # the jump
             (G.WHAT, ("den", (-.04, -2.60, .92), (-.04, -2.42, .92), (-.10, 0, .86), (-.10, 0, .86), 50, 2.0)),
             (G.KEY, ("home", (.34, -3.15, .98), (.36, -2.90, .98), (.30, .1, .80), (.32, .1, .82), 42, 4.5)),
             (G.NEVER, ("home", (.56, -1.50, .98), (.58, -1.32, .98), (.72, .2, .93), (.72, .2, .94), 50, 2.4)),
-            (G.SLY, ("home", (.02, -2.50, .86), (.04, -2.28, .88), (.03, 0, .80), (.04, 0, .82), 50, 2.8)),            # thinking, at last
+            (G.SLY, ("home", (.24, -2.50, .86), (.20, -2.28, .88), (-.07, 0, .80), (-.07, 0, .82), 50, 2.8)),            # thinking, at last
             (G.BEG, ("den", (.05, -2.30, 1.36), (.04, -2.05, 1.32), (.00, 0, .76), (.00, 0, .76), 46, 2.4)),
-            (G.NO, ("home", (.00, -2.30, .52), (.02, -2.08, .56), (.04, 0, .80), (.05, 0, .82), 46, 3.0)),
+            (G.NO, ("home", (.34, -2.34, .52), (.30, -2.16, .56), (.00, 0, .80), (.00, 0, .82), 46, 3.0)),
             (G.OUT, ("den", (.04, -2.75, 1.00), (.03, -2.50, 1.02), (.00, 0, .92), (.00, 0, .98), 46, 3.0)),          # and who sits up there?
         ],
         pip=[
             (0, dict(at=(.10, -.05, 0), R="aside", L="down", mood="happy", to="us")), (.10, dict(mood="shock", to="screen", nod=8, hop=True, L="up")), (.62, dict(mood="happy", to=(-16, -14, -2), nod=2, tilt=-6, L="talk")), (S("a1", .5), dict(tilt=5)),
             (G.ASK, dict(mood="happy", to=(-18, -16, 0), tilt=-8, nod=4, L="down")), (S("b1", .5), dict(to=(-10, -14, -4), tilt=4)), (E("b1"), dict(tilt=-3)),
-            (G.READ, dict(mood="joy", to="us", tilt=5, L="talk")), (S("d1", .55), dict(to=(-18, -15, 0), nod=3, tilt=-5, mood="calm")), (G.BITE - .06, dict(mood="shock", nod=-6, to=(-4, -4, 0))), (G.BITE + .24, dict(mood="scared", to=(0, 0, -14), L="up", R="up", nod=3, hop=True, shake=1.1, phone=0)),
+            (G.READ, dict(mood="joy", to="us", tilt=5, L="talk")), (S("d1", .55), dict(to=(-18, -15, 0), nod=3, tilt=-5, mood="calm")), (G.BITE - .06, dict(mood="shock", nod=-6, to=(-4, -4, 0))), (G.BITE + .24, dict(mood="scared", to=(0, 0, -14), L="up", R="up", nod=3, hop=True, shake=1.1)), (G.BITE + .241, dict(phone=0, snap=True)),
             (S("d2", .5), dict(tilt=11, hop=True)), (S("d2", .95), dict(tilt=-11)),
             (G.KEY, dict(mood="sad", to=(26, 16, 2), tilt=-4, nod=4, L="down", R="down", at=(-.14, .05, 14), phone=0)),
             (G.SLY, dict(mood="calm", to=(8, 6, -6), tilt=0, nod=0, at=(-.20, -.05, 0), L="aside", R="low", phone=1)), (S("g1"), dict(mood="doubt", to="us", tilt=6)), (E("g1", .05), dict(mood="sly", tilt=-7, nod=3)), (S("g2", .8), dict(mood="sly", tilt=4, nod=6)),
@@ -92,6 +104,10 @@ def act(t, c, show):
     beak = bits.on(x, "head", (0, -.350, .525))
     hand = x.arm.matrix_basis @ Vector(x.tip["L"][-1]) + Vector((.035, -.045, .030))
     sway = .012 * math.sin(t * 3)
+    if G.BITE + .241 <= t < G.SLY:
+        at, turn = fallen(t - G.BITE - .241)
+        bits.put(th["pip_phone"], at, turn, 1.2)
+        th["shine"].location = at + Vector((0, -.05, .12))
     if t < G.BITE:
         k = pop(t, .55, .30)
         alarm = pop(t, G.ASK, .2)
@@ -105,7 +121,7 @@ def act(t, c, show):
         at = Vector(head).lerp(beak, k) + Vector((0, -.10 * math.sin(math.pi * k), .22 * math.sin(math.pi * k)))
         bits.put(lock, at, (0, 200 * (1 - k) * k + 5 * math.sin(t * 21) * (k >= 1) * (t < G.WHAT), 0), SMALL * (1 + .12 * k))
         bits.lock_face(lp, (0, .6), .8, 1 - k, .25, 1 - k, t)
-        bits.put(card, head + Vector((sway, .05, .33)), (0, 4 * math.sin(t * 2), 8), .95) if t < G.BITE + .24 else bits.away(card)
+        bits.put(card, head + Vector((sway, .05, .33)), (0, 4 * math.sin(t * 2), 8), .95 * max(.01, 1 - max(0, t - G.BITE - .10) / .24)) if t < G.BITE + .34 else bits.away(card)
     else:
         k = min(1, (t - G.OFF) / .34)
         up = abs(math.sin((t - G.NO) * 9)) * .05 * (S_ := t > G.NO)
