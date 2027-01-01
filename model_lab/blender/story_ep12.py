@@ -52,7 +52,7 @@ def script(S, E):
         # you're not for sale
         (G.KEEP, dict(pose="low", glow=.25)), (S("h1", .05), dict(pose="lookup", glow=.5)), (W("h1", .45), dict(pose="right", glow=1.0)), (W("h1", .72), dict(pose="tall", glow=1.6)), (E("h1", .02), dict(pose="proud", glow=2.3)),
         # and straight into his face
-        (G.SNEAK, dict(pose="proud", glow=1.3, beam=0)), (G.SWING, dict(pose="shine", glow=2.6, beam=1, speed=1.3)), (G.PULL + .80, dict(pose="nose", speed=.7)),
+        (G.SNEAK, dict(pose="proud", glow=1.3, beam=0)), (G.SWING, dict(pose="shine", glow=2.6, beam=1, speed=1.3)), (G.PULL + .32, dict(glow=1.3, beam=.22)), (G.PULL + .80, dict(pose="nose", speed=.7)),      # the beam softens, or the black beret looks grey
     ]
     LAMP.sort(key=lambda b: b[0])
     NODS[:] = [(W("d1", .80), 1), (E("d1", .12), .9), (W("f1", .74), 1.1), (W("f1", .96), .9), (E("g1", -.1), .8), (W("g2", .80), .8), (E("i1", .05), .5)]
@@ -65,9 +65,9 @@ def script(S, E):
             (G.WHO, ("home", (-.32, -3.18, .84), (-.32, -3.03, .84), (-.33, 0, .81), (-.33, 0, .82), 42, 3.0)),
             (G.PAY, ("home", (-1.72, -2.90, .90), (-1.70, -2.75, .92), (-1.67, 0, .82), (-1.67, 0, .83), 42, 2.6)),           # the price of a lamp
             (G.SEND, ("home", (-.95, -2.28, .78), (-1.00, -2.03, .80), (-1.34, 0, .84), (-1.36, 0, .86), 46, 2.4)),
-            (G.SUM, ("home", (-.14, -3.15, .66), (-.20, -3.02, .68), (-.31, 0, .82), (-.32, 0, .83), 42, 2.8)),
+            (G.SUM, ("home", (-.18, -3.38, .66), (-.24, -3.25, .68), (-.35, 0, .80), (-.36, 0, .81), 42, 2.8)),
             (G.NO, ("home", (-1.48, -2.15, .92), (-1.46, -1.90, .92), (-1.43, 0, .84), (-1.43, 0, .84), 44, 2.2)),
-            (G.WHY, ("home", (-.78, -2.90, .56), (-.66, -2.76, .60), (-.28, 0, .84), (-.27, 0, .85), 42, 2.8)),
+            (G.WHY, ("home", (-.84, -3.22, .58), (-.72, -3.08, .62), (-.36, 0, .82), (-.35, 0, .83), 42, 2.8)),
             (G.HUSH, ("home", (-1.54, -3.25, .92), (-1.54, -3.18, .92), (-1.54, 0, .80), (-1.54, 0, .78), 42, 2.8)),           # no answer
             (G.ROLL, ("home", (-.95, -3.05, .80), (.78, -2.95, .90), (-.98, 0, .62), (.80, 0, .74), 42, 4.5)),            # the coin leaves him
             (G.FAKE, ("home", (.90, -2.00, 1.00), (.90, -1.84, 1.00), (.905, .25, .92), (.905, .25, .92), 46, 2.8)),
@@ -78,11 +78,11 @@ def script(S, E):
         otto=[
             (0, dict(mood="plead", to=(26, 20, 6), front="give", side="floor", phone=0, at=OTTO, tilt=10, nod=2)), (.5, dict(mood="greedy", tilt=-4, nod=6)), (S("a1", -.04), dict(mood="greedy", to="us", side="up", nod=-8, tilt=-6, hop=True)), (S("a1", .55), dict(nod=3, tilt=6)),
             (W("a1", .55), dict(mood="sweet", to=(28, 20, 4), tilt=12, nod=3)), (E("a1"), dict(tilt=6, nod=7)),
-            (G.WHO, dict(front="floor", side="floor", at=(-1.75, -.05, 8))),
+            (G.WHO, dict(front="floor", side="floor", at=(-2.05, -.05, 8))),
             (G.PAY, dict(at=OTTO, mood="sweet", to=(-18, -18, 6), front="floor", side="give", tilt=-6, nod=0)), (S("c1", -.03), dict(mood="shock", to="us", front="chin", nod=-7, tilt=4, hop=True)), (W("c1", .40), dict(mood="sad", tilt=-9, nod=5, to=(-16, -16, 4))), (W("c1", .72), dict(mood="plead", to="us", tilt=7, nod=-2)),
             (G.SEND, dict(mood="sneaky", front="give", to=(20, 12, 0), tilt=-7, nod=5, at=(-1.43, -.05, 16))), (W("c2", .45), dict(mood="greedy", tilt=6, nod=-3)), (E("c2"), dict(mood="sneaky", nod=6)),
-            (G.SUM, dict(at=(-1.75, -.05, 8), front="floor")), (G.NO, dict(at=OTTO, mood="panic", to="us", front="up", side="give", back=1, nod=-8, tilt=-6, shake=1.5, hop=True)), (W("e1", .34), dict(tilt=8, nod=2, hop=True)), (W("e1", .62), dict(mood="plead", tilt=-6, nod=-4, front="hug")), (E("e1"), dict(mood="panic", nod=5)),
-            (G.WHY, dict(at=(-1.75, -.05, 8), front="floor", back=0)), (G.HUSH, dict(at=OTTO, mood="shock", to=(14, 16, 0), front="floor", side="give", back=0, nod=-2, tilt=0)), (G.HUSH + .34, dict(mood="think", to=(-4, -24, 8), tilt=5)), (G.HUSH + .62, dict(mood="sulk", to=(8, 22, 6), tilt=-4, nod=4)), (G.SLIP + .05, dict(mood="panic", to=(-20, -18, -12), side="up", nod=6, hop=True)),
+            (G.SUM, dict(at=(-2.05, -.05, 8), front="floor")), (G.NO, dict(at=OTTO, mood="panic", to="us", front="up", side="give", back=1, nod=-8, tilt=-6, shake=1.5, hop=True)), (W("e1", .34), dict(tilt=8, nod=2, hop=True)), (W("e1", .62), dict(mood="plead", tilt=-6, nod=-4, front="hug")), (E("e1"), dict(mood="panic", nod=5)),
+            (G.WHY, dict(at=(-2.05, -.05, 8), front="floor", back=0)), (G.HUSH, dict(at=OTTO, mood="shock", to=(14, 16, 0), front="floor", side="give", back=0, nod=-2, tilt=0)), (G.HUSH + .34, dict(mood="think", to=(-4, -24, 8), tilt=5)), (G.HUSH + .62, dict(mood="sulk", to=(8, 22, 6), tilt=-4, nod=4)), (G.SLIP + .05, dict(mood="panic", to=(-20, -18, -12), side="up", nod=6, hop=True)),
             (G.ROLL, dict(mood="panic", to=(24, 20, -8), front="give")),
             (G.KEEP, dict(front="floor", at=(-1.58, -.05, 12), snap=True)), (W("h1", .55), dict(front="give", speed=.5)),                          # one arm is already on its way
             (G.SNEAK, dict(mood="sneaky", to=(20, 18, 8), front="give", side="floor", tilt=12, nod=8, at=(-1.55, -.05, 12), back=0)), (G.SWING + .10, dict(mood="shock", nod=-8, tilt=-8, hop=True, to=(10, 8, 4), front="up")), (G.SWING + .42, dict(mood="sulk", nod=3, tilt=-5, to=(4, 0, -8))),
@@ -99,7 +99,7 @@ def script(S, E):
             (G.SNEAK, dict(at=(.7, .3, 0))),
         ],
         miso=[
-            (0, dict(mood="calm", to="pip", at=SEAT)), (G.ROLL, dict(mood="bored", to=(-34, -12, -12), nod=8)), (G.ROLL + .70, dict(mood="dry", to=(-10, -4, -6), nod=3)), (G.CATCH, dict(to=(20, 12, 0), nod=0)),
+            (0, dict(mood="calm", to="pip", at=(1.6, *SEAT[1:]))), (G.ROLL, dict(at=SEAT, mood="bored", to=(-34, -12, -12), nod=8)), (G.ROLL + .70, dict(mood="dry", to=(-10, -4, -6), nod=3)), (G.CATCH, dict(to=(20, 12, 0), nod=0)),
             (G.FAKE, dict(mood="dry", to=(22, 14, 0), tilt=4)), (W("g1", .30), dict(tilt=-3, to=(14, 10, 2))), (G.TURN, dict(to="us", mood="calm", tilt=5, nod=4)),
             (G.REAL, dict(mood="calm", to="pip", tilt=-4, nod=2)), (W("g2", .45), dict(mood="kind", tilt=4)), (E("g2", -.1), dict(mood="dry", to="us", nod=4)),
         ],
@@ -123,7 +123,7 @@ def critic(root, body):
     put(lathe((-.050, .010, .016), [(.215, -.020), (.262, -.030), (.312, -.014), (.332, .022), (.315, .066), (.25, .112), (.14, .150), (.01, .165)], ink, "fabric", rot=(-9, -13, 0), n=72), b)
     put(tube([(-.085, .035, .165), (-.092, .035, .205), (-.080, .035, .232)], .013, ink, "leather"), b)
     h = empty("hood", (0, 0, 0), root); h["bone"] = "head"                  # the same beret, pulled down over the eyes: see `hood`
-    for o in (shell(ink, 0, paint(ink, "fabric"), 32), tube([(0, 0, i * .01) for i in range(90)], .017, "#3A3650", "fabric", closed=True)):
+    for o in (shell(ink, 0, paint("#100F19", "matt"), 32), tube([(0, 0, i * .01) for i in range(90)], .017, "#2A2740", "matt", closed=True)):
         put(o, h)
     put(tube(ring_path(wardrobe.HEAD, (0, .16), .522, off=.026), .042, wool, "fabric", closed=True), root)
     put(tube(ring_path(wardrobe.HEAD, (.12, .10), .470, off=.030), .040, wool, "fabric", closed=True), root, "body")

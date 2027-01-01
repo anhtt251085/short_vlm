@@ -9,7 +9,7 @@ Everything below runs in `model_lab/blender`. `W` is a work folder outside the r
 | 1. Set up | `bash setup.sh ~/episodes`, then `draw=~/episodes/draw/bin/python`, `speak=~/episodes/speak/bin/python` | a few minutes |
 | 2. Record the voices | `$speak voices.py story stories/epNN.json --out $W/voices` | 1 minute per line |
 | 3. One picture per shot | `$draw show.py epNN still --voices $W/voices --out $W/still --size 288 512 --samples 6`, then `$draw check.py sheet $W/still $W/still.png --cols 5 --width 288` | 1 minute |
-| 4. A rough film | `$draw show.py epNN clip --voices $W/voices --out $W/rough --fps 12 --size 216 384 --samples 3`, then `check.py sheet` and `check.py jumps` | 10 minutes |
+| 4. A rough film | `$draw show.py epNN clip --voices $W/voices --out $W/rough --fps 12 --size 216 384 --samples 3`, then `check.py sheet` and `check.py jumps`. Cut it once (step 6) and run `check.py sound`: a word lost under a sound effect is cheap to find here | 10 minutes |
 | 5. The real pictures | `$draw show.py epNN clip --voices $W/voices --out $W/full --fps 12 --size 720 1280 --samples 8` | 1.5 to 2 hours |
 | 6. Cut | `$draw cut.py story_epNN --voices $W/voices --frames $W/full/frames --fps 12 --out $W/epNN.mp4` | 2 minutes |
 | 7. Check the video | `$speak check.py sound $W/epNN.mp4`, `$draw check.py jumps`, `$draw check.py sheet`, and single frames of the video | 2 minutes |
