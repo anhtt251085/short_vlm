@@ -135,10 +135,8 @@ def cheese_moon():
         out = []
         for a in np.linspace(0, 2 * math.pi, 120, endpoint=False):
             p = np.array((math.cos(a), math.sin(a))) * .235
-            for bx, bz, r in bites:
-                d = p - (bx, bz); n = np.linalg.norm(d)
-                if n < r:
-                    p = np.array((bx, bz)) + d / max(n, 1e-6) * r
+            while any(math.hypot(p[0] - bx, p[1] - bz) < r for bx, bz, r in bites):       # inwards, until the teeth did not reach
+                p = p * .985
             out.append(tuple(p))
         return out
     faces = []
