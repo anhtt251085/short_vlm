@@ -30,8 +30,8 @@ def fit(d, text, font, wide):
     return font if w <= wide else font.font_variant(size=int(font.size * wide / w))
 
 
-def captions(speech):
-    """[(start, end, [(word, start)])] - one short line at a time, shown until just before the next one."""
+def captions(speech, cuts=()):
+    """[(start, end, [(word, start)])] - one short line at a time, shown until just before the next one, or until the picture changes."""
     out = []
     order = sorted(speech.at, key=speech.at.get)
     for k, nxt in zip(order, [*order[1:], None]):
@@ -42,7 +42,7 @@ def captions(speech):
                 words[-1][0] += w                                          # punctuation belongs to the word before it
             else:
                 words.append([w, t + a])
-        end = t + l["dur"] + .30
+        end = min([t + l["dur"] + .30, *[c for c in cuts if c > t + l["dur"] - .05]])
         out.append((t, min(end, speech.at[nxt] - .03) if nxt else end, words))
     return out
 
@@ -86,7 +86,8 @@ def main():
         import show
         s = show.timetable(a.story.removeprefix("story_"), a.voices)
     speech = getattr(s, "speech", None) or Speech(a.voices, s.LINES)
-    lines, end = captions(speech), speech.real(s.END)
+    shots = getattr(s, "SHOTS", [])
+    lines, end = captions(speech, [speech.real(x[0]) for x in shots]), speech.real(s.END)
     font, small = ImageFont.truetype(FONT, 74), ImageFont.truetype(FONT, 50)
     frames = sorted(a.frames.glob("*.png"))
     if len(frames) < int(end * a.fps):
@@ -96,8 +97,8 @@ def main():
     if getattr(s, "WATCH", False):
         cues += [(t, "tick") for x, y in silent for t in np.arange(x + 1, y - .9, 1.0)]                       # the watch, while time stands still
     places, tips = [(r(x), r(y), *z) for x, y, *z in s.PLACES], [(r(x), r(y) + (9 if y >= s.END else 0), text) for x, y, text in s.TIPS]
-    shots = getattr(s, "SHOTS", [])                                        # in a split screen the words stand on the seam, off the faces
-    split = [(r(x[0]), r(y)) for x, y in zip(shots, [*[q[0] for q in shots[1:]], s.END]) if len(x) == 3]
+    # in a split screen the words stand on the lowest seam, off the faces
+    split = [(r(x[0]), r(y), 1920 * (len(x) - 2) // (len(x) - 1)) for x, y in zip(shots, [*[q[0] for q in shots[1:]], s.END]) if len(x) > 2]
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         sound.mix(*speech.voice(seconds=end), cues, moods, places, "fox", tmp, tmp / "mix.wav", silent=silent)
@@ -105,7 +106,7 @@ def main():
                               "-pix_fmt", "yuv420p", "-r", "24", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", str(end), str(a.out)], stdin=subprocess.PIPE)
         for i in range(int(end * a.fps)):
             im = Image.open(frames[i]).convert("RGB").resize((1080, 1920), Image.LANCZOS)
-            draw(im, i / a.fps, lines, tips, font, small, 960 if any(x <= i / a.fps + 1e-6 < y for x, y in split) else 1510)
+            draw(im, i / a.fps, lines, tips, font, small, next((z for x, y, z in split if x <= i / a.fps + 1e-6 < y), 1510))
             p.stdin.write(im.tobytes())
         p.stdin.close()
         if p.wait():
