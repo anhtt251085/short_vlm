@@ -3,12 +3,12 @@
   python voices.py audition --out out/audition                       # several voices per character, to choose from
   python voices.py story stories/boss.json --out out/boss/voices
 
-Needs its own Python 3.12: `pip install torch==2.7.1 torchaudio==2.7.1 voxcpm "misaki[en]" faster-whisper`. Runs without a graphics
+Needs its own Python 3.12: `pip install torch==2.7.1 torchaudio==2.7.1 voxcpm "misaki[en]" faster-whisper speechbrain`. Runs without a graphics
 card (about 6 seconds of work per second of speech on 4 cores). No real person's voice is copied: every voice is designed
 from the words in `stories/cast.json`, and the chosen audition is kept in `assets/actors/voices/` so the character always sounds the same.
 
 A turn is spoken as one performance, because very short texts come out badly, then cut into lines. Each turn is tried
-several times; the takes with every word right are kept, and among those the one closest to the character's voice wins.
+several times; the best take has every word right, sounds most like the character, and keeps the character's pace.
 `before` is text that is spoken for a run-up and then cut away. Writes one WAV per line and `lines.json` for `stage.Speech`.
 """
 
@@ -17,6 +17,7 @@ import difflib
 import json
 import os
 import re
+import zlib
 from functools import lru_cache
 from pathlib import Path
 
@@ -83,18 +84,20 @@ def heard(a, rate):
 
 
 def same_words(a, b):
-    norm = lambda s: [letters(w) for w in s.replace("10", "ten").split() if letters(w)]  # noqa: E731
+    norm = lambda s: [letters(w) for w in s.replace("10", "ten").replace("moustache", "mustache").split() if letters(w)]  # noqa: E731
     return difflib.SequenceMatcher(None, norm(a), norm(b)).ratio()
 
 
-def pitch(a, rate):
-    """Middle pitch in Hz, and how much it moves in semitones: a flat voice has a small number."""
-    import librosa
-    x = librosa.resample(a, orig_sr=rate, target_sr=16000)
-    f, voiced, _ = librosa.pyin(x, fmin=70, fmax=700, sr=16000, frame_length=1024, hop_length=256)
-    loud = librosa.feature.rms(y=x, frame_length=1024, hop_length=256)[0]
-    f = f[voiced & (loud > loud.max() * .08)]                              # pauses would count as a very deep voice
-    return (float(np.median(f)), float(np.std(12 * np.log2(f / np.median(f))))) if len(f) > 5 else (0.0, 0.0)
+@lru_cache(1)
+def _ear():
+    from speechbrain.inference.speaker import EncoderClassifier
+    return EncoderClassifier.from_hparams("speechbrain/spkrec-ecapa-voxceleb", savedir=str(Path.home() / ".cache/ecapa"))
+
+
+def likeness(a, b, rate):
+    """How much two recordings sound like the same speaker: about .5 to .9 for the same character here, under .35 for two different ones."""
+    x, y = [torch.nn.functional.normalize(_ear().encode_batch(torchaudio.functional.resample(torch.tensor(q)[None], rate, 16000))[0, 0], dim=0) for q in (a, b)]
+    return float(x @ y)
 
 
 def quiet_edges(a, rate, s, e, before, after):
@@ -135,17 +138,17 @@ def story(file, out, takes):
     for n, turn in enumerate(json.loads(file.read_text())["turns"]):
         who = turn["who"]; ref = VOICES / f"{who}.wav"
         text = " ".join([turn.get("before", ""), *[t for _, t in turn["lines"]]]).strip()
-        home, best = pitch(*sf.read(ref, dtype="float32"))[0], None
+        (voice, _), best = sf.read(ref, dtype="float32"), None
+        name = f"{n:02d}_{who}_{zlib.crc32((turn['how'] + text).encode()):08x}"                            # a new direction means new takes
         for seed in range(1, takes + 1):
-            f = out / "takes" / f"{n:02d}_{who}_{seed}.wav"
+            f = out / "takes" / f"{name}_{seed}.wav"
             if not f.exists():
                 a, rate = speak(text, turn["how"], seed, ref)
                 sf.write(f, a, rate, subtype="PCM_16")
             a, rate = sf.read(f, dtype="float32")
-            right, (mid, moves) = same_words(text, heard(a, rate)), pitch(a, rate)
-            away = abs(12 * np.log2(max(mid, 1) / home))
-            score = 10 * right - max(0, away - 4) * .5 + min(moves, 5) * .2
-            print(f"{n:02d} {who} take {seed}: words {right:.2f}, {len(a) / rate:.1f} s, {mid:.0f} Hz, moves {moves:.1f}", flush=True)
+            right, like, pace = same_words(text, heard(a, rate)), likeness(a, voice, rate), len(text.split()) / (len(a) / rate)
+            score = 10 * right + 6 * like - 3 * abs(np.log2(pace / CAST[who]["pace"]))
+            print(f"{n:02d} {who} take {seed}: words {right:.2f}, same voice {like:.2f}, {pace:.1f} words a second, score {score:.1f}", flush=True)
             if best is None or score > best[0]:
                 best = score, seed, a, rate
         _, seed, a, rate = best
@@ -164,7 +167,7 @@ def audition(out, only):
             if not only or f"{who}_{k}" in only:
                 a, rate = speak(c["audition"], how, 1)
                 sf.write(out / f"{who}_{k}.wav", a, rate, subtype="PCM_16")
-                print(who, k, f"{len(a) / rate:.1f} s, {pitch(a, rate)}", heard(a, rate), flush=True)
+                print(who, k, f"{len(a) / rate:.1f} s", heard(a, rate), flush=True)
 
 
 def main():

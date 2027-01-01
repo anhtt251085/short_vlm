@@ -1,6 +1,7 @@
 {
   "pip": {
     "chosen": "B",
+    "pace": 2.4,
     "audition": "Ten gift cards? Yes, boss! Right away, boss! Wait... why do you sound so wet?",
     "voices": {
       "A": "A cheerful young man with a bright, high, slightly squeaky cartoon voice. Eager, innocent, easily excited, a little out of breath",
@@ -10,6 +11,7 @@
   },
   "otto": {
     "chosen": "A",
+    "pace": 2.5,
     "audition": "Hey, Pip! It's your boss. Listen, I'm in a very important meeting. Buy ten gift cards, right now! And tell... nobody.",
     "voices": {
       "A": "A middle-aged male con man with a deep, smooth, oily voice. Theatrical, over-friendly and sneaky, stretches his words like a slick old-time salesman",
@@ -19,6 +21,7 @@
   },
   "miso": {
     "chosen": "A",
+    "pace": 1.7,
     "audition": "Stop. A big hurry, and a big secret. That is not your boss, Pip. That is an octopus in a moustache.",
     "voices": {
       "A": "A mature British woman with a low, velvety voice. Dry, calm and deadpan, very clever, slightly bored",

@@ -6,9 +6,9 @@
     {"who": "otto", "how": "loud, bossy and in a big hurry", "lines": [["o2a", "I'm in a meeting!"], ["o2b", "Buy ten gift cards."], ["o2c", "Right now!"]]},
     {"who": "otto", "how": "whispering, sneaky, very close to the phone", "before": "Oh, and one more thing.", "lines": [["o2d", "And tell nobody."]]},
     {"who": "pip", "how": "thrilled, shouting with joy, fast", "lines": [["p2a", "Ten gift cards!"], ["p2b", "Yes, boss!"]]},
-    {"who": "miso", "how": "calm and firm, deadpan, with pauses", "lines": [["m1", "Stop."], ["m2a", "A big hurry."], ["m2b", "A big secret."]]},
-    {"who": "miso", "how": "dry, slow, a little amused", "lines": [["m2c", "That is not your boss."], ["m2d", "That is a trick."]]},
-    {"who": "miso", "how": "quiet, kind and certain", "lines": [["m3a", "Hang up."], ["m3b", "Then call the real number."]]},
+    {"who": "miso", "how": "very slow and calm, deadpan, a long pause after every sentence", "lines": [["m1", "Stop."], ["m2a", "A big hurry."], ["m2b", "A big secret."]]},
+    {"who": "miso", "how": "very slow and dry, a little amused, a pause between the sentences", "lines": [["m2c", "That is not your boss."], ["m2d", "That is a trick."]]},
+    {"who": "miso", "how": "slow, quiet, kind and certain, a pause between the sentences", "lines": [["m3a", "Hang up."], ["m3b", "Then call the real number."]]},
     {"who": "pip", "how": "brave, proud and determined", "lines": [["p3a", "I will call you back, boss."], ["p3b", "On your real number."]]},
     {"who": "otto", "how": "shocked, then miserable, voice sinking", "lines": [["o3", "Oh, no. My moustache!"]]}
   ]
