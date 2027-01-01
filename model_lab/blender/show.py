@@ -102,7 +102,7 @@ class Acting:
     """The beats of one character as tracks, one per thing that changes."""
 
     def __init__(self, who, beats, cuts, seed):
-        self.who, self.rows, self.hops, self.shakes = who, {}, [], []
+        self.who, self.cuts, self.rows, self.hops, self.shakes = who, cuts, {}, [], []
         for t, b in [(-1e-6, START[who]), *sorted(beats, key=lambda b: b[0])]:
             snap = any(abs(t - c) < .02 for c in cuts) or b.get("snap")
             if "to" in b:
@@ -149,6 +149,12 @@ class Acting:
             s = 1.0 if snap or t0 < 0 else spring(t - t0, w)
             v = v * (1 - s) + (name == pose) * s
         return v
+
+    def near(self, t, d):
+        """The moment t + d, but never across a cut: what was before a cut has nothing to do with what is after it."""
+        lo = max([c for c in self.cuts if c <= t + 1e-6], default=0.0)
+        hi = min([c for c in self.cuts if c > t + 1e-6], default=1e9)
+        return min(max(t + d, lo), hi - 1e-4)
 
     def dart(self, t):
         i = int(t / .85)
@@ -246,7 +252,7 @@ class Show:
         x.squash(1 - .10 * small + .012 * math.sin(r * 2.6) + .06 * jump)
         x.turn("body", float(a.get("lean", t)), 1.5 * math.sin(r * 2.1), 0, shift=(shake, 0, .010 * math.sin(r * 2.6)))
         x.turn("head", nod, tilt, yaw)
-        late = [a.get(n, t - .09) - a.get(n, t) for n in ("nod", "tilt")]                # the soft top follows a little later
+        late = [a.get(n, a.near(t, -.09)) - a.get(n, t) for n in ("nod", "tilt")]                # the soft top follows a little later
         x.turn("bulb", 1.3 * float(late[0]) + 2 * math.sin(r * 9) * loud, 1.3 * float(late[1]) + 2 * math.sin(r * 2.1 - .8) + 3 * math.sin(r * 4.1 + .9) * k, 0)
         tip = np.linspace(0, 1, 24)[:, None] ** 2
         for i in range(8):
@@ -271,7 +277,7 @@ class Show:
     def _pip(self, t, r, off):
         x, a, loud, nod, tilt, yaw, jump, shake, k = self._common("pip", t, r)
         px = a.get("at", t)
-        go = min(1.0, float(np.linalg.norm((a.get("at", t + .05) - a.get("at", t - .05))[:2])) * 14)                 # walking, if the place changes
+        go = min(1.0, float(np.linalg.norm((a.get("at", a.near(t, .05)) - a.get("at", a.near(t, -.05)))[:2])) * 14)                 # walking, if the place changes
         step = r * 15
         x.place((off + px[0] + shake, px[1], .09 * jump + .04 * abs(math.sin(step)) * go), px[2])
         x.squash(1 + .012 * math.sin(r * 2.4) + .06 * jump)

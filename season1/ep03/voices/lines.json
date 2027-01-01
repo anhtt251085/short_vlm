@@ -1,0 +1,1324 @@
+{
+ "a1": {
+  "who": "otto",
+  "text": "Pip! Help me!",
+  "dur": 1.28,
+  "words": [
+   [
+    0.06,
+    0.242,
+    "pˈɪp!",
+    "Pip!"
+   ],
+   [
+    0.785,
+    0.987,
+    "hˈɛlp",
+    "Help"
+   ],
+   [
+    1.088,
+    1.188,
+    "mˌiː!",
+    "me!"
+   ]
+  ],
+  "phone": true
+ },
+ "a2": {
+  "who": "otto",
+  "text": "It's me, Miso!",
+  "dur": 1.25,
+  "words": [
+   [
+    0.082,
+    0.243,
+    "ˌɪts",
+    "It's"
+   ],
+   [
+    0.384,
+    0.545,
+    "mˌiː,",
+    "me,"
+   ],
+   [
+    0.686,
+    1.209,
+    "mˈiːsQ!",
+    "Miso!"
+   ]
+  ],
+  "phone": true
+ },
+ "b1": {
+  "who": "pip",
+  "text": "Miso?",
+  "dur": 0.61,
+  "words": [
+   [
+    0.071,
+    0.435,
+    "mˈisO?",
+    "Miso?"
+   ]
+  ],
+  "phone": false
+ },
+ "b2": {
+  "who": "pip",
+  "text": "What happened?",
+  "dur": 0.73,
+  "words": [
+   [
+    0.051,
+    0.172,
+    "wˌʌt",
+    "What"
+   ],
+   [
+    0.253,
+    0.678,
+    "hˈæpənd?",
+    "happened?"
+   ]
+  ],
+  "phone": false
+ },
+ "c1": {
+  "who": "otto",
+  "text": "I'm in terrible trouble!",
+  "dur": 1.33,
+  "words": [
+   [
+    0.041,
+    0.141,
+    "ˌIm",
+    "I'm"
+   ],
+   [
+    0.221,
+    0.262,
+    "ˈɪn",
+    "in"
+   ],
+   [
+    0.422,
+    0.865,
+    "tˈɛɹɪbᵊl",
+    "terrible"
+   ],
+   [
+    0.945,
+    1.246,
+    "tɹˈʌbᵊl!",
+    "trouble!"
+   ]
+  ],
+  "phone": true
+ },
+ "c2": {
+  "who": "otto",
+  "text": "Send me all your money!",
+  "dur": 1.17,
+  "words": [
+   [
+    0.129,
+    0.31,
+    "sˈɛnd",
+    "Send"
+   ],
+   [
+    0.37,
+    0.431,
+    "mˌiː",
+    "me"
+   ],
+   [
+    0.551,
+    0.672,
+    "ˈɔːl",
+    "all"
+   ],
+   [
+    0.712,
+    0.832,
+    "jɔː",
+    "your"
+   ],
+   [
+    0.893,
+    1.094,
+    "mˈʌni!",
+    "money!"
+   ]
+  ],
+  "phone": true
+ },
+ "c3": {
+  "who": "otto",
+  "text": "Please, hurry!",
+  "dur": 0.96,
+  "words": [
+   [
+    0.035,
+    0.357,
+    "plˈiːz,",
+    "Please,"
+   ],
+   [
+    0.578,
+    0.92,
+    "hˈʌɹi!",
+    "hurry!"
+   ]
+  ],
+  "phone": true
+ },
+ "d1": {
+  "who": "pip",
+  "text": "All my money?",
+  "dur": 0.86,
+  "words": [
+   [
+    0.101,
+    0.241,
+    "ˈɔl",
+    "All"
+   ],
+   [
+    0.322,
+    0.422,
+    "mˈI",
+    "my"
+   ],
+   [
+    0.543,
+    0.744,
+    "mˈʌni?",
+    "money?"
+   ]
+  ],
+  "phone": false
+ },
+ "d2": {
+  "who": "pip",
+  "text": "Hold on, Miso!",
+  "dur": 0.86,
+  "words": [
+   [
+    0.058,
+    0.219,
+    "hˈOld",
+    "Hold"
+   ],
+   [
+    0.34,
+    0.38,
+    "ˌɔn,",
+    "on,"
+   ],
+   [
+    0.46,
+    0.742,
+    "mˈisO!",
+    "Miso!"
+   ]
+  ],
+  "phone": false
+ },
+ "d3": {
+  "who": "pip",
+  "text": "I will save you!",
+  "dur": 0.93,
+  "words": [
+   [
+    0.064,
+    0.085,
+    "ˌI",
+    "I"
+   ],
+   [
+    0.145,
+    0.306,
+    "wˈɪl",
+    "will"
+   ],
+   [
+    0.366,
+    0.607,
+    "sˈAv",
+    "save"
+   ],
+   [
+    0.668,
+    0.869,
+    "ju!",
+    "you!"
+   ]
+  ],
+  "phone": false
+ },
+ "e1": {
+  "who": "miso",
+  "text": "Who is on the phone?",
+  "dur": 1.13,
+  "words": [
+   [
+    0.07,
+    0.191,
+    "hˌuː",
+    "Who"
+   ],
+   [
+    0.292,
+    0.352,
+    "ɪz",
+    "is"
+   ],
+   [
+    0.453,
+    0.493,
+    "ˌɒn",
+    "on"
+   ],
+   [
+    0.574,
+    0.655,
+    "ðə",
+    "the"
+   ],
+   [
+    0.715,
+    1.057,
+    "fˈQn?",
+    "phone?"
+   ]
+  ],
+  "phone": false
+ },
+ "f1": {
+  "who": "pip",
+  "text": "Not now, Miso!",
+  "dur": 1.18,
+  "words": [
+   [
+    0.071,
+    0.252,
+    "nˌɑt",
+    "Not"
+   ],
+   [
+    0.373,
+    0.554,
+    "nˈW,",
+    "now,"
+   ],
+   [
+    0.695,
+    1.018,
+    "mˈisO!",
+    "Miso!"
+   ]
+  ],
+  "phone": false
+ },
+ "f2": {
+  "who": "pip",
+  "text": "Miso is in trouble!",
+  "dur": 1.2,
+  "words": [
+   [
+    0.091,
+    0.414,
+    "mˈisO",
+    "Miso"
+   ],
+   [
+    0.514,
+    0.575,
+    "ɪz",
+    "is"
+   ],
+   [
+    0.655,
+    0.696,
+    "ˈɪn",
+    "in"
+   ],
+   [
+    0.756,
+    1.159,
+    "tɹˈʌbᵊl!",
+    "trouble!"
+   ]
+  ],
+  "phone": false
+ },
+ "f3": {
+  "who": "pip",
+  "text": "Wait.",
+  "dur": 0.52,
+  "words": [
+   [
+    0.121,
+    0.342,
+    "wˈAt.",
+    "Wait."
+   ]
+  ],
+  "phone": false
+ },
+ "g1": {
+  "who": "pip",
+  "text": "If you are here...",
+  "dur": 1.22,
+  "words": [
+   [
+    0.085,
+    0.126,
+    "ˌɪf",
+    "If"
+   ],
+   [
+    0.246,
+    0.407,
+    "ju",
+    "you"
+   ],
+   [
+    0.527,
+    0.628,
+    "ɑɹ",
+    "are"
+   ],
+   [
+    0.748,
+    1.03,
+    "hˈɪɹ...",
+    "here..."
+   ]
+  ],
+  "phone": false
+ },
+ "g2": {
+  "who": "pip",
+  "text": "then who is that?",
+  "dur": 1.18,
+  "words": [
+   [
+    0.054,
+    0.154,
+    "ðˈɛn",
+    "then"
+   ],
+   [
+    0.315,
+    0.476,
+    "hˌu",
+    "who"
+   ],
+   [
+    0.717,
+    0.777,
+    "ɪz",
+    "is"
+   ],
+   [
+    0.897,
+    1.118,
+    "ðˈæt?",
+    "that?"
+   ]
+  ],
+  "phone": false
+ },
+ "h1": {
+  "who": "otto",
+  "text": "It's only me, Miso!",
+  "dur": 2.04,
+  "words": [
+   [
+    0.081,
+    0.202,
+    "ˌɪts",
+    "It's"
+   ],
+   [
+    0.443,
+    0.705,
+    "ˈQnli",
+    "only"
+   ],
+   [
+    0.906,
+    1.067,
+    "mˌiː,",
+    "me,"
+   ],
+   [
+    1.45,
+    1.852,
+    "mˈiːsQ!",
+    "Miso!"
+   ]
+  ],
+  "phone": false
+ },
+ "h2": {
+  "who": "otto",
+  "text": "Meow!",
+  "dur": 0.7,
+  "words": [
+   [
+    0.156,
+    0.659,
+    "mɪˈW!",
+    "Meow!"
+   ]
+  ],
+  "phone": false
+ },
+ "i1": {
+  "who": "otto",
+  "text": "One little video of you...",
+  "dur": 1.74,
+  "words": [
+   [
+    0.191,
+    0.312,
+    "wˈʌn",
+    "One"
+   ],
+   [
+    0.432,
+    0.693,
+    "lˈɪtᵊl",
+    "little"
+   ],
+   [
+    0.794,
+    1.135,
+    "vˈɪdɪQ",
+    "video"
+   ],
+   [
+    1.256,
+    1.296,
+    "ɒv",
+    "of"
+   ],
+   [
+    1.356,
+    1.497,
+    "juː...",
+    "you..."
+   ]
+  ],
+  "phone": false
+ },
+ "i2": {
+  "who": "otto",
+  "text": "and your voice is mine!",
+  "dur": 2.08,
+  "words": [
+   [
+    0.101,
+    0.181,
+    "and",
+    "and"
+   ],
+   [
+    0.242,
+    0.402,
+    "jɔː",
+    "your"
+   ],
+   [
+    0.583,
+    0.905,
+    "vˈYs",
+    "voice"
+   ],
+   [
+    1.347,
+    1.427,
+    "ɪz",
+    "is"
+   ],
+   [
+    1.548,
+    2.03,
+    "mˈIn!",
+    "mine!"
+   ]
+  ],
+  "phone": false
+ },
+ "j1": {
+  "who": "miso",
+  "text": "Somebody stole my voice.",
+  "dur": 1.7,
+  "words": [
+   [
+    0.141,
+    0.523,
+    "sˈʌmbədi",
+    "Somebody"
+   ],
+   [
+    0.644,
+    0.945,
+    "stˈQl",
+    "stole"
+   ],
+   [
+    1.026,
+    1.146,
+    "mˈI",
+    "my"
+   ],
+   [
+    1.227,
+    1.528,
+    "vˈYs.",
+    "voice."
+   ]
+  ],
+  "phone": false
+ },
+ "j2": {
+  "who": "miso",
+  "text": "Ask for our secret word.",
+  "dur": 1.46,
+  "words": [
+   [
+    0.133,
+    0.253,
+    "ˈɑːsk",
+    "Ask"
+   ],
+   [
+    0.354,
+    0.434,
+    "fɔː",
+    "for"
+   ],
+   [
+    0.515,
+    0.575,
+    "ˌWə",
+    "our"
+   ],
+   [
+    0.675,
+    1.037,
+    "sˈiːkɹɪt",
+    "secret"
+   ],
+   [
+    1.118,
+    1.339,
+    "wˈɜːd.",
+    "word."
+   ]
+  ],
+  "phone": false
+ },
+ "k1": {
+  "who": "pip",
+  "text": "Miso, one small question.",
+  "dur": 2.15,
+  "words": [
+   [
+    0.07,
+    0.412,
+    "mˈisO,",
+    "Miso,"
+   ],
+   [
+    0.874,
+    1.015,
+    "wˈʌn",
+    "one"
+   ],
+   [
+    1.156,
+    1.497,
+    "smˈɔl",
+    "small"
+   ],
+   [
+    1.598,
+    2.02,
+    "kwˈɛsʧᵊn.",
+    "question."
+   ]
+  ],
+  "phone": false
+ },
+ "k2": {
+  "who": "pip",
+  "text": "What is our secret word?",
+  "dur": 1.17,
+  "words": [
+   [
+    0.033,
+    0.154,
+    "wˌʌt",
+    "What"
+   ],
+   [
+    0.214,
+    0.274,
+    "ɪz",
+    "is"
+   ],
+   [
+    0.354,
+    0.435,
+    "ˌWəɹ",
+    "our"
+   ],
+   [
+    0.515,
+    0.837,
+    "sˈikɹət",
+    "secret"
+   ],
+   [
+    0.897,
+    1.118,
+    "wˈɜɹd?",
+    "word?"
+   ]
+  ],
+  "phone": false
+ },
+ "l1": {
+  "who": "otto",
+  "text": "What secret word?",
+  "dur": 1.01,
+  "words": [
+   [
+    0.051,
+    0.172,
+    "wˌɒt",
+    "What"
+   ],
+   [
+    0.273,
+    0.596,
+    "sˈiːkɹɪt",
+    "secret"
+   ],
+   [
+    0.657,
+    0.939,
+    "wˈɜːd?",
+    "word?"
+   ]
+  ],
+  "phone": false
+ },
+ "m1": {
+  "who": "otto",
+  "text": "Is it... fish?",
+  "dur": 2.27,
+  "words": [
+   [
+    0.08,
+    0.161,
+    "ˌɪz",
+    "Is"
+   ],
+   [
+    0.261,
+    0.342,
+    "ɪt...",
+    "it..."
+   ],
+   [
+    1.828,
+    2.089,
+    "fˈɪʃ?",
+    "fish?"
+   ]
+  ],
+  "phone": false
+ },
+ "m2": {
+  "who": "otto",
+  "text": "Tuna?",
+  "dur": 0.36,
+  "words": [
+   [
+    0.022,
+    0.283,
+    "tjˈuːnə?",
+    "Tuna?"
+   ]
+  ],
+  "phone": false
+ },
+ "m3": {
+  "who": "otto",
+  "text": "Two tunas?",
+  "dur": 0.76,
+  "words": [
+   [
+    0.037,
+    0.177,
+    "tˈuː",
+    "Two"
+   ],
+   [
+    0.278,
+    0.619,
+    "tjˈuːnəz?",
+    "tunas?"
+   ]
+  ],
+  "phone": false
+ },
+ "n1": {
+  "who": "pip",
+  "text": "No.",
+  "dur": 0.44,
+  "words": [
+   [
+    0.099,
+    0.24,
+    "nˈO.",
+    "No."
+   ]
+  ],
+  "phone": false
+ },
+ "n2": {
+  "who": "pip",
+  "text": "Still no.",
+  "dur": 0.86,
+  "words": [
+   [
+    0.155,
+    0.457,
+    "stˈɪl",
+    "Still"
+   ],
+   [
+    0.537,
+    0.779,
+    "nˈO.",
+    "no."
+   ]
+  ],
+  "phone": false
+ },
+ "o1": {
+  "who": "miso",
+  "text": "I feel insulted.",
+  "dur": 1.3,
+  "words": [
+   [
+    0.091,
+    0.111,
+    "ˌI",
+    "I"
+   ],
+   [
+    0.272,
+    0.514,
+    "fˈiːl",
+    "feel"
+   ],
+   [
+    0.594,
+    1.259,
+    "ɪnsˈʌltɪd.",
+    "insulted."
+   ]
+  ],
+  "phone": false
+ },
+ "p1": {
+  "who": "pip",
+  "text": "You are not Miso!",
+  "dur": 1.25,
+  "words": [
+   [
+    0.081,
+    0.202,
+    "jˌu",
+    "You"
+   ],
+   [
+    0.283,
+    0.384,
+    "ɑɹ",
+    "are"
+   ],
+   [
+    0.424,
+    0.545,
+    "nˌɑt",
+    "not"
+   ],
+   [
+    0.666,
+    1.03,
+    "mˈisO!",
+    "Miso!"
+   ]
+  ],
+  "phone": false
+ },
+ "p2": {
+  "who": "pip",
+  "text": "Goodbye!",
+  "dur": 0.57,
+  "words": [
+   [
+    0.024,
+    0.509,
+    "ɡˌʊdbˈI!",
+    "Goodbye!"
+   ]
+  ],
+  "phone": false
+ },
+ "q1": {
+  "who": "otto",
+  "text": "Curses! I was so close!",
+  "dur": 2.34,
+  "words": [
+   [
+    0.04,
+    0.524,
+    "kˈɜːsɪz!",
+    "Curses!"
+   ],
+   [
+    1.311,
+    1.331,
+    "ˌI",
+    "I"
+   ],
+   [
+    1.412,
+    1.533,
+    "wɒz",
+    "was"
+   ],
+   [
+    1.634,
+    1.755,
+    "sˌQ",
+    "so"
+   ],
+   [
+    1.896,
+    2.198,
+    "klˈQs!",
+    "close!"
+   ]
+  ],
+  "phone": false
+ },
+ "r1": {
+  "who": "otto",
+  "text": "Yes? Who is it?",
+  "dur": 1.83,
+  "words": [
+   [
+    0.04,
+    0.303,
+    "jˈɛs?",
+    "Yes?"
+   ],
+   [
+    1.273,
+    1.395,
+    "hˌuː",
+    "Who"
+   ],
+   [
+    1.516,
+    1.597,
+    "ɪz",
+    "is"
+   ],
+   [
+    1.677,
+    1.738,
+    "ɪt?",
+    "it?"
+   ]
+  ],
+  "phone": false
+ },
+ "s1": {
+  "who": "miso",
+  "text": "Otto! This is your mother!",
+  "dur": 2.15,
+  "words": [
+   [
+    0.172,
+    0.535,
+    "ˈɒtQ!",
+    "Otto!"
+   ],
+   [
+    1.1,
+    1.241,
+    "ðˈɪs",
+    "This"
+   ],
+   [
+    1.362,
+    1.423,
+    "ɪz",
+    "is"
+   ],
+   [
+    1.463,
+    1.625,
+    "jɔː",
+    "your"
+   ],
+   [
+    1.705,
+    2.069,
+    "mˈʌðə!",
+    "mother!"
+   ]
+  ],
+  "phone": true
+ },
+ "u1": {
+  "who": "otto",
+  "text": "Mummy?",
+  "dur": 0.56,
+  "words": [
+   [
+    0.074,
+    0.519,
+    "mˈʌmi?",
+    "Mummy?"
+   ]
+  ],
+  "phone": false
+ },
+ "v1": {
+  "who": "miso",
+  "text": "Stop stealing voices!",
+  "dur": 1.65,
+  "words": [
+   [
+    0.151,
+    0.432,
+    "stˈɒp",
+    "Stop"
+   ],
+   [
+    0.613,
+    1.015,
+    "stˈiːlɪŋ",
+    "stealing"
+   ],
+   [
+    1.115,
+    1.497,
+    "vˈYsɪz!",
+    "voices!"
+   ]
+  ],
+  "phone": true
+ },
+ "v2": {
+  "who": "miso",
+  "text": "And go wash your arms.",
+  "dur": 1.37,
+  "words": [
+   [
+    0.058,
+    0.139,
+    "ˌand",
+    "And"
+   ],
+   [
+    0.199,
+    0.299,
+    "ɡˌQ",
+    "go"
+   ],
+   [
+    0.48,
+    0.681,
+    "wˈɒʃ",
+    "wash"
+   ],
+   [
+    0.741,
+    0.882,
+    "jɔː",
+    "your"
+   ],
+   [
+    1.023,
+    1.224,
+    "ˈɑːmz.",
+    "arms."
+   ]
+  ],
+  "phone": false
+ },
+ "v3": {
+  "who": "miso",
+  "text": "All eight of them!",
+  "dur": 0.85,
+  "words": [
+   [
+    0.076,
+    0.216,
+    "ˈɔːl",
+    "All"
+   ],
+   [
+    0.357,
+    0.457,
+    "ˈAt",
+    "eight"
+   ],
+   [
+    0.498,
+    0.538,
+    "ɒv",
+    "of"
+   ],
+   [
+    0.598,
+    0.799,
+    "ðˌɛm!",
+    "them!"
+   ]
+  ],
+  "phone": false
+ },
+ "w1": {
+  "who": "otto",
+  "text": "Yes, Mummy! Sorry, Mummy!",
+  "dur": 1.86,
+  "words": [
+   [
+    0.021,
+    0.223,
+    "jˈɛs,",
+    "Yes,"
+   ],
+   [
+    0.405,
+    0.627,
+    "mˈʌmi!",
+    "Mummy!"
+   ],
+   [
+    1.172,
+    1.455,
+    "sˈɒɹi,",
+    "Sorry,"
+   ],
+   [
+    1.576,
+    1.778,
+    "mˈʌmi!",
+    "Mummy!"
+   ]
+  ],
+  "phone": false
+ },
+ "x1": {
+  "who": "miso",
+  "text": "Otto needs a secret word too.",
+  "dur": 2.13,
+  "words": [
+   [
+    0.101,
+    0.384,
+    "ˈɒtQ",
+    "Otto"
+   ],
+   [
+    0.485,
+    0.686,
+    "nˈiːdz",
+    "needs"
+   ],
+   [
+    0.767,
+    0.787,
+    "ɐ",
+    "a"
+   ],
+   [
+    0.888,
+    1.231,
+    "sˈiːkɹɪt",
+    "secret"
+   ],
+   [
+    1.312,
+    1.534,
+    "wˈɜːd",
+    "word"
+   ],
+   [
+    1.695,
+    2.079,
+    "tˈuː.",
+    "too."
+   ]
+  ],
+  "phone": false
+ },
+ "y1": {
+  "who": "pip",
+  "text": "I will never tell anyone",
+  "dur": 1.34,
+  "words": [
+   [
+    0.071,
+    0.091,
+    "ˌI",
+    "I"
+   ],
+   [
+    0.152,
+    0.293,
+    "wˈɪl",
+    "will"
+   ],
+   [
+    0.373,
+    0.554,
+    "nˈɛvəɹ",
+    "never"
+   ],
+   [
+    0.635,
+    0.776,
+    "tˈɛl",
+    "tell"
+   ],
+   [
+    0.997,
+    1.32,
+    "ˈɛniwˌʌn",
+    "anyone"
+   ]
+  ],
+  "phone": false
+ },
+ "y2": {
+  "who": "pip",
+  "text": "that ours is banana!",
+  "dur": 1.21,
+  "words": [
+   [
+    0.02,
+    0.101,
+    "ðæt",
+    "that"
+   ],
+   [
+    0.262,
+    0.423,
+    "ˈWəɹz",
+    "ours"
+   ],
+   [
+    0.503,
+    0.564,
+    "ɪz",
+    "is"
+   ],
+   [
+    0.604,
+    1.168,
+    "bənˈænə!",
+    "banana!"
+   ]
+  ],
+  "phone": false
+ },
+ "aa1": {
+  "who": "otto",
+  "text": "Banana! Thank you!",
+  "dur": 1.32,
+  "words": [
+   [
+    0.03,
+    0.453,
+    "bənˈɑːnə!",
+    "Banana!"
+   ],
+   [
+    0.776,
+    0.977,
+    "θˈaŋk",
+    "Thank"
+   ],
+   [
+    1.037,
+    1.178,
+    "juː!",
+    "you!"
+   ]
+  ],
+  "phone": false
+ },
+ "z1": {
+  "who": "miso",
+  "text": "Now we need a new one.",
+  "dur": 1.55,
+  "words": [
+   [
+    0.138,
+    0.32,
+    "nˈW",
+    "Now"
+   ],
+   [
+    0.4,
+    0.481,
+    "wiː",
+    "we"
+   ],
+   [
+    0.582,
+    0.763,
+    "nˈiːd",
+    "need"
+   ],
+   [
+    0.844,
+    0.864,
+    "ɐ",
+    "a"
+   ],
+   [
+    0.944,
+    1.146,
+    "njˈuː",
+    "new"
+   ],
+   [
+    1.327,
+    1.488,
+    "wˈʌn.",
+    "one."
+   ]
+  ],
+  "phone": false
+ }
+}

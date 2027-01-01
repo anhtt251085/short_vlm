@@ -206,6 +206,15 @@ def cue(kind):
         return (chime((69, 69, 76), .15, "synth") * .85).astype(np.float32)
     if kind == "chomp":                                         # a big bite
         return (sum(np.pad(band(noise(3600, 80 + i), 250, 3800) * np.exp(-np.arange(3600) / 620), (int(i * .24 * SR), len(t)))[: len(t)] for i in range(3)) * .50).astype(np.float32)
+    if kind == "print":                                         # a small machine spits out a ticket: whirr, then a clack
+        whirr = band(noise(len(t), 14), 700, 4200) * (.55 + .45 * np.sign(np.sin(2 * np.pi * 58 * t))) * np.clip(t / .02, 0, 1) * np.clip((.24 - t) / .03, 0, 1)
+        return (whirr * .30 + np.pad(band(noise(1300, 84), 1100, 7000) * np.exp(-np.arange(1300) / 150), (int(.25 * SR), len(t)))[: len(t)] * .60).astype(np.float32)
+    if kind == "creak":                                         # an old metal joint bends
+        return (np.sign(np.sin(2 * np.pi * np.cumsum(38 + 46 * np.sin(np.pi * np.clip(t / .42, 0, 1))) / SR)) * band(noise(len(t), 15), 500, 2600) * np.sin(np.pi * np.clip(t / .42, 0, 1)) * .55 + sweep(540, 760, .4) * np.sin(np.pi * np.clip(t / .42, 0, 1)) * .05).astype(np.float32)
+    if kind == "beam":                                          # a big lamp comes on and hums
+        return ((np.sin(2 * np.pi * 100 * t) + .5 * np.sin(2 * np.pi * 200 * t) + .25 * np.sin(2 * np.pi * 400 * t)) * np.clip(t / .05, 0, 1) * np.clip((1.15 - t) / .6, 0, 1) * .14 + band(noise(len(t), 16), 900, 6000) * np.exp(-t * 60) * .45).astype(np.float32)
+    if kind == "knock":                                         # a knuckle on cardboard: not gold at all
+        return (sum(np.pad((np.sin(2 * np.pi * 165 * np.arange(3000) / SR) * .6 + band(noise(3000, 87 + i), 120, 1100)) * np.exp(-np.arange(3000) / 380), (int(i * .15 * SR), len(t)))[: len(t)] for i in range(2)) * .50).astype(np.float32)
     if kind == "end":
         return (chime((69, 73, 76, 81), .06, "keys") * .8).astype(np.float32)
     return np.zeros(1, np.float32)

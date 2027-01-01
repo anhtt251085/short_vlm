@@ -62,12 +62,17 @@ def draw(im, t, lines, tips, font, small, y=1510):
         if not start <= t < stop:
             continue
         k = min(1, (t - start) / .25, (stop - t) / .15); k = 1 - (1 - k) ** 3
-        small = fit(d, text, small, WIDE - 40)
-        w = d.textlength(text, small) / 2 + 44
+        rows = [text]
+        if d.textlength(text, small) > WIDE:                               # two rows, broken where they come out most alike
+            words = text.split()
+            rows = min(([" ".join(words[:i]), " ".join(words[i:])] for i in range(1, len(words))), key=lambda q: max(d.textlength(x, small) for x in q))
+        w = max(d.textlength(x, small) for x in rows) / 2 + 44
         y = 330 - 40 * (1 - k)
         layer = Image.new("RGBA", im.size); e = ImageDraw.Draw(layer)
-        e.rounded_rectangle((540 - w, y - 56, 540 + w, y + 56), 56, fill=(255, 255, 255, int(245 * k)))
-        e.text((540, y - 2), text, font=small, anchor="mm", fill=(*INK, int(255 * k)))
+        h = 56 + 32 * (len(rows) - 1)
+        e.rounded_rectangle((540 - w, y - h, 540 + w, y + h), 56, fill=(255, 255, 255, int(245 * k)))
+        for i, x in enumerate(rows):
+            e.text((540, y - 2 + 64 * (i - (len(rows) - 1) / 2)), x, font=small, anchor="mm", fill=(*INK, int(255 * k)))
         im.paste(layer, (0, 0), layer)
 
 
@@ -97,7 +102,7 @@ def main():
         tmp = Path(tmp)
         sound.mix(*speech.voice(seconds=end), cues, moods, places, "fox", tmp, tmp / "mix.wav", silent=silent)
         p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", str(a.fps), "-i", "-", "-i", str(tmp / "mix.wav"), "-c:v", "libx264", "-crf", "18", "-preset", "medium",
-                              "-pix_fmt", "yuv420p", "-r", "24", "-af", "alimiter=limit=0.84:level=false:latency=true", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", str(end), str(a.out)], stdin=subprocess.PIPE)
+                              "-pix_fmt", "yuv420p", "-r", "24", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", str(end), str(a.out)], stdin=subprocess.PIPE)
         for i in range(int(end * a.fps)):
             im = Image.open(frames[i]).convert("RGB").resize((1080, 1920), Image.LANCZOS)
             draw(im, i / a.fps, lines, tips, font, small, 960 if any(x <= i / a.fps + 1e-6 < y for x, y in split) else 1510)

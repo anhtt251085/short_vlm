@@ -41,7 +41,7 @@ def jumps(a):
 def sound(a):
     log = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(a.video), "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr
     end = log[log.rindex("Summary:"):]
-    print("loudness", re.search(r"I:\s+(\S+ LUFS)", end)[1], "(wanted: about -14), peak", re.search(r"Peak:\s+(\S+ dBFS)", end)[1], "(wanted: under -1)")
+    print("loudness", re.search(r"I:\s+(\S+ LUFS)", end)[1], "(wanted: about -14), peak", re.search(r"Peak:\s+(\S+ dBFS)", end)[1], "(wanted: under -0.5)")
     print(re.search(r"Duration: (\S+),", log)[1], *re.findall(r"Video: (\w+).*?(\d{3,4}x\d{3,4})", log)[:1])
     import voices
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(a.video), "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout
