@@ -1,0 +1,368 @@
+{
+ "a1": {
+  "who": "otto",
+  "text": "Our bank account changed!",
+  "dur": 1.63,
+  "words": [
+   [
+    0.121,
+    0.221,
+    "ˌWə",
+    "Our"
+   ],
+   [
+    0.362,
+    0.584,
+    "bˈaŋk",
+    "bank"
+   ],
+   [
+    0.684,
+    0.986,
+    "əkˈWnt",
+    "account"
+   ],
+   [
+    1.127,
+    1.57,
+    "ʧˈAnʤd!",
+    "changed!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "a2": {
+  "who": "otto",
+  "text": "Please pay the new one.",
+  "dur": 1.29,
+  "words": [
+   [
+    0.042,
+    0.344,
+    "plˈiːz",
+    "Please"
+   ],
+   [
+    0.484,
+    0.645,
+    "pˈA",
+    "pay"
+   ],
+   [
+    0.726,
+    0.786,
+    "ðə",
+    "the"
+   ],
+   [
+    0.847,
+    0.967,
+    "njˈuː",
+    "new"
+   ],
+   [
+    1.128,
+    1.209,
+    "wˈʌn.",
+    "one."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "b1": {
+  "who": "pip",
+  "text": "Okay, okay. I'm paying.",
+  "dur": 1.65,
+  "words": [
+   [
+    0.071,
+    0.273,
+    "ˌOkˈA,",
+    "Okay,"
+   ],
+   [
+    0.556,
+    0.739,
+    "ˌOkˈA.",
+    "okay."
+   ],
+   [
+    1.022,
+    1.103,
+    "ˌIm",
+    "I'm"
+   ],
+   [
+    1.204,
+    1.608,
+    "pˈAɪŋ.",
+    "paying."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "c1": {
+  "who": "otto",
+  "text": "Today! It is very routine!",
+  "dur": 2.51,
+  "words": [
+   [
+    0.031,
+    0.414,
+    "tədˈA!",
+    "Today!"
+   ],
+   [
+    1.119,
+    1.159,
+    "ˌɪt",
+    "It"
+   ],
+   [
+    1.26,
+    1.32,
+    "ɪz",
+    "is"
+   ],
+   [
+    1.522,
+    1.784,
+    "vˈɛɹi",
+    "very"
+   ],
+   [
+    1.884,
+    2.428,
+    "ɹuːtˈiːn!",
+    "routine!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "d1": {
+  "who": "pip",
+  "text": "Why is routine sweating?",
+  "dur": 1.91,
+  "words": [
+   [
+    0.081,
+    0.324,
+    "wˌI",
+    "Why"
+   ],
+   [
+    0.546,
+    0.606,
+    "ɪz",
+    "is"
+   ],
+   [
+    0.747,
+    1.191,
+    "ɹutˈin",
+    "routine"
+   ],
+   [
+    1.312,
+    1.817,
+    "swˈɛTɪŋ?",
+    "sweating?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "e1": {
+  "who": "miso",
+  "text": "Call them. The old number.",
+  "dur": 2.12,
+  "words": [
+   [
+    0.031,
+    0.273,
+    "kˈɔːl",
+    "Call"
+   ],
+   [
+    0.354,
+    0.475,
+    "ðˌɛm.",
+    "them."
+   ],
+   [
+    1.221,
+    1.302,
+    "ðə",
+    "The"
+   ],
+   [
+    1.483,
+    1.604,
+    "ˈQld",
+    "old"
+   ],
+   [
+    1.746,
+    2.048,
+    "nˈʌmbə.",
+    "number."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "f1": {
+  "who": "pip",
+  "text": "Hello! Did your bank change?",
+  "dur": 2.17,
+  "words": [
+   [
+    0.03,
+    0.273,
+    "həlˈO!",
+    "Hello!"
+   ],
+   [
+    0.959,
+    1.08,
+    "dˈɪd",
+    "Did"
+   ],
+   [
+    1.12,
+    1.241,
+    "jʊɹ",
+    "your"
+   ],
+   [
+    1.342,
+    1.524,
+    "bˈæŋk",
+    "bank"
+   ],
+   [
+    1.725,
+    2.109,
+    "ʧˈAnʤ?",
+    "change?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "g1": {
+  "who": "pip",
+  "text": "No? Not at all?",
+  "dur": 2.03,
+  "words": [
+   [
+    0.072,
+    0.193,
+    "nˈO?",
+    "No?"
+   ],
+   [
+    1.382,
+    1.564,
+    "nˌɑt",
+    "Not"
+   ],
+   [
+    1.645,
+    1.685,
+    "æt",
+    "at"
+   ],
+   [
+    1.786,
+    1.987,
+    "ˈɔl?",
+    "all?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "h1": {
+  "who": "pip",
+  "text": "I almost paid an octopus.",
+  "dur": 2.06,
+  "words": [
+   [
+    0.131,
+    0.152,
+    "ˌI",
+    "I"
+   ],
+   [
+    0.495,
+    0.838,
+    "ˈɔlmOst",
+    "almost"
+   ],
+   [
+    0.919,
+    1.141,
+    "pˈAd",
+    "paid"
+   ],
+   [
+    1.202,
+    1.242,
+    "ɐn",
+    "an"
+   ],
+   [
+    1.444,
+    1.908,
+    "ˈɑktəpəs.",
+    "octopus."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "i1": {
+  "who": "otto",
+  "text": "I trained him so well.",
+  "dur": 1.38,
+  "words": [
+   [
+    0.105,
+    0.125,
+    "ˌI",
+    "I"
+   ],
+   [
+    0.287,
+    0.57,
+    "tɹˈAnd",
+    "trained"
+   ],
+   [
+    0.61,
+    0.711,
+    "hˌɪm",
+    "him"
+   ],
+   [
+    0.873,
+    0.994,
+    "sˌQ",
+    "so"
+   ],
+   [
+    1.075,
+    1.338,
+    "wˈɛl.",
+    "well."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ }
+}
