@@ -29,7 +29,7 @@ def fallen(t):
 
 def script(S, E):
     c = CUT
-    c |= dict(BANK=S("a2", -.22), ASK=S("b1", -.24), GREED=S("c1", -.20), READ=S("d1", -.22), BITE=E("d1", .06), WHAT=S("e1", -.24), KEY=S("f1", -.34), NEVER=S("f2", -.12), SLY=S("g1", -.52), BEG=S("h1", -.24), NO=S("i1", -.30), OUT=S("j1", -.60), TOP=S("j2", -.38))
+    c |= dict(BANK=S("a2", -.22), ASK=S("b1", -.24), GREED=S("c1", -.20), READ=S("d1", -.22), BITE=E("d1", .06), WHAT=S("e1", -.24), KEY=S("f1", -.35), NEVER=S("f2", -.12), SLY=S("g1", -.52), BEG=S("h1", -.24), NO=S("i1", -.30), OUT=S("j1", -.60), TOP=S("j2", -.38))
     c["OFF"], END = c["SLY"] + .12, E("j2", 2.1)
     G = type("G", (), c)
     return dict(
