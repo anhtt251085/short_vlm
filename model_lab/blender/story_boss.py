@@ -114,7 +114,7 @@ def otto(x, t, sp, things):
     a = pop(t, 28.72, .25)
     b = key([(29.05, 0), (29.32, 1)], t) if t > 20 else 0
     m.rotation_euler[1] = math.radians(3 * math.sin(t * 11) * loud + 46 * a + 20 * b)
-    m.location = things["moustache_at"] + stage.Vector((.022 * a + .04 * b, -.02 * b - .03 * a, -.012 * a - .34 * b * b))
+    m.location = things["moustache_at"] + stage.Vector((.022 * a + .01 * b, -.085 * b - .03 * a, -.012 * a - .235 * b * b))
 
 
 def pip(x, t, sp, things):
