@@ -1,0 +1,109 @@
+{
+  "title": "The Invoice That Grew Legs",
+  "season": "1, episode 10",
+  "turns": [
+    {
+      "who": "otto",
+      "how": "smooth and businesslike, like a supplier on the phone",
+      "pace": 2.6,
+      "lines": [
+        [
+          "a1",
+          "Our bank account changed!"
+        ],
+        [
+          "a2",
+          "Please pay the new one."
+        ]
+      ]
+    },
+    {
+      "who": "pip",
+      "how": "tired and busy, not really listening",
+      "pace": 2.6,
+      "lines": [
+        [
+          "b1",
+          "Okay, okay. I'm paying."
+        ]
+      ]
+    },
+    {
+      "who": "otto",
+      "how": "delighted, trying to hide it",
+      "pace": 2.5,
+      "lines": [
+        [
+          "c1",
+          "Today! It is very routine!"
+        ]
+      ]
+    },
+    {
+      "who": "pip",
+      "how": "slowing down, puzzled",
+      "pace": 1.9,
+      "lines": [
+        [
+          "d1",
+          "Why is routine sweating?"
+        ]
+      ]
+    },
+    {
+      "who": "miso",
+      "how": "calm and dry",
+      "pace": 1.9,
+      "lines": [
+        [
+          "e1",
+          "Call them. The old number."
+        ]
+      ]
+    },
+    {
+      "who": "pip",
+      "how": "polite, on the telephone",
+      "pace": 2.4,
+      "lines": [
+        [
+          "f1",
+          "Hello! Did your bank change?"
+        ]
+      ]
+    },
+    {
+      "who": "pip",
+      "how": "shocked, then very quiet",
+      "pace": 1.8,
+      "lines": [
+        [
+          "g1",
+          "No? Not at all?"
+        ]
+      ]
+    },
+    {
+      "who": "pip",
+      "how": "firm and relieved",
+      "pace": 2.2,
+      "lines": [
+        [
+          "h1",
+          "I almost paid an octopus."
+        ]
+      ]
+    },
+    {
+      "who": "otto",
+      "how": "proud and tearful, whispering",
+      "pace": 1.8,
+      "lines": [
+        [
+          "i1",
+          "I trained him so well."
+        ]
+      ]
+    }
+  ]
+}

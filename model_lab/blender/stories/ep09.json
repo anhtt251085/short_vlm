@@ -1,0 +1,105 @@
+{
+  "title": "The Last Ticket on Earth",
+  "season": "1, episode 9",
+  "turns": [
+    {
+      "who": "otto",
+      "how": "whispering with awe, like a museum guide",
+      "pace": 1.7,
+      "lines": [
+        [
+          "a1",
+          "The last ticket on Earth."
+        ]
+      ]
+    },
+    {
+      "who": "pip",
+      "how": "excited whisper",
+      "pace": 2.3,
+      "lines": [
+        [
+          "b1",
+          "The very last one?"
+        ]
+      ]
+    },
+    {
+      "who": "otto",
+      "how": "quick and pushy, loud enough to cover a noise",
+      "pace": 2.8,
+      "lines": [
+        [
+          "c1",
+          "Yes! Pay now! No time!"
+        ]
+      ]
+    },
+    {
+      "who": "pip",
+      "how": "curious, pointing something out politely",
+      "pace": 2.1,
+      "lines": [
+        [
+          "d1",
+          "What is that behind you?"
+        ]
+      ]
+    },
+    {
+      "who": "otto",
+      "how": "far too fast and innocent",
+      "pace": 2.9,
+      "lines": [
+        [
+          "e1",
+          "Nothing! A bird!"
+        ]
+      ]
+    },
+    {
+      "who": "pip",
+      "how": "flat and amused",
+      "pace": 1.8,
+      "lines": [
+        [
+          "f1",
+          "The bird prints tickets."
+        ]
+      ]
+    },
+    {
+      "who": "miso",
+      "how": "very dry",
+      "pace": 1.9,
+      "lines": [
+        [
+          "g1",
+          "Hurry is a sales trick."
+        ]
+      ]
+    },
+    {
+      "who": "pip",
+      "how": "calm and sure",
+      "pace": 2.3,
+      "lines": [
+        [
+          "h1",
+          "I'll ask the real box office."
+        ]
+      ]
+    },
+    {
+      "who": "otto",
+      "how": "proud, then hurt",
+      "pace": 1.9,
+      "lines": [
+        [
+          "i1",
+          "At least I'm invited."
+        ]
+      ]
+    }
+  ]
+}

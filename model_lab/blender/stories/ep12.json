@@ -1,0 +1,113 @@
+{
+  "title": "The Buyer Who Paid Too Much",
+  "season": "1, episode 12",
+  "turns": [
+    {
+      "who": "otto",
+      "how": "like an art critic in love",
+      "pace": 2.3,
+      "lines": [
+        [
+          "a1",
+          "Magnificent! I'll buy it!"
+        ]
+      ]
+    },
+    {
+      "who": "pip",
+      "how": "surprised and honest",
+      "pace": 2.5,
+      "lines": [
+        [
+          "b1",
+          "My crooked old lamp?"
+        ]
+      ]
+    },
+    {
+      "who": "otto",
+      "how": "fake shock, very dramatic",
+      "pace": 2.5,
+      "lines": [
+        [
+          "c1",
+          "Oops! I paid too much!"
+        ],
+        [
+          "c2",
+          "Send the extra back!"
+        ]
+      ]
+    },
+    {
+      "who": "pip",
+      "how": "friendly and simple",
+      "pace": 2.2,
+      "lines": [
+        [
+          "d1",
+          "Too much? Then we cancel."
+        ]
+      ]
+    },
+    {
+      "who": "otto",
+      "how": "panicking, very fast",
+      "pace": 2.9,
+      "lines": [
+        [
+          "e1",
+          "No, no! Don't cancel!"
+        ]
+      ]
+    },
+    {
+      "who": "pip",
+      "how": "curious",
+      "pace": 2.0,
+      "lines": [
+        [
+          "f1",
+          "Why not? You'd get it all."
+        ]
+      ]
+    },
+    {
+      "who": "miso",
+      "how": "dry and certain, a pause between the sentences",
+      "pace": 1.8,
+      "lines": [
+        [
+          "g1",
+          "The payment is fake."
+        ],
+        [
+          "g2",
+          "The refund would be real."
+        ]
+      ]
+    },
+    {
+      "who": "pip",
+      "how": "gentle, to the lamp",
+      "pace": 2.1,
+      "lines": [
+        [
+          "h1",
+          "You're not for sale."
+        ]
+      ]
+    },
+    {
+      "who": "otto",
+      "how": "blinded, covering the eyes, grumpy",
+      "pace": 2.0,
+      "lines": [
+        [
+          "i1",
+          "I prefer the dark."
+        ]
+      ]
+    }
+  ]
+}

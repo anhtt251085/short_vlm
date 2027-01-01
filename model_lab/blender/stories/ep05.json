@@ -1,0 +1,128 @@
+{
+  "title": "The Biggest Prize in the Smallest Box",
+  "season": "1, episode 5",
+  "turns": [
+    {
+      "who": "otto",
+      "how": "booming and joyful, like the host of an award show",
+      "pace": 2.6,
+      "lines": [
+        [
+          "a1",
+          "Congratulations!"
+        ],
+        [
+          "a2",
+          "You won a million!"
+        ]
+      ]
+    },
+    {
+      "who": "pip",
+      "how": "amazed and out of breath",
+      "pace": 2.4,
+      "lines": [
+        [
+          "b1",
+          "Me? I never win anything!"
+        ]
+      ]
+    },
+    {
+      "who": "otto",
+      "how": "grand, then suddenly quick and quiet",
+      "pace": 2.5,
+      "lines": [
+        [
+          "c1",
+          "Just one small fee first!"
+        ]
+      ]
+    },
+    {
+      "who": "pip",
+      "how": "slow, comparing two things",
+      "pace": 2.0,
+      "lines": [
+        [
+          "d1",
+          "The fee is bigger than me."
+        ]
+      ]
+    },
+    {
+      "who": "pip",
+      "how": "bright, with a clever idea",
+      "pace": 2.4,
+      "lines": [
+        [
+          "e1",
+          "I know! Take it out"
+        ],
+        [
+          "e2",
+          "of my million!"
+        ]
+      ]
+    },
+    {
+      "who": "otto",
+      "how": "caught, stammering, very high voice",
+      "pace": 2.2,
+      "lines": [
+        [
+          "f1",
+          "That... is not possible."
+        ]
+      ]
+    },
+    {
+      "who": "pip",
+      "how": "innocent and deadly calm",
+      "pace": 2.1,
+      "lines": [
+        [
+          "g1",
+          "Then there is no million?"
+        ]
+      ]
+    },
+    {
+      "who": "miso",
+      "how": "dry and calm, a pause between the sentences",
+      "pace": 1.8,
+      "lines": [
+        [
+          "h1",
+          "Real prizes are free."
+        ],
+        [
+          "h2",
+          "Pip didn't even enter."
+        ]
+      ]
+    },
+    {
+      "who": "pip",
+      "how": "kind and cheerful",
+      "pace": 2.3,
+      "lines": [
+        [
+          "i1",
+          "You win it, Otto!"
+        ]
+      ]
+    },
+    {
+      "who": "otto",
+      "how": "reading solemnly, then disappointed",
+      "pace": 1.9,
+      "lines": [
+        [
+          "j1",
+          "One free... confetti."
+        ]
+      ]
+    }
+  ]
+}

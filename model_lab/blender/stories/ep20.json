@@ -1,0 +1,157 @@
+{
+  "title": "The Day Miso Took a Nap",
+  "season": "1, episode 20",
+  "turns": [
+    {
+      "who": "miso",
+      "how": "sleepy, yawning",
+      "pace": 1.8,
+      "lines": [
+        [
+          "a1",
+          "Five-minute nap."
+        ]
+      ]
+    },
+    {
+      "who": "otto",
+      "how": "excited evil whisper",
+      "pace": 2.0,
+      "lines": [
+        [
+          "b1",
+          "My moment."
+        ]
+      ]
+    },
+    {
+      "who": "otto",
+      "how": "breathless, like a hurried delivery man",
+      "pace": 2.8,
+      "lines": [
+        [
+          "c1",
+          "Delivery emergency!"
+        ]
+      ]
+    },
+    {
+      "who": "pip",
+      "how": "calm and quick",
+      "pace": 2.6,
+      "lines": [
+        [
+          "d1",
+          "I checked. No parcel."
+        ]
+      ]
+    },
+    {
+      "who": "otto",
+      "how": "sweet, official and high pitched",
+      "pace": 2.7,
+      "lines": [
+        [
+          "e1",
+          "Bank emergency!"
+        ]
+      ]
+    },
+    {
+      "who": "pip",
+      "how": "calm and quick",
+      "pace": 2.6,
+      "lines": [
+        [
+          "f1",
+          "I'll call my bank myself."
+        ]
+      ]
+    },
+    {
+      "who": "otto",
+      "how": "pompous and out of breath",
+      "pace": 2.6,
+      "lines": [
+        [
+          "g1",
+          "Boss emergency!"
+        ],
+        [
+          "g2",
+          "Tell nobody!"
+        ]
+      ]
+    },
+    {
+      "who": "pip",
+      "how": "counting on the fingers, confident",
+      "pace": 2.0,
+      "lines": [
+        [
+          "h1",
+          "Big hurry. Big secret."
+        ],
+        [
+          "h2",
+          "No proof."
+        ]
+      ]
+    },
+    {
+      "who": "miso",
+      "how": "just waking up",
+      "pace": 1.9,
+      "lines": [
+        [
+          "i1",
+          "Need help?"
+        ]
+      ]
+    },
+    {
+      "who": "pip",
+      "how": "quiet and proud",
+      "pace": 1.9,
+      "lines": [
+        [
+          "j1",
+          "Already handled."
+        ]
+      ]
+    },
+    {
+      "who": "pip",
+      "how": "warm and funny",
+      "pace": 2.1,
+      "lines": [
+        [
+          "k1",
+          "Toast? It's only toast."
+        ]
+      ]
+    },
+    {
+      "who": "otto",
+      "how": "small, tired and hopeful",
+      "pace": 1.9,
+      "lines": [
+        [
+          "l1",
+          "Can I have a nap now?"
+        ]
+      ]
+    },
+    {
+      "who": "miso",
+      "how": "warm and dry",
+      "pace": 1.8,
+      "lines": [
+        [
+          "m1",
+          "Absolutely."
+        ]
+      ]
+    }
+  ]
+}
