@@ -1,0 +1,31 @@
+{
+  "title": "Miso is calling",
+  "turns": [
+    {"who": "otto", "voice": "miso", "phone": true, "how": "scared, close to tears, calling for help", "pace": 2.4, "lines": [["a1", "Pip! Help me!"], ["a2", "It's me, Miso!"]]},
+    {"who": "pip", "how": "shocked and very worried", "pace": 2.0, "lines": [["b1", "Miso?"], ["b2", "What happened?"]]},
+    {"who": "otto", "voice": "miso", "phone": true, "how": "desperate, close to tears, in a great hurry", "pace": 2.6, "lines": [["c1", "I'm in terrible trouble!"], ["c2", "Send me all your money!"], ["c3", "Please, hurry!"]]},
+    {"who": "pip", "how": "panicking, brave and breathless, fast", "pace": 2.8, "lines": [["d1", "All my money?"], ["d2", "Hold on, Miso!"], ["d3", "I will save you!"]]},
+    {"who": "miso", "how": "calm, dry, mildly curious", "before": "Pip.", "pace": 2.0, "lines": [["e1", "Who is on the phone?"]]},
+    {"who": "pip", "how": "annoyed, busy and rushed", "pace": 2.8, "lines": [["f1", "Not now, Miso!"], ["f2", "Miso is in trouble!"]]},
+    {"who": "pip", "how": "slow, whispering, confused and a little scared", "pace": 1.7, "lines": [["f3", "Wait."], ["g1", "If you are here..."], ["g2", "then who is that?"]]},
+    {"who": "otto", "voice": "miso", "how": "silly, sweet and far too cheerful", "pace": 2.0, "lines": [["h1", "It's only me, Miso!"], ["h2", "Meow!"]]},
+    {"who": "otto", "how": "proud, evil and theatrical, enjoying every word", "pace": 2.1, "lines": [["i1", "One little video of you..."], ["i2", "and your voice is mine!"]]},
+    {"who": "miso", "how": "cold, quiet and serious, a pause between the sentences", "pace": 1.8, "lines": [["j1", "Somebody stole my voice."], ["j2", "Ask for our secret word."]]},
+    {"who": "pip", "how": "sweet and sly, pretending to be innocent", "pace": 2.2, "lines": [["k1", "Miso, one small question."], ["k2", "What is our secret word?"]]},
+    {"who": "otto", "how": "shocked, panicking", "before": "Oh dear.", "pace": 2.2, "lines": [["l1", "What secret word?"]]},
+    {"who": "otto", "voice": "miso", "how": "nervous, guessing, a long pause after every question", "pace": 1.3, "lines": [["m1", "Is it... fish?"], ["m2", "Tuna?"], ["m3", "Two tunas?"]]},
+    {"who": "pip", "how": "firm, unimpressed, a pause between the sentences", "before": "Let me think.", "pace": 2.0, "lines": [["n1", "No."], ["n2", "Still no."]]},
+    {"who": "miso", "how": "dry, insulted, deadpan", "before": "Two tunas?", "pace": 1.6, "lines": [["o1", "I feel insulted."]]},
+    {"who": "pip", "how": "brave, loud and proud", "pace": 2.3, "lines": [["p1", "You are not Miso!"], ["p2", "Goodbye!"]]},
+    {"who": "otto", "how": "furious, dramatic, shaking with anger", "pace": 2.0, "lines": [["q1", "Curses! I was so close!"]]},
+    {"who": "otto", "how": "grumpy and bored, answering the phone", "pace": 2.0, "lines": [["r1", "Yes? Who is it?"]]},
+    {"who": "miso", "voice": "mum", "phone": true, "how": "furious old mother, loud and strict", "pace": 2.3, "lines": [["s1", "Otto! This is your mother!"]]},
+    {"who": "otto", "how": "tiny, scared, like a little boy", "before": "Oh no.", "pace": 1.6, "lines": [["u1", "Mummy?"]]},
+    {"who": "miso", "voice": "mum", "phone": ["v1"], "how": "strict, scolding, loud", "pace": 2.3, "lines": [["v1", "Stop stealing voices!"], ["v2", "And go wash your arms."], ["v3", "All eight of them!"]]},
+    {"who": "otto", "how": "crying, obedient, like a little boy", "pace": 1.9, "lines": [["w1", "Yes, Mummy! Sorry, Mummy!"]]},
+    {"who": "miso", "how": "very dry, satisfied", "pace": 1.8, "lines": [["x1", "Otto needs a secret word too."]]},
+    {"who": "pip", "how": "proud, cheerful and much too loud", "pace": 2.5, "lines": [["y1", "I will never tell anyone"], ["y2", "that ours is banana!"]]},
+    {"who": "otto", "how": "delighted, sneaky whisper, close to the phone", "before": "Oh ho ho!", "pace": 1.9, "lines": [["aa1", "Banana! Thank you!"]]},
+    {"who": "miso", "how": "tired, deadpan, very slow", "before": "Pip.", "pace": 1.6, "lines": [["z1", "Now we need a new one."]]}
+  ]
+}

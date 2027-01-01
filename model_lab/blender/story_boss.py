@@ -23,11 +23,11 @@ LINES = {"o1a": (0.12, 0.88), "o1b": (1.03, 1.07), "p1a": (2.35, 0.59), "p1b": (
          0.83), "o2d": (9.2, 1.31), "p2a": (10.85, 1.23), "p2b": (12.2, 0.85), "m1": (14.2, 0.53), "m2a": (15.35, 1.14), "m2b": (16.75, 1.09), "m2c":
          (18.35, 1.49), "m2d": (20.1, 1.13), "m3a": (22.25, 0.89), "m3b": (23.5, 1.49), "p3a": (25.6, 1.43), "p3b": (27.2, 1.11), "o3": (29.75, 0.80)}
 STOP, GO, END = 14.0, 21.85, 32.4                                          # Miso stops time, and lets it go
-TIP = (30.9, "Big hurry + big secret = a trick")
+TIPS = [(30.9, END, "Big hurry + big secret = a trick")]                # a note at the top: from, to, text
 CUES = [(0, "open"), (2.20, "cut"), (4.55, "cut"), (6.35, "pop"), (8.95, "cut"), (10.65, "cut"), (11.0, "joy"), (12.18, "pop"), (12.95, "step"), (13.15, "coin"), (13.35, "coin"), (13.5, "step"), (13.6, "coin"),
         (STOP, "freeze"), (GO, "go"), (22.05, "coin"), (22.4, "coin"), (25.35, "cut"), (28.45, "cut"), (28.72, "pop"), (29.30, "sad"), (30.9, "big")]
 MOODS = [(0, 1), (4.55, 0), (10.65, 2), (21.85, 1), (28.45, 2)]            # 0 trouble, 1 calm, 2 bright
-SILENT = [(STOP, GO)]                                                      # no music while time stands still
+SILENT, WATCH = [(STOP, GO)], True                                         # no music while time stands still, only the watch
 PLACES = [(0, 2.2, "office", False), (21.9, 28.4, "office", False)]
 
 SHOTS = [

@@ -40,7 +40,7 @@ def captions(speech):
     return out
 
 
-def draw(im, t, lines, tip, font, small):
+def draw(im, t, lines, tips, font, small):
     d = ImageDraw.Draw(im)
     for a, b, words in lines:
         if a <= t < b:
@@ -50,13 +50,15 @@ def draw(im, t, lines, tip, font, small):
             for i, (w, _) in enumerate(words):
                 d.text((x, 1510), w, font=font, anchor="lm", fill=LIT if i == now else "white", stroke_width=9, stroke_fill=INK)
                 x += d.textlength(w, font) + gap
-    if tip and t >= tip[0]:
-        k = min(1, (t - tip[0]) / .25); k = 1 - (1 - k) ** 3
-        w = d.textlength(tip[1], small) / 2 + 44
+    for start, stop, text in tips:
+        if not start <= t < stop:
+            continue
+        k = min(1, (t - start) / .25, (stop - t) / .15); k = 1 - (1 - k) ** 3
+        w = d.textlength(text, small) / 2 + 44
         y = 330 - 40 * (1 - k)
         layer = Image.new("RGBA", im.size); e = ImageDraw.Draw(layer)
         e.rounded_rectangle((540 - w, y - 56, 540 + w, y + 56), 56, fill=(255, 255, 255, int(245 * k)))
-        e.text((540, y - 2), tip[1], font=small, anchor="mm", fill=(*INK, int(255 * k)))
+        e.text((540, y - 2), text, font=small, anchor="mm", fill=(*INK, int(255 * k)))
         im.paste(layer, (0, 0), layer)
 
 
@@ -74,8 +76,9 @@ def main():
         sys.exit(f"Only {len(frames)} of {int(end * a.fps)} pictures are ready.")
     r = speech.real                                                        # the story's own times are planned times
     cues, moods, silent = [(r(t), k) for t, k in s.CUES], [(r(t), e) for t, e in s.MOODS], [(r(x), r(y)) for x, y in s.SILENT]
-    cues += [(t, "tick") for x, y in silent for t in np.arange(x + 1, y - .9, 1.0)]                       # the watch, while time stands still
-    places, tip = [(r(x), r(y), *z) for x, y, *z in s.PLACES], (r(s.TIP[0]), s.TIP[1])
+    if getattr(s, "WATCH", False):
+        cues += [(t, "tick") for x, y in silent for t in np.arange(x + 1, y - .9, 1.0)]                       # the watch, while time stands still
+    places, tips = [(r(x), r(y), *z) for x, y, *z in s.PLACES], [(r(x), r(y) + (9 if y >= s.END else 0), text) for x, y, text in s.TIPS]
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         sound.mix(*speech.voice(seconds=end), cues, moods, places, "fox", tmp, tmp / "mix.wav", silent=silent)
@@ -83,7 +86,7 @@ def main():
                               "-pix_fmt", "yuv420p", "-r", "24", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", str(end), str(a.out)], stdin=subprocess.PIPE)
         for i in range(int(end * a.fps)):
             im = Image.open(frames[i]).convert("RGB").resize((1080, 1920), Image.LANCZOS)
-            draw(im, i / a.fps, lines, tip, font, small)
+            draw(im, i / a.fps, lines, tips, font, small)
             p.stdin.write(im.tobytes())
         p.stdin.close()
         if p.wait():

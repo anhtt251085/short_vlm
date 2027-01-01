@@ -21,7 +21,7 @@ from skimage import measure
 sys.path[:0] = [str(Path(__file__).resolve().parent)]
 import sdf  # noqa: E402
 from fox_model import frames, grow, lin, material, smoothstep, spline  # noqa: E402
-from kit import ball, box, cyl, lathe, light, paint, tube  # noqa: E402
+from kit import ball, box, cyl, lathe, light, paint, plate, tube  # noqa: E402
 
 RNG = np.random.default_rng(4)
 
@@ -561,6 +561,23 @@ def disguise(root, wear, head, body):
         for s in (-1, 1):
             put(tube([(s * .150 + .100 * math.cos(a), -.268, .705 + .078 * math.sin(a) + .02 * math.cos(a) * s) for a in np.linspace(0, 6.28, 40, endpoint=False)], .008, "#D43A5E", "shiny", closed=True), root)
         put(tube([(-.05, -.272, .715), (0, -.278, .724), (.05, -.272, .715)], .007, "#D43A5E", "shiny"), root)
+    if wear == "cat":                                                      # a very bad Miso: toy ears, drawn whiskers, a paper watch
+        top = empty("ears", (0, .05, .92), root)
+        top["bone"] = "bulb"
+        arc = lambda a, r: (r * .292 * math.sin(a), .32 * max(.15 + .31 * math.cos(a), 0) ** 1.2 - .07, r * .312 * math.cos(a) + .01)  # noqa: E731
+        put(tube([arc(a, 1.0) for a in np.linspace(-1.5, 1.5, 24)], .014, "#2BB3A3", "shiny"), top)
+        for s, c in ((-1, "#E58A3C"), (1, "#26222B")):
+            x, y, z = arc(s * .62, 1.0)
+            put(plate([(-.098, -.03), (-.070, .07), (-.008, .20), (.008, .20), (.070, .07), (.098, -.03)], .035, c, "fabric", (x, y - .015, z), (0, s * 24, 0)), top)
+            put(plate([(-.056, -.004), (-.040, .06), (-.004, .145), (.004, .145), (.040, .06), (.056, -.004)], .012, "#FF9DB0", "fabric", (x, y - .040, z + .004), (0, s * 24, 0)), top)
+            for k in (-1, 0, 1):
+                y = on_front(head, s * .13, .592 + k * .016)
+                put(tube([(s * .13, y - .004, .592 + k * .016), (s * .23, y - .05, .600 + k * .034), (s * .33, y - .04, .594 + k * .062)], .0042, "#15151C", "matt", taper=(1, 1, .4)), root)
+        put(ball((0, on_front(head, 0, .622) - .010, .622), (.030, .020, .020), "#FF8FA6", "shiny"), root)
+        put(tube(ring_path(head, (0, .16), .515, off=.010), .018, "#2BB3A3", "shiny", closed=True), root)
+        y = ring_path(head, (0, .16), .515)[67][1] - .030
+        put(cyl((0, y, .455), .058, .012, "#F4C542", "matt", rot=(90, 0, 0)), root, "body"); put(cyl((0, y - .006, .455), .046, .010, "#FFFDF4", "matt", rot=(90, 0, 0)), root, "body")
+        put(tube([(0, y - .013, .480), (0, y - .013, .455), (.018, y - .013, .447)], .0042, "#1B1B22"), root, "body")
 
 
 # ------------------------------------------------------------------ Miso, the cat

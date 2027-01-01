@@ -178,6 +178,14 @@ def cue(kind):
         return (sweep(620, 48, .42) * np.exp(-t * 4.5) * .45 + band(noise(len(t), 10), 300, 3000) * np.exp(-t * 9) * .18 + chime((93,), 0) * .35).astype(np.float32)
     if kind == "go":                                            # and starts again
         return (sweep(70, 760, .30) * np.sin(np.pi * np.clip(t / .32, 0, 1)) * .34 + chime((81, 86), .06) * .4).astype(np.float32)
+    if kind == "ring":                                          # an old telephone, one ring
+        bell = (np.sin(2 * np.pi * 1180 * t) + .7 * np.sin(2 * np.pi * 1475 * t) + .25 * np.sin(2 * np.pi * 3230 * t)) * (.55 + .45 * np.sign(np.sin(2 * np.pi * 21 * t)))
+        return (bell * np.clip(t / .01, 0, 1) * np.clip((.85 - t) / .12, 0, 1) * .20).astype(np.float32)
+    if kind == "beep":                                          # somebody has hung up
+        return (np.sin(2 * np.pi * 470 * t) * ((t % .30) < .17) * (t < .86) * np.clip((t % .30) / .008, 0, 1) * .30).astype(np.float32)
+    if kind == "glitch":                                        # a machine switches voices
+        steps = np.repeat(np.random.default_rng(5).uniform(220, 1900, 40), len(t) // 40 + 1)[: len(t)]
+        return (np.sign(np.sin(2 * np.pi * np.cumsum(steps) / SR)) * np.exp(-t * 11) * .12 + band(noise(len(t), 11), 1500, 8000) * np.exp(-t * 26) * .25).astype(np.float32)
     if kind == "end":
         return (chime((69, 73, 76, 81), .06, "keys") * .8).astype(np.float32)
     return np.zeros(1, np.float32)

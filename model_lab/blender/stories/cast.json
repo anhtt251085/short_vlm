@@ -10,14 +10,15 @@
     }
   },
   "otto": {
-    "chosen": "A",
+    "chosen": "C",
     "pace": 2.5,
     "audition": "Hey, Pip! It's your boss. Listen, I'm in a very important meeting. Buy ten gift cards, right now! And tell... nobody.",
     "voices": {
       "A": "A middle-aged male con man with a deep, smooth, oily voice. Theatrical, over-friendly and sneaky, stretches his words like a slick old-time salesman",
       "B": "A man in his fifties with a low, gravelly, booming voice. Pompous, bossy and impatient, pretending to be very important",
       "C": "A British stage actor with a rich, dramatic bass voice, playing a funny cartoon villain. Sly, velvety, overacting"
-    }
+    },
+    "british": true
   },
   "miso": {
     "chosen": "A",
@@ -27,6 +28,16 @@
       "A": "A mature British woman with a low, velvety voice. Dry, calm and deadpan, very clever, slightly bored",
       "B": "An older woman with a husky, smoky, low voice, like a detective in an old film. Slow, ironic, unimpressed",
       "C": "A cool young woman with a smooth alto voice. Relaxed, sarcastic, confident, speaks quietly and takes her time"
+    },
+    "british": true
+  },
+  "mum": {
+    "chosen": "A",
+    "pace": 2.3,
+    "audition": "Otto! This is your mother! Stop stealing voices, and go wash your arms. All eight of them!",
+    "voices": {
+      "A": "An elderly British lady with a shrill, commanding, old-fashioned voice. Strict, loud and scolding like a headmistress, but loving underneath",
+      "B": "A large old woman with a rich, booming, wobbly opera singer voice. Bossy, dramatic, easily outraged, but loving underneath"
     },
     "british": true
   }

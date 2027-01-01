@@ -206,7 +206,7 @@ def test_the_music_can_stop_and_start_again(tmp_path):
     assert level([])[1] > before / 4
 
 
-@pytest.mark.parametrize("kind", ["tick", "freeze", "go"])
+@pytest.mark.parametrize("kind", ["tick", "freeze", "go", "ring", "beep", "glitch"])
 def test_the_clock_sounds_are_heard_and_not_too_loud(kind):
     a = sound.cue(kind)
     assert .05 < np.abs(a).max() <= 1.0 and np.abs(a[-200:]).max() < .05

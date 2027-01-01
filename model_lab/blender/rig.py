@@ -25,7 +25,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parent)]
 import trio  # noqa: E402
 from fox_model import smoothstep, spline  # noqa: E402
 
-COSTUMES = ("boss", "courier", "banker")
+COSTUMES = ("boss", "courier", "banker", "cat")
 LOOK = {"pip": "A", "otto": "B", "miso": "C"}
 CH = 16                                                                    # bones in a tentacle
 AT = 1 - (1 - np.linspace(0, 1, CH + 1)) ** 1.35                           # closer together towards the tip, where it curls

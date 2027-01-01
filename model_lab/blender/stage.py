@@ -6,6 +6,7 @@ Voices come as a folder with one WAV per line and `lines.json` (see README): who
 
 import json
 import math
+import time
 import wave
 from pathlib import Path
 
@@ -39,6 +40,20 @@ def pop(t, at, length=.35):
 
 def blink(t, times):
     return max([0.0] + [1 - abs(t - b) / .11 for b in times if abs(t - b) < .11])
+
+
+def planned(name, pauses):
+    """A timetable from a story's text: {line id: pause before it} -> {line id: (planned start, planned length)}.
+
+    Everything in the story can then hang on the lines ("when b1 starts") and moves along when the text or a voice changes.
+    """
+    story = json.loads((Path(__file__).resolve().parent / f"stories/{name}.json").read_text())
+    text, t, out = {k: w for turn in story["turns"] for k, w in turn["lines"]}, 0.0, {}
+    for k, pause in pauses.items():
+        length = .30 + .058 * len(text[k])
+        out[k] = (round(t + pause, 3), round(length, 3))
+        t += pause + length
+    return out
 
 
 # ------------------------------------------------------------------ speech
@@ -106,11 +121,16 @@ class Speech:
         return m[min(max(int((t + .04) * 100), 0), len(m) - 1)]
 
     def voice(self, seconds=None):
-        """All lines in one track, and its rate."""
+        """All lines in one track, and its rate. Lines heard through a telephone lose their deep and bright parts."""
         rate = self.sound(next(iter(self.at)))[1]
         out = np.zeros(int((seconds or self.end + .5) * rate), np.float32)
         for k, t in self.at.items():
             a, _ = self.sound(k)
+            if self.lines[k].get("phone"):
+                f = np.fft.rfft(a); hz = np.fft.rfftfreq(len(a), 1 / rate)
+                f *= 1 / (1 + (380 / np.maximum(hz, 1)) ** 6) / (1 + (hz / 3300) ** 8)
+                b = np.fft.irfft(f, len(a)); b *= np.abs(a).max() / max(np.abs(b).max(), 1e-6)
+                a = np.tanh(1.8 * b).astype(np.float32) * .62
             i = int(t * rate)
             out[i:i + len(a)] += a[: len(out) - i]
         return out, rate
@@ -151,6 +171,38 @@ def phone(colour="#23252E", screen="#7FD4FF", size=1.25):
 
 def coin():
     return holder("coin", [cyl((0, 0, 0), .046, .013, "#FFB81C", "shiny", rot=(90, 0, 0), bevel=.004), cyl((0, 0, 0), .032, .017, "#FFDE6B", "shiny", rot=(90, 0, 0), bevel=.003)])
+
+
+def piggy():
+    """Pip's savings: a pink pig, standing at the origin, looking to -Y."""
+    pink, dark = "#FF9DB5", "#F0708F"
+    parts = [ball((0, 0, .115), (.105, .135, .098), pink, "shiny"), ball((0, -.115, .150), (.072, .066, .066), pink, "shiny"), cyl((0, -.178, .142), .032, .03, dark, "shiny", rot=(90, 0, 0), bevel=.008),
+             box((0, .01, .212), (.060, .012, .006), "#7A2D43", "matt", r=.002), tube([(0, .13, .13), (.02, .155, .15), (-.01, .165, .165), (.01, .18, .185)], .008, dark, "shiny")]
+    for s in (-1, 1):
+        parts += [cyl((s * .012, -.195, .142), .006, .004, "#7A2D43", rot=(90, 0, 0), bevel=0), ball((s * .034, -.168, .182), .011, "#1B1B22", "shiny"), ball((s * .030, -.177, .187), .0035, "#FFFFFF", "glow"),
+                  plate([(-.022, 0), (0, .050), (.022, 0)], .012, dark, "shiny", (s * .045, -.105, .200), (0, s * 22, 0)), *[cyl((s * .055, y, .022), .024, .05, dark, "shiny") for y in (-.07, .07)]]
+    return holder("piggy", parts)
+
+
+def machine():
+    """Otto's voice copier, standing at the origin: a radio with a cat's face that lights up, and bars that move with the voice."""
+    teal, cream = "#1E8E8A", "#F4E6C8"
+    parts = [box((0, 0, .19), (.46, .24, .36), teal, "shiny", r=.045), box((0, -.118, .19), (.41, .02, .31), cream, "matt", r=.03), box((-.045, -.130, .255), (.27, .012, .135), "#12141F", "shiny", r=.014),
+             cyl((.145, -.135, .265), .042, .03, "#F0752E", "shiny", rot=(90, 0, 0)), box((.145, -.153, .288), (.008, .006, .026), "#FFFFFF", r=.002), cyl((.145, -.132, .155), .018, .02, "#D9423A", "shiny", rot=(90, 0, 0)),
+             tube([(-.20, .05, .36), (-.27, .08, .62)], .006, "#CFCFCF", "brass"), ball((-.27, .08, .625), .016, "#F0752E", "shiny"), tube([(-.09, 0, .365), (-.09, 0, .41), (.09, 0, .41), (.09, 0, .365)], .010, "#C99A3B", "brass")]
+    parts += [cyl((-.16 + i * .035, -.131, .125), .010, .01, "#3A3550", rot=(90, 0, 0), bevel=0) for i in range(8)] + [cyl((-.16 + i * .035, -.131, .085), .010, .01, "#3A3550", rot=(90, 0, 0), bevel=0) for i in range(8)]
+    bars = [box((-.155 + i * .0275, -.138, .255), (.016, .004, .10), c, "lit", r=.002) for i, c in enumerate(("#37E0C8", "#37E0C8", "#5BE87C", "#C6EA4B", "#FFC533", "#C6EA4B", "#5BE87C", "#37E0C8", "#37E0C8"))]
+    face = []
+    for lit, off, z in (("#FFC46B", 0, 0), ("#4A4660", .002, 0)):           # the cat's face on top: on, and off
+        one = [cyl((0, -.01 + off, .50), .075, .022, lit, "glow" if not off else "matt", rot=(90, 0, 0)), *[plate([(-.035, 0), (s * .012, .065), (.035, 0)], .02, lit, "glow" if not off else "matt", (s * .046, -.01 + off, .553), (0, s * 14, 0)) for s in (-1, 1)]]
+        face.append(one)
+    parts += [q for s in (-1, 1) for q in (ball((s * .028, -.024, .510), (.008, .004, .014), "#1B1B22"),)] + [ball((0, -.024, .487), (.008, .004, .006), "#1B1B22")]
+    e = holder("machine", parts + bars + face[0] + face[1])
+    return e, bars, face
+
+
+def mic():
+    return holder("mic", [ball((0, 0, .03), .040, "#3A3F4C", "brass"), cyl((0, 0, .004), .034, .012, "#F0752E", "shiny"), lathe((0, 0, -.15), [(.014, 0), (.018, .06), (.026, .14), (.030, .155)], "#1F2230", "shiny")])
 
 
 def home():
@@ -276,14 +328,48 @@ def sky(colour, power):
 def film(cam, shots, t, end):
     """shots: start, set, camera from, to, look at from, to, lens, f-stop. Returns the set."""
     i = max(j for j, s in enumerate(shots) if s[0] <= t + 1e-6)
-    t0, place, p, q, a, b, lens, stop = shots[i]
-    t1 = shots[i + 1][0] if i + 1 < len(shots) else end
-    k = min(1.0, (t - t0) / (t1 - t0)); k = k * .5 + .5 * (k * k * (3 - 2 * k))
+    return aim(cam, shots[i][1:], (t - shots[i][0]) / ((shots[i + 1][0] if i + 1 < len(shots) else end) - shots[i][0]))
+
+
+def aim(cam, shot, k):
+    """Put the camera where it is after part k (0 to 1) of a shot: set, camera from, to, look at from, to, lens, f-stop."""
+    place, p, q, a, b, lens, stop = shot
+    k = min(1.0, k); k = k * .5 + .5 * (k * k * (3 - 2 * k))
     off = Vector((DEN, 0, 0)) if place == "den" else Vector()
     at, look = Vector(p).lerp(Vector(q), k) + off, Vector(a).lerp(Vector(b), k) + off
     cam.location, cam.rotation_euler = at, (look - at).to_track_quat("-Z", "Y").to_euler()
     cam.data.lens, cam.data.dof.aperture_fstop, cam.data.dof.focus_distance = lens, stop, (look - at).length
     return place
+
+
+def shoot(at, jobs, size):
+    """at(t) gives one camera move, or two for a split screen (top, bottom). jobs: [(time, file)]; finished files are kept."""
+    from PIL import Image
+    r = bpy.context.scene.render
+    for t, f in jobs:
+        if f.exists():
+            continue
+        t0, views = time.time(), at(t)
+        part = []
+        for i, aim in enumerate(views):
+            aim()
+            r.resolution_x, r.resolution_y = size[0], size[1] // len(views)
+            g = f.with_name(f"{f.stem}.part{i}.png")
+            r.filepath = str(g.resolve())
+            bpy.ops.render.render(write_still=True)
+            part.append(g)
+        if len(part) > 1:
+            im = Image.new("RGB", tuple(size), "white")
+            gap = max(2, size[1] // 320)
+            for i, g in enumerate(part):
+                p = Image.open(g).convert("RGB")
+                p = p.crop((0, 0, size[0], p.height - gap)) if i == 0 else p.crop((0, gap, size[0], p.height))
+                im.paste(p, (0, 0 if i == 0 else size[1] - p.height))
+            im.save(part[0])
+        part[0].replace(f)
+        for g in part[1:]:
+            g.unlink()
+        print(f"frame {f.stem} in {time.time() - t0:.1f} s", flush=True)
 
 
 def hold(thing, actor, at, rot=(0, 0, 0)):

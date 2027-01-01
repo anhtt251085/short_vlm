@@ -9,7 +9,8 @@ from the words in `stories/cast.json`, and the chosen audition is kept in `asset
 
 A turn is spoken as one performance, because very short texts come out badly, then cut into lines. Each turn is tried
 several times; the best take has every word right, sounds most like the character, and keeps the character's pace.
-`before` is text that is spoken for a run-up and then cut away. Writes one WAV per line and `lines.json` for `stage.Speech`.
+`before` is text that is spoken for a run-up and then cut away. `who` moves the mouth; `voice` is given when somebody
+borrows another voice; `phone` marks lines that are heard through a telephone. Writes one WAV per line and `lines.json` for `stage.Speech`.
 """
 
 import argparse
@@ -40,7 +41,8 @@ def engine():
 
 def speak(text, how, seed, ref=None):
     torch.manual_seed(seed)
-    a = engine().generate(text=f"({how}){text}", reference_wav_path=str(ref) if ref else None, cfg_value=2.0, inference_timesteps=10)
+    a = engine().generate(text=f"({how}){text}", reference_wav_path=str(ref) if ref else None, cfg_value=2.0, inference_timesteps=10,
+                          retry_badcase_ratio_threshold=2.0, retry_badcase_max_times=1)                # a voice that sobs on without end is cut short; the next take is better
     return np.asarray(a, np.float32), engine().tts_model.sample_rate
 
 
@@ -121,12 +123,12 @@ def quiet_edges(a, rate, s, e, before, after):
     return max(before, i / 100 - .02), min(after, j / 100 + .05)
 
 
-def cut(a, rate, turn, who):
+def cut(a, rate, turn, tone):
     """One performance -> its lines: (id, text, sound, [[start, end, sounds, word], ...])."""
     lead = turn.get("before", "").split()
     words = lead + [w for _, t in turn["lines"] for w in t.split()]
     times, n = align(a, rate, words), len(lead)
-    british, total = CAST[who].get("british", False), len(a) / rate
+    british, total = CAST[tone].get("british", False), len(a) / rate
     for key, text in turn["lines"]:
         w = text.split(); k = times[n:n + len(w)]
         before = (times[n - 1][1] + k[0][0]) / 2 if n else 0.0
@@ -144,10 +146,10 @@ def story(file, out, takes):
     (out / "takes").mkdir(exist_ok=True)
     lines = {}
     for n, turn in enumerate(json.loads(file.read_text())["turns"]):
-        who = turn["who"]; ref = VOICES / f"{who}.wav"
+        who = turn["who"]; tone = turn.get("voice", who); ref = VOICES / f"{tone}.wav"                     # whose mouth, and whose voice
         text = " ".join([turn.get("before", ""), *[t for _, t in turn["lines"]]]).strip()
         (voice, _), best = sf.read(ref, dtype="float32"), None
-        name = f"{n:02d}_{who}_{zlib.crc32((turn['how'] + text).encode()):08x}"                            # a new direction means new takes
+        name = f"{n:02d}_{who}_{zlib.crc32((tone + CAST[tone]['chosen'] + turn['how'] + text).encode()):08x}"      # a new voice or direction means new takes
         for seed in range(1, takes + 1):
             f = out / "takes" / f"{name}_{seed}.wav"
             if not f.exists():
@@ -155,16 +157,16 @@ def story(file, out, takes):
                 sf.write(f, a, rate, subtype="PCM_16")
             a, rate = sf.read(f, dtype="float32")
             right, like, pace = same_words(text, heard(a, rate)), likeness(a, voice, rate), len(text.split()) / (len(a) / rate)
-            score = 10 * right + 6 * like - 3 * abs(np.log2(pace / turn.get("pace", CAST[who]["pace"])))
+            score = 10 * right + 6 * like - 3 * abs(np.log2(pace / turn.get("pace", CAST[tone]["pace"])))
             print(f"{n:02d} {who} take {seed}: words {right:.2f}, same voice {like:.2f}, {pace:.1f} words a second, score {score:.1f}", flush=True)
             if best is None or score > best[0]:
                 best = score, seed, a, rate
         _, seed, a, rate = best
         a = even(a, rate)
         print(f"   -> take {seed}")
-        for key, text, x, words in cut(a, rate, turn, who):
+        for key, text, x, words in cut(a, rate, turn, tone):
             sf.write(out / f"{key}.wav", x, rate, subtype="PCM_16")
-            lines[key] = dict(who=who, text=text, dur=round(len(x) / rate, 3), words=words)
+            lines[key] = dict(who=who, text=text, dur=round(len(x) / rate, 3), words=words, phone=turn.get("phone") is True or key in (turn.get("phone") or []))
     (out / "lines.json").write_text(json.dumps(lines, indent=1, ensure_ascii=False))
 
 
