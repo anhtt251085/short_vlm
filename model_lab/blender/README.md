@@ -117,3 +117,16 @@ python cut.py story_boss --voices out/boss/voices --frames out/boss/frames --out
 ```
 
 Every movement is written by hand for now. The app does not make these 3D stories from a brief yet.
+
+## Episodes (season 1)
+
+`show.py` is the engine of the short episodes. An episode is two files: the spoken lines (`stories/epNN.json`) and the directions (`story_epNN.py`: who feels what and when, where the camera stands, which sounds). Sets are in `locations.py`, Otto's extra costumes in `wardrobe.py`, props in `bits.py`.
+
+```bash
+python show.py ep16 fake --out out/fake16                                      # placeholder voices
+python show.py ep16 still --voices out/fake16 --out out/s16 --size 216 384 --samples 6    # one picture per shot, about 30 seconds
+python voices.py story stories/ep16.json --out out/v16                 # the real voices, about 1 minute per line
+python show.py ep16 clip --voices out/v16 --out out/ep16 --fps 12 --size 720 1280 --samples 8    # run again to continue
+```
+
+The timetable follows the recorded voices, so a line can be recorded again without touching the directions. What the scripts teach, and why each episode has its own shape: [docs/season1/review.md](../../docs/season1/review.md).

@@ -271,7 +271,7 @@ def pip(x, t, sp, th):
         hold(th["pip_phone"], x, left[-1] + np.array((.03, -.03, .05)), (-14, 26, 165))
     else:
         ear = float(key([(0, 1), (S("g1", .45), 1), (S("g1", .9), 0), (SPLIT - .01, 0), (SPLIT, 1), (S("p2", -.15), 1), (E("p2"), 0)], t))
-        hold(th["pip_phone"], x, p[-1] * .6 + p[-2] * .4 + np.array((.022, -.035 - .035 * ear, .035 + .03 * ear)), (-12 * (1 - ear), 10 * ear, 125 * ear + 20 + 150 * (1 - ear) * (t < LOUD)))                          # at the end its lit screen faces us: the call is still on
+        hold(th["pip_phone"], x, p[-1] * .6 + p[-2] * .4 + np.array((.022, -.085 + .002 * ear, .045 + .02 * ear)), (-12 * (1 - ear), 10 * ear, 125 * ear + 20 + 150 * (1 - ear) * (t < LOUD)))                          # at the end its lit screen faces us: the call is still on
     g = th["pip_phone"].location
     th["shine"].location = (g[0] + .05, g[1] - .10, g[2] + .02)
     # the savings: in the wing, or on the floor beside the rug's edge

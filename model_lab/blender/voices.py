@@ -10,7 +10,7 @@ from the words in `stories/cast.json`, and the chosen audition is kept in `asset
 A turn is spoken as one performance, because very short texts come out badly, then cut into lines. Each turn is tried
 several times; the best take has every word right, sounds most like the character, and keeps the character's pace.
 `before` is text that is spoken for a run-up and then cut away. `who` moves the mouth; `voice` is given when somebody
-borrows another voice; `phone` marks lines that are heard through a telephone. Writes one WAV per line and `lines.json` for `stage.Speech`.
+borrows another voice; `phone` marks lines that are heard through a telephone, `muffled` lines behind a closed beak (`show` is their caption). Writes one WAV per line and `lines.json` for `stage.Speech`.
 """
 
 import argparse
@@ -170,7 +170,10 @@ def story(file, out, takes):
         print(f"   -> take {seed}")
         for key, text, x, words in cut(a, rate, turn, tone):
             sf.write(out / f"{key}.wav", x, rate, subtype="PCM_16")
-            lines[key] = dict(who=who, text=text, dur=round(len(x) / rate, 3), words=words, phone=turn.get("phone") is True or key in (turn.get("phone") or []))
+            if key in turn.get("show", {}):                                # captions that differ from what was said, as for a closed beak
+                w = turn["show"][key].split(); n = len(x) / rate / len(w)
+                words = [[round(i * n, 3), round((i + .9) * n, 3), "", q] for i, q in enumerate(w)]
+            lines[key] = dict(who=who, text=text, dur=round(len(x) / rate, 3), words=words, phone=turn.get("phone") is True or key in (turn.get("phone") or []), muffled=key in turn.get("muffled", []))
     (out / "lines.json").write_text(json.dumps(lines, indent=1, ensure_ascii=False))
 
 

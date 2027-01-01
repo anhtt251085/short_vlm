@@ -412,14 +412,9 @@ def rest_arm(i, n=60):
     return spline([d * r + (0, 0, z) for r, z in ((.10, .46), (.21, .27), (.33, .135), (.46, .095), (.60, .085), (.74, .080), (.88, .078), (1.0, .076))], n), d
 
 
-def otto(look, gaze=(10, 3), wear=None, smirk=1.0, rig=False):
-    L = LOOKS["otto"][look]
-    root = empty("otto")
-    B = L["bulb"]
-    ex, ey0, ez, R = .150, -.16, .700, .098
-    arms = [rest_arm(i) if rig else arm_path(i, wave=WAVES.get(i)) for i in range(8)]
-    rad = lambda k: (.100 if rig else .088) * (1 - k) ** .85 + .013  # noqa: E731
-    mz = .560
+def otto_head(B):
+    """The shape of Otto's head; B is how tall the top is."""
+    ex, ey0, ez, mz = .150, -.16, .700, .560
 
     def head(p):
         q = p.copy()
@@ -430,7 +425,19 @@ def otto(look, gaze=(10, 3), wear=None, smirk=1.0, rig=False):
             d = sdf.union(d, sdf.ellipsoid(p, (s * ex, ey0 + .035, ez), (.112, .100, .118)), .05)
             d = sdf.union(d, sdf.ellipsoid(p, (s * .125, -.170, mz + .012), (.050, .040, .040)), .05)     # cheeks
         return d
+    return head
 
+
+def otto(look, gaze=(10, 3), wear=None, smirk=1.0, rig=False):
+    L = LOOKS["otto"][look]
+    root = empty("otto")
+    B = L["bulb"]
+    ex, ey0, ez, R = .150, -.16, .700, .098
+    arms = [rest_arm(i) if rig else arm_path(i, wave=WAVES.get(i)) for i in range(8)]
+    rad = lambda k: (.100 if rig else .088) * (1 - k) ** .85 + .013  # noqa: E731
+    mz = .560
+
+    head = otto_head(B)
     mouth = Mouth(head, .092 if rig else .10, .030 if rig else .0165, lambda x: mz - .012 + smirk * (1.6 * x ** 2 + .16 * x), -.10)
     lips = mouth.lens
 

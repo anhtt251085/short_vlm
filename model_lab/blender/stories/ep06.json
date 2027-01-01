@@ -1,0 +1,16 @@
+{
+  "title": "The Computer Doctor",
+  "season": "1, episode 6",
+  "turns": [
+    {"who": "otto", "how": "urgent and dramatic, like a famous doctor in a television drama", "pace": 2.6, "lines": [["a1", "Computer doctor here!"], ["a2", "Your computer is very sick!"]]},
+    {"who": "pip", "how": "surprised, whispering softly", "before": "Shh!", "pace": 2.2, "lines": [["b1", "Sick? It's only asleep."]]},
+    {"who": "otto", "how": "smooth, sly and far too helpful", "pace": 2.4, "lines": [["c1", "Let me control it."], ["c2", "I can fix everything."]]},
+    {"who": "pip", "how": "puzzled and honest", "pace": 2.6, "lines": [["d1", "But it isn't even plugged in."]]},
+    {"who": "otto", "how": "alarmed, whispering, then shouting", "pace": 2.2, "lines": [["e1", "Wait! I hear a noise!"], ["e2", "The engine is dying!"]]},
+    {"who": "pip", "how": "flat and amused, a pause between the sentences", "pace": 1.9, "lines": [["f1", "That is not the engine."], ["f2", "That is the cat."]]},
+    {"who": "miso", "how": "sleepy, slow and dry, a pause between the sentences", "pace": 1.8, "lines": [["g1", "Real help never calls first."], ["g2", "You call them."]]},
+    {"who": "pip", "how": "cheerful and firm", "pace": 2.3, "lines": [["h1", "Goodbye, doctor!"]]},
+    {"who": "otto", "how": "tragic, like a doctor losing a patient in a film", "pace": 2.2, "lines": [["i1", "No! Stay with me!"]]},
+    {"who": "otto", "how": "quiet, solemn and heartbroken", "pace": 1.6, "lines": [["j1", "We lost the call."]]}
+  ]
+}

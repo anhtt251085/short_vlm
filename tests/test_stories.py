@@ -2,6 +2,7 @@
 
 import ast
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -31,3 +32,17 @@ def test_every_line_has_a_speaker_and_a_time(file):
     assert all(t["who"] in ("pip", "otto", "miso") and t.get("voice", t["who"]) in cast and t["how"].strip() for t in turns)
     assert all((FOLDER.parents[1] / f"assets/actors/voices/{t.get('voice', t['who'])}.wav").exists() for t in turns)
     assert all(l[1].strip() and len(l[1]) <= 30 for l in lines), "short enough for one caption line"
+
+
+@pytest.mark.parametrize("file", [f for f in STORIES if f.stem.startswith("ep")], ids=lambda f: f.stem)
+def test_an_episode_uses_only_sounds_and_lines_that_exist(file):
+    """A wrong name would only show after hours of drawing."""
+    source, sound = (FOLDER / f"story_{file.stem}.py").read_text(), (FOLDER.parents[1] / "app/sound.py").read_text()
+    script = next(n for n in ast.parse(source).body if isinstance(n, ast.FunctionDef) and n.name == "script")
+    known = {c.value for n in ast.walk(ast.parse(sound)) if isinstance(n, ast.Compare) for c in ast.walk(n) if isinstance(c, ast.Constant)}
+    cues = next(k.value for n in ast.walk(script) if isinstance(n, ast.Call) for k in n.keywords if k.arg == "cues")
+    assert {c.elts[1].value for c in cues.elts} <= known
+    lines = {l[0] for t in json.loads(file.read_text())["turns"] for l in t["lines"]}
+    assert set(re.findall(r'\b[SE]\("(\w+)"', source)) <= lines
+    tips = next(k.value for n in ast.walk(script) if isinstance(n, ast.Call) for k in n.keywords if k.arg == "tips")
+    assert all(len(t.elts[2].value) <= 48 for t in tips.elts), "a tip fits on two lines"

@@ -68,7 +68,10 @@ def main():
     a.add_argument("--fps", type=int, default=12); a.add_argument("--out", type=Path, required=True)
     a = a.parse_args()
     s = importlib.import_module(a.story)
-    speech = Speech(a.voices, s.LINES)
+    if hasattr(s, "script"):                                               # a short episode, see show.py
+        import show
+        s = show.timetable(a.story.removeprefix("story_"), a.voices)
+    speech = getattr(s, "speech", None) or Speech(a.voices, s.LINES)
     lines, end = captions(speech), speech.real(s.END)
     font, small = ImageFont.truetype(FONT, 74), ImageFont.truetype(FONT, 50)
     frames = sorted(a.frames.glob("*.png"))

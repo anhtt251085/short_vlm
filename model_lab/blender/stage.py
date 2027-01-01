@@ -86,7 +86,7 @@ class Speech:
         for k, t0 in at.items():
             l = self.lines[k]
             m = self.track.setdefault(l["who"], np.zeros((n, 4)))
-            for a, b, sounds, _ in l["words"]:
+            for a, b, sounds, _ in l["words"] if not l.get("muffled") else ():
                 s = [c for c in (sounds or "") if c.isalpha() or c == "ᵊ"]
                 if not s:
                     continue
@@ -131,6 +131,9 @@ class Speech:
                 f *= 1 / (1 + (380 / np.maximum(hz, 1)) ** 6) / (1 + (hz / 3300) ** 8)
                 b = np.fft.irfft(f, len(a)); b *= np.abs(a).max() / max(np.abs(b).max(), 1e-6)
                 a = np.tanh(1.8 * b).astype(np.float32) * .62
+            if self.lines[k].get("muffled"):                              # a closed mouth: only the deep part gets out
+                f = np.fft.rfft(a); hz = np.fft.rfftfreq(len(a), 1 / rate)
+                b = np.fft.irfft(f / (1 + (hz / 420) ** 5), len(a)); a = (b * np.abs(a).max() / max(np.abs(b).max(), 1e-6) * .8).astype(np.float32)
             i = int(t * rate)
             out[i:i + len(a)] += a[: len(out) - i]
         return out, rate
@@ -331,11 +334,11 @@ def film(cam, shots, t, end):
     return aim(cam, shots[i][1:], (t - shots[i][0]) / ((shots[i + 1][0] if i + 1 < len(shots) else end) - shots[i][0]))
 
 
-def aim(cam, shot, k):
-    """Put the camera where it is after part k (0 to 1) of a shot: set, camera from, to, look at from, to, lens, f-stop."""
+def aim(cam, shot, k, side=None):
+    """Put the camera where it is after part k (0 to 1) of a shot: set, camera from, to, look at from, to, lens, f-stop. `side` is where the set stands."""
     place, p, q, a, b, lens, stop = shot
     k = min(1.0, k); k = k * .5 + .5 * (k * k * (3 - 2 * k))
-    off = Vector((DEN, 0, 0)) if place == "den" else Vector()
+    off = Vector((DEN * (place == "den") if side is None else side, 0, 0))
     at, look = Vector(p).lerp(Vector(q), k) + off, Vector(a).lerp(Vector(b), k) + off
     cam.location, cam.rotation_euler = at, (look - at).to_track_quat("-Z", "Y").to_euler()
     cam.data.lens, cam.data.dof.aperture_fstop, cam.data.dof.focus_distance = lens, stop, (look - at).length
@@ -343,7 +346,7 @@ def aim(cam, shot, k):
 
 
 def shoot(at, jobs, size):
-    """at(t) gives one camera move, or two for a split screen (top, bottom). jobs: [(time, file)]; finished files are kept."""
+    """at(t) gives one camera move, or two or three for a split screen (from the top). jobs: [(time, file)]; finished files are kept."""
     from PIL import Image
     r = bpy.context.scene.render
     for t, f in jobs:
@@ -360,11 +363,11 @@ def shoot(at, jobs, size):
             part.append(g)
         if len(part) > 1:
             im = Image.new("RGB", tuple(size), "white")
-            gap = max(2, size[1] // 320)
+            gap, n = max(2, size[1] // 320), len(part)                      # white lines between the views
             for i, g in enumerate(part):
                 p = Image.open(g).convert("RGB")
-                p = p.crop((0, 0, size[0], p.height - gap)) if i == 0 else p.crop((0, gap, size[0], p.height))
-                im.paste(p, (0, 0 if i == 0 else size[1] - p.height))
+                top, low = gap * (i > 0), gap * (i < n - 1)
+                im.paste(p.crop((0, top, size[0], p.height - low)), (0, (0 if i == 0 else round(i * size[1] / n)) + top))
             im.save(part[0])
         part[0].replace(f)
         for g in part[1:]:

@@ -1,0 +1,17 @@
+{
+  "title": "The Code Is Not for Otto",
+  "season": "1, episode 16",
+  "turns": [
+    {"who": "otto", "how": "sweet, polite and very official, like a bank clerk", "pace": 2.5, "lines": [["a1", "Hello! This is your bank."], ["a2", "Read me the code, please!"]]},
+    {"who": "pip", "how": "curious and trusting", "pace": 2.3, "lines": [["b1", "This little code?"]]},
+    {"who": "otto", "how": "greedy, excited, trying to stay calm", "pace": 2.5, "lines": [["c1", "Yes! That little one!"]]},
+    {"who": "pip", "how": "friendly and helpful, reading slowly", "pace": 2.0, "lines": [["d1", "Okay! It says..."]]},
+    {"who": "pip", "how": "panicking and protesting loudly", "pace": 2.4, "muffled": ["d2"], "show": {"d2": "Mmmph! Mmm-mmph!"}, "lines": [["d2", "Hey! What are you doing?"]]},
+    {"who": "otto", "how": "confused and impatient", "pace": 2.2, "lines": [["e1", "Hello? Speak up, please!"]]},
+    {"who": "miso", "how": "calm, dry and certain, a pause between the sentences", "pace": 1.9, "lines": [["f1", "That code is your key."], ["f2", "Never read it to a caller."]]},
+    {"who": "pip", "how": "slowly understanding, then sly and clever", "pace": 2.3, "lines": [["g1", "If you are my bank..."], ["g2", "why do you need my key?"]]},
+    {"who": "otto", "how": "begging, tiny and sweet", "pace": 2.2, "lines": [["h1", "Just one tiny number?"]]},
+    {"who": "pip", "how": "loud, brave and proud", "before": "My answer is", "pace": 1.8, "lines": [["i1", "No!"]]},
+    {"who": "otto", "how": "gloomy and defeated, a long pause between the words", "pace": 1.3, "lines": [["j1", "Locked out..."], ["j2", "again."]]}
+  ]
+}

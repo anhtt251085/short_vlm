@@ -186,6 +186,26 @@ def cue(kind):
     if kind == "glitch":                                        # a machine switches voices
         steps = np.repeat(np.random.default_rng(5).uniform(220, 1900, 40), len(t) // 40 + 1)[: len(t)]
         return (np.sign(np.sin(2 * np.pi * np.cumsum(steps) / SR)) * np.exp(-t * 11) * .12 + band(noise(len(t), 11), 1500, 8000) * np.exp(-t * 26) * .25).astype(np.float32)
+    if kind == "purr":                                          # a sleeping cat: 26 soft beats a second, breathing in and out
+        return (band(noise(len(t), 12), 45, 420) * (.5 + .5 * np.sin(2 * np.pi * 26 * t)) ** 2 * np.sin(np.pi * np.clip(t / 1.15, 0, 1)) ** .7 * 1.5).astype(np.float32)
+    if kind == "pulse":                                         # a heart monitor: one beat
+        return (np.sin(2 * np.pi * 980 * t) * (t < .11) * np.clip(t / .006, 0, 1) * np.clip((.11 - t) / .02, 0, 1) * .30).astype(np.float32)
+    if kind == "flat":                                          # and no more beats
+        return (np.sin(2 * np.pi * 980 * t) * np.clip(t / .006, 0, 1) * np.clip((1.18 - t) / .25, 0, 1) * .24).astype(np.float32)
+    if kind == "buzz":                                          # a telephone that shakes on a table
+        return (np.sign(np.sin(2 * np.pi * 148 * t)) * band(noise(len(t), 13), 80, 900) * ((t % .42) < .26) * (t < .72) * 1.1 + np.sin(2 * np.pi * 148 * t) * ((t % .42) < .26) * (t < .72) * .16).astype(np.float32)
+    if kind == "lock":                                          # a padlock snaps shut
+        return (sum(np.pad(band(noise(1500, 70 + i), (900, 2200)[i], 9000) * np.exp(-np.arange(1500) / (160, 90)[i]), (int(i * .055 * SR), len(t)))[: len(t)] * (.55, .8)[i] for i in range(2)) + np.sin(2 * np.pi * 2350 * t) * np.exp(-t * 26) * .10).astype(np.float32)
+    if kind == "boing":                                         # something springs out
+        return (np.sin(2 * np.pi * np.cumsum(260 + 190 * np.exp(-t * 3) * np.sin(2 * np.pi * 13 * t) + 200 * t) / SR) * np.exp(-t * 6.5) * .36).astype(np.float32)
+    if kind == "squeak":                                        # a rubber duck
+        return (sum(np.pad(np.sin(2 * np.pi * np.cumsum(np.interp(np.arange(6000) / SR, (0, .05, .13), q)) / SR) * np.hanning(6000), (int(i * .17 * SR), len(t)))[: len(t)] for i, q in enumerate(((900, 1750, 1200), (1100, 1500, 800)))) * .30).astype(np.float32)
+    if kind == "whine":                                         # a puppy in a box
+        return (sweep(620, 1050, .30) * np.sin(np.pi * np.clip(t / .75, 0, 1)) * (1 + .3 * np.sin(2 * np.pi * 7 * t)) * .16).astype(np.float32)
+    if kind == "news":                                          # three urgent notes
+        return (chime((69, 69, 76), .15, "synth") * .85).astype(np.float32)
+    if kind == "chomp":                                         # a big bite
+        return (sum(np.pad(band(noise(3600, 80 + i), 250, 3800) * np.exp(-np.arange(3600) / 620), (int(i * .24 * SR), len(t)))[: len(t)] for i in range(3)) * .50).astype(np.float32)
     if kind == "end":
         return (chime((69, 73, 76, 81), .06, "keys") * .8).astype(np.float32)
     return np.zeros(1, np.float32)
