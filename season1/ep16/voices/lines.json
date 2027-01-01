@@ -1,0 +1,473 @@
+{
+ "a1": {
+  "who": "otto",
+  "text": "Hello! This is your bank.",
+  "dur": 1.59,
+  "words": [
+   [
+    0.0,
+    0.241,
+    "həlˈQ!",
+    "Hello!"
+   ],
+   [
+    0.865,
+    0.986,
+    "ðˈɪs",
+    "This"
+   ],
+   [
+    1.066,
+    1.106,
+    "ɪz",
+    "is"
+   ],
+   [
+    1.147,
+    1.287,
+    "jɔː",
+    "your"
+   ],
+   [
+    1.368,
+    1.549,
+    "bˈaŋk.",
+    "bank."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "a2": {
+  "who": "otto",
+  "text": "Read me the code, please!",
+  "dur": 1.35,
+  "words": [
+   [
+    0.042,
+    0.183,
+    "ɹˈiːd",
+    "Read"
+   ],
+   [
+    0.243,
+    0.324,
+    "mˌiː",
+    "me"
+   ],
+   [
+    0.404,
+    0.465,
+    "ðə",
+    "the"
+   ],
+   [
+    0.545,
+    0.827,
+    "kˈQd,",
+    "code,"
+   ],
+   [
+    0.927,
+    1.289,
+    "plˈiːz!",
+    "please!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "b1": {
+  "who": "pip",
+  "text": "This little code?",
+  "dur": 1.02,
+  "words": [
+   [
+    0.022,
+    0.164,
+    "ðˈɪs",
+    "This"
+   ],
+   [
+    0.326,
+    0.57,
+    "lˈɪTᵊl",
+    "little"
+   ],
+   [
+    0.651,
+    0.977,
+    "kˈOd?",
+    "code?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "c1": {
+  "who": "otto",
+  "text": "Yes! That little one!",
+  "dur": 2.0,
+  "words": [
+   [
+    0.02,
+    0.283,
+    "jˈɛs!",
+    "Yes!"
+   ],
+   [
+    1.232,
+    1.393,
+    "ðˌat",
+    "That"
+   ],
+   [
+    1.474,
+    1.696,
+    "lˈɪtᵊl",
+    "little"
+   ],
+   [
+    1.797,
+    1.959,
+    "wˈʌn!",
+    "one!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "d1": {
+  "who": "pip",
+  "text": "Okay! It says...",
+  "dur": 1.46,
+  "words": [
+   [
+    0.061,
+    0.385,
+    "ˌOkˈA!",
+    "Okay!"
+   ],
+   [
+    0.891,
+    0.932,
+    "ˌɪt",
+    "It"
+   ],
+   [
+    1.033,
+    1.397,
+    "sˈɛz...",
+    "says..."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "d2": {
+  "who": "pip",
+  "text": "Hey! What are you doing?",
+  "dur": 1.81,
+  "words": [
+   [
+    0.0,
+    0.815,
+    "",
+    "Mmmph!"
+   ],
+   [
+    0.905,
+    1.72,
+    "",
+    "Mmm-mmph!"
+   ]
+  ],
+  "phone": false,
+  "muffled": true
+ },
+ "e1": {
+  "who": "otto",
+  "text": "Hello? Speak up, please!",
+  "dur": 2.34,
+  "words": [
+   [
+    0.02,
+    0.282,
+    "həlˈQ?",
+    "Hello?"
+   ],
+   [
+    1.311,
+    1.573,
+    "spˈiːk",
+    "Speak"
+   ],
+   [
+    1.714,
+    1.775,
+    "ˌʌp,",
+    "up,"
+   ],
+   [
+    1.896,
+    2.198,
+    "plˈiːz!",
+    "please!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "f1": {
+  "who": "miso",
+  "text": "That code is your key.",
+  "dur": 1.58,
+  "words": [
+   [
+    0.081,
+    0.241,
+    "ðˌat",
+    "That"
+   ],
+   [
+    0.382,
+    0.724,
+    "kˈQd",
+    "code"
+   ],
+   [
+    0.784,
+    0.845,
+    "ɪz",
+    "is"
+   ],
+   [
+    0.905,
+    1.066,
+    "jɔː",
+    "your"
+   ],
+   [
+    1.166,
+    1.368,
+    "kˈiː.",
+    "key."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "f2": {
+  "who": "miso",
+  "text": "Never read it to a caller.",
+  "dur": 1.51,
+  "words": [
+   [
+    0.122,
+    0.364,
+    "nˈɛvə",
+    "Never"
+   ],
+   [
+    0.464,
+    0.625,
+    "ɹˈiːd",
+    "read"
+   ],
+   [
+    0.705,
+    0.766,
+    "ɪt",
+    "it"
+   ],
+   [
+    0.806,
+    0.866,
+    "tuː",
+    "to"
+   ],
+   [
+    0.967,
+    0.987,
+    "ɐ",
+    "a"
+   ],
+   [
+    1.047,
+    1.47,
+    "kˈɔːlə.",
+    "caller."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "g1": {
+  "who": "pip",
+  "text": "If you are my bank...",
+  "dur": 1.33,
+  "words": [
+   [
+    0.121,
+    0.182,
+    "ˌɪf",
+    "If"
+   ],
+   [
+    0.282,
+    0.423,
+    "ju",
+    "you"
+   ],
+   [
+    0.543,
+    0.644,
+    "ɑɹ",
+    "are"
+   ],
+   [
+    0.724,
+    0.845,
+    "mˈI",
+    "my"
+   ],
+   [
+    1.006,
+    1.287,
+    "bˈæŋk...",
+    "bank..."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "g2": {
+  "who": "pip",
+  "text": "why do you need my key?",
+  "dur": 1.91,
+  "words": [
+   [
+    0.141,
+    0.342,
+    "wˌI",
+    "why"
+   ],
+   [
+    0.463,
+    0.563,
+    "dˈu",
+    "do"
+   ],
+   [
+    0.623,
+    0.744,
+    "ju",
+    "you"
+   ],
+   [
+    0.844,
+    1.025,
+    "nˈid",
+    "need"
+   ],
+   [
+    1.126,
+    1.246,
+    "mˈI",
+    "my"
+   ],
+   [
+    1.427,
+    1.849,
+    "kˈi?",
+    "key?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "h1": {
+  "who": "otto",
+  "text": "Just one tiny number?",
+  "dur": 1.57,
+  "words": [
+   [
+    0.031,
+    0.254,
+    "ʤˈʌst",
+    "Just"
+   ],
+   [
+    0.476,
+    0.577,
+    "wˈʌn",
+    "one"
+   ],
+   [
+    0.719,
+    1.083,
+    "tˈIni",
+    "tiny"
+   ],
+   [
+    1.184,
+    1.488,
+    "nˈʌmbə?",
+    "number?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "i1": {
+  "who": "pip",
+  "text": "No!",
+  "dur": 0.71,
+  "words": [
+   [
+    0.154,
+    0.557,
+    "nˈO!",
+    "No!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "j1": {
+  "who": "otto",
+  "text": "Locked out...",
+  "dur": 1.19,
+  "words": [
+   [
+    0.101,
+    0.383,
+    "lˈɒkt",
+    "Locked"
+   ],
+   [
+    1.049,
+    1.15,
+    "ˈWt...",
+    "out..."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "j2": {
+  "who": "otto",
+  "text": "again.",
+  "dur": 0.56,
+  "words": [
+   [
+    0.135,
+    0.518,
+    "əɡˈɛn.",
+    "again."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ }
+}
