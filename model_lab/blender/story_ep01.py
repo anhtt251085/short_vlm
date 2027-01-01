@@ -60,7 +60,7 @@ def script(S, E):
             (S("e1", -.05), dict(mood="calm", tilt=5)), (E("e1", .05), dict(mood="dry", to=(18, 14, -8), tilt=-4)), (G.REAL, dict(mood="calm", to=(-16, -8, 0), tilt=-4)), (S("f1", .3), dict(mood="kind", to="us", tilt=5, nod=4)), (E("f1", -.05), dict(nod=0, tilt=-3)),
             (G.GO, dict(mood="dry", to="pip")),
         ],
-        tips=[(.15, E("a1", .1), "Your parcel needs you. NOW!"), (S("e2", -.1), E("e2", .15), "Clue 1: no name"), (S("e3", -.05), E("e3", .2), "Clue 2: a surprise fee"), (E("i1", .45), END, "Not expected? Check the real app.")],
+        tips=[(.15, E("a1", .1), "Your parcel needs you. NOW!"), (S("e2", -.1), E("e2", .15), "Clue 1: no name"), (S("e3", -.05), E("e3", .2), "Clue 2: a surprise fee"), (E("i1", .45), END, "Not expecting it? Check the real app.")],
         cues=[(0, "whine"), (.10, "shock"), (G.FEE + .05, "pop"), (G.FEE + .75, "coin"), (G.PIP, "cut"), (G.BACK, "whine"), (S("c1", -.05), "tap"), (G.WHERE, "cut"), (G.FREEZE, "freeze"), (G.NAME, "tick"), (G.BILL, "tick"), (G.REAL, "tick"), (G.GO, "go"), (G.THANKS + .2, "pop"), (G.LOVE, "sad"),
               (G.OPEN1, "boing"), (G.OPEN2, "boing"), (G.OPEN3, "boing"), (G.OPEN3 + .42, "squeak"), (G.DUCK, "cut"), (E("i1", .20), "squeak"), (E("i1", .75), "big")],
         moods=[(0, 0), (G.PIP, 2), (G.BACK, 0), (G.WHERE, 2), (G.FREEZE, 1), (G.GO, 2), (G.LOVE, 1)],
