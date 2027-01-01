@@ -5,6 +5,8 @@ How the trick comes out: a sound and a slow reveal; nobody stops time. Run it wi
 
 import math
 
+import numpy as np
+
 import bits
 from mathutils import Vector
 from stage import DEN, hold
@@ -26,7 +28,7 @@ def script(S, E):
             (PLUG, ("home", (-.26, -2.80, .84), (-.25, -2.62, .86), (-.23, 0, .80), (-.22, 0, .81), 50, 2.8)),        # the plug
             (NOISE, ("den", (.00, -2.15, .92), (.02, -1.78, .94), (-.01, 0, .83), (.00, 0, .85), 50, 2.0)),
             (NOT, ("home", (-.36, -2.25, .90), (-.34, -2.12, .90), (-.32, 0, .84), (-.31, 0, .84), 50, 2.2)),
-            (CAT_, ("home", (.10, -2.95, .96), (.40, -3.05, .98), (.10, 0, .84), (.36, 0, .82), 42, 4.0)),         # and the camera finds the engine
+            (CAT_, ("home", (.08, -2.95, .96), (.27, -3.12, .98), (.08, 0, .84), (.25, 0, .82), 42, 4.0)),         # and the camera finds the engine
             (HELLO, ("home", (.56, -1.95, .98), (.58, -1.72, 1.00), (.62, 0, .99), (.62, 0, 1.01), 50, 2.6)),
             (BYE, ("home", (-.36, -2.20, .84), (-.34, -2.05, .86), (-.32, 0, .84), (-.31, 0, .84), 50, 2.2)),
             (LOST, ("den", (.06, -2.30, .96), (.03, -1.90, .94), (.00, 0, .82), (.00, 0, .82), 50, 2.2)),            # time of death
@@ -88,7 +90,8 @@ def act(t, c, show):
     hold(th["otto_phone"], x, p + (-.060, -.050, .030), (-8, -8, 14))
     listen = show.a["otto"].share("front", "mic", t)
     q = x.tip["arm1"]
-    at = q[-1] + (-.020, -.030, .050)
+    low = show.a["otto"].share("front", "hug", t) + show.a["otto"].share("front", "chin", t)
+    at = q[-1] + np.array((-.020, -.030, .050)) + np.array((.015, -.020, -.120)) * low      # on the chest, never over the mouth
     on_phone = p + (-.050, -.090, .020)
     at = at * (1 - listen) + on_phone * listen
     hold(th["chest"], x, at, (0, 0, 180 * listen), )
