@@ -45,3 +45,9 @@ Look at fast actions picture by picture, not only on the sheet. Repair in `story
 ```bash
 ffmpeg -v error -framerate 12 -i $W/full/frames/%04d.png -c:v libx264 -crf 12 -pix_fmt yuv420p pictures.mp4
 ```
+
+Make these copies in the work folder, play them to the end, and only then put them in the repository. A file that is moved while it is still being written has no ending and does not open, and nothing says so until somebody tries.
+
+```bash
+for f in *.mp4; do ffmpeg -v error -i $f -f null - && echo "$f plays to the end"; done
+```
