@@ -46,7 +46,7 @@ def script(S, E):
             (G.SLY, ("home", (.24, -2.50, .86), (.20, -2.28, .88), (-.045, 0, .80), (-.03, 0, .82), 50, 2.8)),            # thinking, at last
             (G.BEG, ("den", (.05, -2.30, 1.36), (.04, -2.05, 1.32), (.00, 0, .76), (.00, 0, .76), 46, 2.4)),
             (G.NO, ("home", (.34, -2.34, .52), (.30, -2.16, .56), (.00, 0, .80), (.00, 0, .82), 46, 3.0)),
-            (G.OUT, ("den", (.04, -2.72, 1.00), (.03, -2.86, 1.32), (.00, 0, .92), (.00, 0, 1.07), 46, 3.0)),          # and who sits up there?
+            (G.OUT, ("den", (.04, -2.72, 1.00), (.03, -2.86, 1.48), (.00, 0, 1.00), (.00, 0, 1.085), 46, 3.0)),          # and who sits up there?
         ],
         pip=[
             (0, dict(at=(.10, -.05, 0), R="aside", L="down", mood="happy", to="us")), (.10, dict(mood="shock", to="screen", nod=8, hop=True, L="up")), (.62, dict(mood="happy", to=(-16, -14, -2), nod=2, tilt=-6, L="talk")), (S("a1", .5), dict(tilt=5)),
@@ -97,7 +97,7 @@ def act(t, c, show):
         top = bits.on(x, "bulb", (.02, .10, 1.245), (0, 0, 0), th["lock2"], .74 * k)
         th["lock2"].location.z += .03 * abs(math.sin(t * 9))
         bits.lock_face(th["lp2"], (.2, -.6), .9, 0, 1, 0, t)
-        bits.put(th["card2"], top + Vector((.01, -.05, .385 * k)), (0, 6 * math.sin(t * 5), 0), .84 * k)
+        bits.put(th["card2"], top + Vector((.01, -.05, .36 * k)), (0, 6 * math.sin(t * 5), 0), .84 * k)
         return
     x, lock, lp, card = x["pip"], th["lock"], th["lp"], th["card"]
     g = th["pip_phone"].location
