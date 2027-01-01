@@ -1,0 +1,395 @@
+{
+ "a1": {
+  "who": "otto",
+  "text": "We interrupt reality!",
+  "dur": 1.58,
+  "words": [
+   [
+    0.06,
+    0.181,
+    "wˌiː",
+    "We"
+   ],
+   [
+    0.382,
+    0.824,
+    "ˌɪntəɹˈʌpt",
+    "interrupt"
+   ],
+   [
+    0.884,
+    1.427,
+    "ɹɪˈalɪti!",
+    "reality!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "a2": {
+  "who": "otto",
+  "text": "The moon... is cheese!",
+  "dur": 2.12,
+  "words": [
+   [
+    0.049,
+    0.15,
+    "ðə",
+    "The"
+   ],
+   [
+    0.21,
+    0.532,
+    "mˈuːn...",
+    "moon..."
+   ],
+   [
+    1.074,
+    1.175,
+    "ɪz",
+    "is"
+   ],
+   [
+    1.416,
+    2.039,
+    "ʧˈiːz!",
+    "cheese!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "b1": {
+  "who": "pip",
+  "text": "Miso! The moon is cheese!",
+  "dur": 2.17,
+  "words": [
+   [
+    0.04,
+    0.383,
+    "mˈisO!",
+    "Miso!"
+   ],
+   [
+    1.029,
+    1.11,
+    "ðə",
+    "The"
+   ],
+   [
+    1.17,
+    1.352,
+    "mˈun",
+    "moon"
+   ],
+   [
+    1.433,
+    1.493,
+    "ɪz",
+    "is"
+   ],
+   [
+    1.614,
+    2.099,
+    "ʧˈiz!",
+    "cheese!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "c1": {
+  "who": "miso",
+  "text": "Who says so?",
+  "dur": 0.8,
+  "words": [
+   [
+    0.033,
+    0.135,
+    "hˌuː",
+    "Who"
+   ],
+   [
+    0.237,
+    0.421,
+    "sˈɛz",
+    "says"
+   ],
+   [
+    0.503,
+    0.748,
+    "sˌQ?",
+    "so?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "d1": {
+  "who": "pip",
+  "text": "Everybody!",
+  "dur": 0.75,
+  "words": [
+   [
+    0.132,
+    0.637,
+    "ˈɛvɹibədi!",
+    "Everybody!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "e1": {
+  "who": "otto",
+  "text": "It's true! I delivered it!",
+  "dur": 1.97,
+  "words": [
+   [
+    0.081,
+    0.222,
+    "ˌɪts",
+    "It's"
+   ],
+   [
+    0.343,
+    0.626,
+    "tɹˈuː!",
+    "true!"
+   ],
+   [
+    1.292,
+    1.313,
+    "ˌI",
+    "I"
+   ],
+   [
+    1.414,
+    1.757,
+    "dɪlˈɪvəd",
+    "delivered"
+   ],
+   [
+    1.817,
+    1.918,
+    "ɪt!",
+    "it!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "e2": {
+  "who": "otto",
+  "text": "It's true! I sliced it!",
+  "dur": 1.65,
+  "words": [
+   [
+    0.091,
+    0.233,
+    "ˌɪts",
+    "It's"
+   ],
+   [
+    0.314,
+    0.576,
+    "tɹˈuː!",
+    "true!"
+   ],
+   [
+    0.92,
+    0.94,
+    "ˌI",
+    "I"
+   ],
+   [
+    1.082,
+    1.466,
+    "slˈIst",
+    "sliced"
+   ],
+   [
+    1.567,
+    1.607,
+    "ɪt!",
+    "it!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "e3": {
+  "who": "otto",
+  "text": "It's true! I said so!",
+  "dur": 1.91,
+  "words": [
+   [
+    0.071,
+    0.233,
+    "ˌɪts",
+    "It's"
+   ],
+   [
+    0.313,
+    0.576,
+    "tɹˈuː!",
+    "true!"
+   ],
+   [
+    1.181,
+    1.201,
+    "ˌI",
+    "I"
+   ],
+   [
+    1.322,
+    1.504,
+    "sˈɛd",
+    "said"
+   ],
+   [
+    1.585,
+    1.867,
+    "sˌQ!",
+    "so!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "f1": {
+  "who": "miso",
+  "text": "Three witnesses.",
+  "dur": 1.28,
+  "words": [
+   [
+    0.141,
+    0.443,
+    "θɹˈiː",
+    "Three"
+   ],
+   [
+    0.604,
+    1.127,
+    "wˈɪtnɪsɪz.",
+    "witnesses."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "f2": {
+  "who": "miso",
+  "text": "One octopus.",
+  "dur": 1.19,
+  "words": [
+   [
+    0.233,
+    0.334,
+    "wˈʌn",
+    "One"
+   ],
+   [
+    0.575,
+    1.038,
+    "ˈɒktəpəs.",
+    "octopus."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "g1": {
+  "who": "pip",
+  "text": "And I almost shared it!",
+  "dur": 1.37,
+  "words": [
+   [
+    0.031,
+    0.112,
+    "ˌænd",
+    "And"
+   ],
+   [
+    0.152,
+    0.173,
+    "ˌI",
+    "I"
+   ],
+   [
+    0.435,
+    0.759,
+    "ˈɔlmOst",
+    "almost"
+   ],
+   [
+    0.839,
+    1.143,
+    "ʃˈɛɹd",
+    "shared"
+   ],
+   [
+    1.223,
+    1.325,
+    "ɪt!",
+    "it!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "h1": {
+  "who": "otto",
+  "text": "Breaking news!",
+  "dur": 1.2,
+  "words": [
+   [
+    0.04,
+    0.443,
+    "bɹˈAkɪŋ",
+    "Breaking"
+   ],
+   [
+    0.564,
+    0.967,
+    "njˈuːz!",
+    "news!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "h2": {
+  "who": "otto",
+  "text": "The moon is gone.",
+  "dur": 1.25,
+  "words": [
+   [
+    0.04,
+    0.121,
+    "ðə",
+    "The"
+   ],
+   [
+    0.202,
+    0.443,
+    "mˈuːn",
+    "moon"
+   ],
+   [
+    0.584,
+    0.645,
+    "ɪz",
+    "is"
+   ],
+   [
+    0.725,
+    1.128,
+    "ɡˈɒn.",
+    "gone."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ }
+}
