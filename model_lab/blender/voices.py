@@ -86,7 +86,11 @@ def heard(a, rate):
 
 
 def same_words(a, b):
-    norm = lambda s: [letters(w) for w in s.replace("10", "ten").replace("moustache", "mustache").split() if letters(w)]  # noqa: E731
+    def norm(s):
+        s = " ".join(letters(w) for w in s.replace("10", "ten").replace("-", " ").split() if letters(w))
+        for heard_as, meant in (("moustache", "mustache"), ("mommy", "mummy"), ("me so", "miso"), ("meso", "miso")):       # the same sounds
+            s = s.replace(heard_as, meant)
+        return s.split()
     return difflib.SequenceMatcher(None, norm(a), norm(b)).ratio()
 
 

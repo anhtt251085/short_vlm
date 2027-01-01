@@ -8,7 +8,7 @@
     {"who": "miso", "how": "calm, dry, mildly curious", "before": "Pip.", "pace": 2.0, "lines": [["e1", "Who is on the phone?"]]},
     {"who": "pip", "how": "annoyed, busy and rushed", "pace": 2.8, "lines": [["f1", "Not now, Miso!"], ["f2", "Miso is in trouble!"]]},
     {"who": "pip", "how": "slow, whispering, confused and a little scared", "pace": 1.7, "lines": [["f3", "Wait."], ["g1", "If you are here..."], ["g2", "then who is that?"]]},
-    {"who": "otto", "voice": "miso", "how": "silly, sweet and far too cheerful", "pace": 2.0, "lines": [["h1", "It's only me, Miso!"], ["h2", "Meow!"]]},
+    {"who": "otto", "voice": "miso", "how": "silly, sweet and far too cheerful", "pace": 1.6, "lines": [["h1", "It's only me, Miso!"], ["h2", "Meow!"]]},
     {"who": "otto", "how": "proud, evil and theatrical, enjoying every word", "pace": 2.1, "lines": [["i1", "One little video of you..."], ["i2", "and your voice is mine!"]]},
     {"who": "miso", "how": "cold, quiet and serious, a pause between the sentences", "pace": 1.8, "lines": [["j1", "Somebody stole my voice."], ["j2", "Ask for our secret word."]]},
     {"who": "pip", "how": "sweet and sly, pretending to be innocent", "pace": 2.2, "lines": [["k1", "Miso, one small question."], ["k2", "What is our secret word?"]]},
