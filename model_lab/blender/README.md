@@ -99,10 +99,13 @@ python rig.py build --who otto --out ../../assets/actors
 ```
 
 ## A story, from text to video
-1. Write the lines in `stories/<name>.json`, each turn with a short acting direction (`how`), and speak them with `voices.py` (VoxCPM2, separate Python 3.12, see the top of that file). The voices are described in `stories/cast.json`.
+1. Write the lines in `stories/<name>.json`, each turn with a short acting direction (`how`), and speak them with `voices.py` (VoxCPM2, separate Python 3.12, see the top of that file). The voices are described in `stories/cast.json`. No real person's voice is copied. The VoxCPM2 model card allows business use, forbids impersonation and fraud, and asks for AI-made speech to be labeled, so switch on the platform's AI label when posting.
 2. Write `story_<name>.py`: the planned start and length of each line, the shots, and how each character moves. Real voices are never exactly that long, so the movement, cuts, sounds, and captions stretch to fit them. Copy `story_boss.py`; the shared parts are in `stage.py`.
 3. Check single pictures first, then render. Finished pictures are kept, so a stopped render continues where it was.
 
+```bash
+python voices.py story stories/boss.json --out out/boss/voices --takes 4
+```
 ```bash
 python story_boss.py still --voices out/boss/voices --out out/boss --at 1 5.5 16
 ```

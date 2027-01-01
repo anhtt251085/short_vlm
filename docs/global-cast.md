@@ -1,7 +1,7 @@
 # Worldwide cast (draft 1): Pip, Otto, Miso
 
 A second cast for an English-first channel. The Vietnamese cast in `character-bible.md` is unchanged.
-Status: the suggested set (Pip A, Otto B, Miso C) exists as reusable 3D actors in `assets/actors/`, and story 1 is a finished sample (`model_lab/blender/story_boss.py`). Names are not checked for trademarks.
+Status: the suggested set (Pip A, Otto B, Miso C) exists as reusable 3D actors in `assets/actors/`, and story 1 is a finished sample (`model_lab/blender/story_boss.py`). The voices are made with VoxCPM2 from written descriptions: Pip a hopeful young man, Otto a smooth salesman, Miso a dry British woman. These are first picks, waiting for a listening check. Names are not checked for trademarks.
 
 | Character | Role | Always true |
 |---|---|---|

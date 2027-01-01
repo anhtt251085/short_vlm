@@ -100,6 +100,14 @@ def likeness(a, b, rate):
     return float(x @ y)
 
 
+def even(a, rate):
+    """Every turn at the same loudness, with the highest peaks rounded off."""
+    h = rate // 50
+    level = np.sqrt((a[: len(a) // h * h].reshape(-1, h) ** 2).mean(1))
+    a = a * .13 / np.sqrt((level[level > level.max() * .15] ** 2).mean())
+    return np.where(np.abs(a) > .6, np.sign(a) * (.6 + .3 * np.tanh((np.abs(a) - .6) / .3)), a).astype(np.float32)
+
+
 def quiet_edges(a, rate, s, e, before, after):
     """Widen [s, e] to where the sound really starts and stops, without going into the neighbours."""
     h = rate // 100
@@ -147,12 +155,12 @@ def story(file, out, takes):
                 sf.write(f, a, rate, subtype="PCM_16")
             a, rate = sf.read(f, dtype="float32")
             right, like, pace = same_words(text, heard(a, rate)), likeness(a, voice, rate), len(text.split()) / (len(a) / rate)
-            score = 10 * right + 6 * like - 3 * abs(np.log2(pace / CAST[who]["pace"]))
+            score = 10 * right + 6 * like - 3 * abs(np.log2(pace / turn.get("pace", CAST[who]["pace"])))
             print(f"{n:02d} {who} take {seed}: words {right:.2f}, same voice {like:.2f}, {pace:.1f} words a second, score {score:.1f}", flush=True)
             if best is None or score > best[0]:
                 best = score, seed, a, rate
         _, seed, a, rate = best
-        a = a / np.abs(a).max() * .85
+        a = even(a, rate)
         print(f"   -> take {seed}")
         for key, text, x, words in cut(a, rate, turn, who):
             sf.write(out / f"{key}.wav", x, rate, subtype="PCM_16")
