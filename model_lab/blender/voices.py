@@ -15,6 +15,7 @@ several times; the takes with every word right are kept, and among those the one
 import argparse
 import difflib
 import json
+import os
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -33,7 +34,7 @@ letters = lambda s: re.sub(r"[^a-z']", "", s.lower().replace("’", "'"))  # noq
 @lru_cache(1)
 def engine():
     from voxcpm import VoxCPM
-    return VoxCPM.from_pretrained("openbmb/VoxCPM2", load_denoiser=False, optimize=False)
+    return VoxCPM.from_pretrained(os.environ.get("VOXCPM", "openbmb/VoxCPM2"), load_denoiser=False, optimize=False)
 
 
 def speak(text, how, seed, ref=None):
@@ -90,8 +91,9 @@ def pitch(a, rate):
     """Middle pitch in Hz, and how much it moves in semitones: a flat voice has a small number."""
     import librosa
     x = librosa.resample(a, orig_sr=rate, target_sr=16000)
-    f, voiced, _ = librosa.pyin(x, fmin=60, fmax=600, sr=16000, frame_length=1024)
-    f = f[voiced]
+    f, voiced, _ = librosa.pyin(x, fmin=70, fmax=700, sr=16000, frame_length=1024, hop_length=256)
+    loud = librosa.feature.rms(y=x, frame_length=1024, hop_length=256)[0]
+    f = f[voiced & (loud > loud.max() * .08)]                              # pauses would count as a very deep voice
     return (float(np.median(f)), float(np.std(12 * np.log2(f / np.median(f))))) if len(f) > 5 else (0.0, 0.0)
 
 
