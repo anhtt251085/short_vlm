@@ -1,0 +1,449 @@
+{
+ "a1": {
+  "who": "otto",
+  "text": "Save this poor umbrella!",
+  "dur": 1.58,
+  "words": [
+   [
+    0.142,
+    0.405,
+    "sˈAv",
+    "Save"
+   ],
+   [
+    0.486,
+    0.628,
+    "ðˈɪs",
+    "this"
+   ],
+   [
+    0.749,
+    0.972,
+    "pˈɔː",
+    "poor"
+   ],
+   [
+    1.093,
+    1.538,
+    "ʌmbɹˈɛlə!",
+    "umbrella!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "b1": {
+  "who": "pip",
+  "text": "Oh no! Why is it crying?",
+  "dur": 2.34,
+  "words": [
+   [
+    0.182,
+    0.262,
+    "ˈO",
+    "Oh"
+   ],
+   [
+    0.444,
+    0.665,
+    "nˈO!",
+    "no!"
+   ],
+   [
+    1.31,
+    1.451,
+    "wˌI",
+    "Why"
+   ],
+   [
+    1.572,
+    1.633,
+    "ɪz",
+    "is"
+   ],
+   [
+    1.714,
+    1.754,
+    "ɪt",
+    "it"
+   ],
+   [
+    1.814,
+    2.278,
+    "kɹˈIɪŋ?",
+    "crying?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "c1": {
+  "who": "otto",
+  "text": "It's afraid of rain.",
+  "dur": 1.52,
+  "words": [
+   [
+    0.064,
+    0.185,
+    "ˌɪts",
+    "It's"
+   ],
+   [
+    0.266,
+    0.771,
+    "əfɹˈAd",
+    "afraid"
+   ],
+   [
+    0.892,
+    0.932,
+    "ɒv",
+    "of"
+   ],
+   [
+    1.053,
+    1.437,
+    "ɹˈAn.",
+    "rain."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "d1": {
+  "who": "pip",
+  "text": "How can I help?",
+  "dur": 0.94,
+  "words": [
+   [
+    0.053,
+    0.174,
+    "hˌW",
+    "How"
+   ],
+   [
+    0.235,
+    0.337,
+    "kˈæn",
+    "can"
+   ],
+   [
+    0.439,
+    0.459,
+    "ˌI",
+    "I"
+   ],
+   [
+    0.56,
+    0.764,
+    "hˈɛlp?",
+    "help?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "e1": {
+  "who": "otto",
+  "text": "Coins! Only coins!",
+  "dur": 1.91,
+  "words": [
+   [
+    0.031,
+    0.414,
+    "kˈYnz!",
+    "Coins!"
+   ],
+   [
+    1.061,
+    1.263,
+    "ˈQnli",
+    "Only"
+   ],
+   [
+    1.384,
+    1.767,
+    "kˈYnz!",
+    "coins!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "f1": {
+  "who": "pip",
+  "text": "Who gets the coins?",
+  "dur": 1.15,
+  "words": [
+   [
+    0.063,
+    0.144,
+    "hˌu",
+    "Who"
+   ],
+   [
+    0.245,
+    0.407,
+    "ɡˈɛts",
+    "gets"
+   ],
+   [
+    0.488,
+    0.57,
+    "ðə",
+    "the"
+   ],
+   [
+    0.63,
+    0.995,
+    "kˈYnz?",
+    "coins?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "g1": {
+  "who": "otto",
+  "text": "It's very emotional!",
+  "dur": 1.27,
+  "words": [
+   [
+    0.081,
+    0.203,
+    "ˌɪts",
+    "It's"
+   ],
+   [
+    0.365,
+    0.669,
+    "vˈɛɹi",
+    "very"
+   ],
+   [
+    0.771,
+    1.197,
+    "ɪmˈQʃənᵊl!",
+    "emotional!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "h1": {
+  "who": "miso",
+  "text": "Stop.",
+  "dur": 0.8,
+  "words": [
+   [
+    0.211,
+    0.593,
+    "stˈɒp.",
+    "Stop."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "h2": {
+  "who": "miso",
+  "text": "Those tears are tap water.",
+  "dur": 1.94,
+  "words": [
+   [
+    0.079,
+    0.28,
+    "ðˈQz",
+    "Those"
+   ],
+   [
+    0.421,
+    0.743,
+    "tˈɪəz",
+    "tears"
+   ],
+   [
+    0.924,
+    1.004,
+    "ɑː",
+    "are"
+   ],
+   [
+    1.165,
+    1.406,
+    "tˈap",
+    "tap"
+   ],
+   [
+    1.527,
+    1.889,
+    "wˈɔːtə.",
+    "water."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "i1": {
+  "who": "miso",
+  "text": "Kindness is good. Check first.",
+  "dur": 2.64,
+  "words": [
+   [
+    0.03,
+    0.534,
+    "kˈIndnɪs",
+    "Kindness"
+   ],
+   [
+    0.594,
+    0.655,
+    "ɪz",
+    "is"
+   ],
+   [
+    0.735,
+    0.957,
+    "ɡˈʊd.",
+    "good."
+   ],
+   [
+    1.723,
+    1.965,
+    "ʧˈɛk",
+    "Check"
+   ],
+   [
+    2.126,
+    2.488,
+    "fˈɜːst.",
+    "first."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "j1": {
+  "who": "pip",
+  "text": "I still want to help.",
+  "dur": 1.36,
+  "words": [
+   [
+    0.071,
+    0.091,
+    "ˌI",
+    "I"
+   ],
+   [
+    0.272,
+    0.573,
+    "stˈɪl",
+    "still"
+   ],
+   [
+    0.654,
+    0.815,
+    "wˈɑnt",
+    "want"
+   ],
+   [
+    0.875,
+    0.935,
+    "tu",
+    "to"
+   ],
+   [
+    0.996,
+    1.197,
+    "hˈɛlp.",
+    "help."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "j2": {
+  "who": "pip",
+  "text": "At a place I looked up.",
+  "dur": 1.31,
+  "words": [
+   [
+    0.073,
+    0.113,
+    "ˌæt",
+    "At"
+   ],
+   [
+    0.174,
+    0.194,
+    "ɐ",
+    "a"
+   ],
+   [
+    0.314,
+    0.596,
+    "plˈAs",
+    "place"
+   ],
+   [
+    0.676,
+    0.717,
+    "ˌI",
+    "I"
+   ],
+   [
+    0.797,
+    0.998,
+    "lˈʊkt",
+    "looked"
+   ],
+   [
+    1.119,
+    1.179,
+    "ˌʌp.",
+    "up."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "k1": {
+  "who": "otto",
+  "text": "Now I'm the sad umbrella.",
+  "dur": 1.99,
+  "words": [
+   [
+    0.101,
+    0.303,
+    "nˈW",
+    "Now"
+   ],
+   [
+    0.626,
+    0.727,
+    "ˌIm",
+    "I'm"
+   ],
+   [
+    0.828,
+    0.929,
+    "ðə",
+    "the"
+   ],
+   [
+    1.05,
+    1.353,
+    "sˈad",
+    "sad"
+   ],
+   [
+    1.474,
+    1.898,
+    "ʌmbɹˈɛlə.",
+    "umbrella."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ }
+}
