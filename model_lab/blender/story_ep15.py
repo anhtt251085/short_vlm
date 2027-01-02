@@ -37,17 +37,17 @@ LIGHT["ep15"] = {"nook": list(MORNING), "wooing": [(74, "#FFDCC8"), (26, "#FFB6D
 def script(S, E):
     W = lambda k, q: S(k) + q * (E(k) - S(k))  # noqa: E731               # inside a line: 0 is its start, 1 its end
     c = CUT
-    c |= dict(HEARTS=W("a1", .49), TUESDAY=S("b1", -.26), WEDNESDAY=S("c1", -.30), HOPE=S("d1", -.52), MUCH=S("e1", -.26), BILL=W("e1", .40), PAPER=E("e1", .06), READ=S("f1", -.16), EACH=W("f1", .46), DROP=E("f1", .42),
-              ALONE=S("g1", -.85), COMES=E("g1", .42), PART=S("h1", -.30), LOVE=S("h2", -.22), SIT=S("i1", -.34), FREE=S("j1", -.30), REST=E("j1", .22), FANS=S("k1", -.78), AWAY=E("k1", .12), LEAN=E("k1", .84))
+    c |= dict(HEARTS=W("a1", .49), TUESDAY=S("b1", -.26), WEDNESDAY=S("c1", -.30), HOPE=S("d1", -.52), MUCH=S("e1", -.26), BILL=W("e1", .40), PAPER=E("e1", .06), READ=S("f1", -.16), EACH=W("f1", .46), DROP=E("f1", .36),
+              ALONE=S("g1", -.68), COMES=E("g1", .42), PART=S("h1", -.30), LOVE=S("h2", -.22), SIT=S("i1", -.34), FREE=S("j1", -.30), REST=E("j1", .22), FANS=S("k1", -.78), AWAY=E("k1", .12), LEAN=E("k1", .84))
     c.update(HOP=c["COMES"] + 1.22, TOUCH=c["COMES"] + 1.86)
-    G, END = type("G", (), c), E("k1", 3.0)
+    G, END = type("G", (), c), E("k1", 3.15)
     side = (-19, -19, -3)                                                  # where Pip sees somebody sitting very close
     return dict(
         end=END, wear="romeo", light="ep15", cast={"nook": ("pip", "miso"), "wooing": ("otto",)},
         shots=[
             (0, ("wooing", (.02, -3.50, .92), (.00, -3.20, .92), (.00, 0, .80), (.00, 0, .81), 42, 4.0)),                 # a storm of love
             (G.HEARTS, ("nook", (-.38, -3.05, 1.06), (-.38, -2.82, 1.06), (-.38, 0, .84), (-.38, 0, .86), 42, 3.6)),
-            (G.TUESDAY, ("nook", (-.66, -2.55, 1.02), (-.66, -2.36, 1.02), (-.62, 0, .90), (-.61, 0, .90), 44, 5.0)),      # and today is ...
+            (G.TUESDAY, ("nook", (-.58, -2.55, 1.02), (-.57, -2.36, 1.02), (-.55, 0, .90), (-.54, 0, .90), 44, 5.0)),      # and today is ...
             (G.WEDNESDAY, ("wooing", (-.16, -2.70, .98), (-.14, -2.45, .98), (-.10, 0, .90), (-.08, 0, .90), 45, 3.0)),
             (G.HOPE, ("nook", (-.44, -2.10, .96), (-.46, -1.82, .96), (-.49, 0, .87), (-.49, 0, .88), 48, 2.4)),           # somebody hopes
             (G.MUCH, ("wooing", (.02, -3.10, .94), (.02, -2.95, .94), (-.06, 0, .84), (-.05, 0, .84), 44, 3.6)),
@@ -59,17 +59,17 @@ def script(S, E):
             (G.COMES, ("nook", (1.60, -2.20, 1.12), (1.61, -2.05, 1.12), (1.65, 1.0, 1.02), (1.65, 1.0, 1.02), 46, 3.6)),     # room for one more
             (G.PART, ("nook", (1.16, -.95, 1.16), (1.17, -.82, 1.16), (1.40, 1.0, 1.10), (1.41, 1.0, 1.10), 48, 2.4)),
             (G.LOVE, ("nook", (1.74, -1.95, 1.18), (1.72, -1.80, 1.18), (1.67, 1.0, 1.02), (1.67, 1.0, 1.02), 46, 3.2)),
-            (G.SIT, ("nook", (2.06, -1.62, 1.12), (2.03, -1.44, 1.13), (1.67, 1.0, 1.07), (1.66, 1.0, 1.08), 48, 2.6)),
+            (G.SIT, ("nook", (1.98, -1.72, 1.12), (1.95, -1.54, 1.13), (1.64, 1.0, 1.06), (1.63, 1.0, 1.07), 48, 2.6)),
             (G.FREE, ("nook", (1.62, -1.80, 1.14), (1.61, -1.66, 1.14), (1.65, 1.0, 1.05), (1.65, 1.0, 1.05), 48, 2.8)),
             (G.REST, ("nook", (1.62, -1.75, 1.12), (1.62, -2.45, 1.14), (1.65, 1.0, 1.04), (1.65, 1.0, 1.10), 42, 5.0)),    # as long as you like
-            (G.FANS, ("wooing", (.04, -3.35, .94), (.12, -3.05, .94), (.02, 0, .84), (.12, 0, .82), 42, 4.0)),
+            (G.FANS, ("wooing", (.04, -3.20, .92), (.12, -2.90, .92), (.04, 0, .80), (.12, 0, .78), 42, 4.0)),
         ],
         otto=[
             (0, dict(at=OZ, mood="sweet", to=(8, 6, 6), front="give", side="phone", phone=0, tilt=-7, nod=-5)), (.45, dict(tilt=5, nod=-8, to=(4, 2, 10))), (S("a1", -.12), dict(mood="plead", to="us", front="up", tilt=-8, nod=-4, hop=True)), (W("a1", .30), dict(tilt=7, nod=3, mood="sweet")),
             (G.WEDNESDAY, dict(mood="sweet", to=(-14, -16, 6), front="chin", tilt=9, nod=-3)), (S("c1", .05), dict(mood="plead", tilt=-7, nod=-8, to=(0, 0, 12), front="up")), (W("c1", .45), dict(tilt=8, nod=-3, to="us")), (W("c1", .75), dict(mood="sweet", tilt=-5, nod=4, front="chin")), (E("c1", .05), dict(tilt=6, nod=-2, to=(-16, -18, 2))),
             (G.MUCH, dict(mood="plead", to="us", front="hug", tilt=-7, nod=-5)), (W("e1", .18), dict(tilt=6, nod=-2, mood="sweet")), (G.BILL - .06, dict(mood="bossy", to=(-10, -14, -8), tilt=0, nod=5, front="give", speed=1.8)), (W("e1", .64), dict(tilt=-4, nod=7)), (W("e1", .84), dict(mood="greedy", to="us", tilt=4, nod=1)), (E("e1"), dict(mood="smug", nod=5)),
             (G.FANS, dict(at=OZ, mood="sad", to=(0, 0, -14), side="floor", front="floor", nod=9, tilt=-4)), (S("k1", -.20), dict(mood="sad", to=(14, 16, 0), nod=2, tilt=4, front="give")), (S("k1", .10), dict(mood="sweet", tilt=-5, nod=-2)), (W("k1", .40), dict(to="us", tilt=6, nod=2)), (W("k1", .72), dict(mood="sweet", to=(18, 18, 2), tilt=-4, nod=-3)), (E("k1", .05), dict(tilt=7, nod=1, mood="sweet")),
-            (G.AWAY + .28, dict(mood="think", to=(18, 18, 2), tilt=0, nod=0, front="floor")), (G.AWAY + .55, dict(mood="sad", nod=4)), (G.LEAN, dict(at=(-.12, -.04, 5), mood="think", to=(16, 16, 0), nod=0)), (G.LEAN + .45, dict(mood="sweet", tilt=3, nod=-4)), (G.LEAN + .95, dict(mood="sweet", to=(4, 0, 2), nod=-2)), (G.LEAN + 1.5, dict(mood="sweet", to="us", nod=3)),
+            (G.AWAY + .28, dict(mood="think", to=(18, 18, 2), tilt=0, nod=0, front="floor")), (G.AWAY + .55, dict(mood="sad", nod=4)), (G.LEAN, dict(at=(-.12, -.04, 5), mood="think", to=(16, 16, 0), nod=0)), (G.LEAN + .45, dict(mood="sweet", tilt=3, nod=-4)), (G.LEAN + .95, dict(mood="sweet", to=(4, 0, 2), nod=-2)), (G.LEAN + 1.5, dict(mood="plead", to="us", nod=3)),
         ],
         pip=[
             (0, dict(at=WUB, phone=0, L="down", R="beak", mood="calm", to=(20, 16, -10), nod=5)),
@@ -500,8 +500,8 @@ def hearts(t, th, G):
         rot = np.array((10 * math.sin(t * 1.4 + a[3] * 6), 22 * math.sin(t * 1.5 + a[4] * 6.3), 60 * math.sin(t * .9 + a[6] * 6.3)))
         size = pop(t, born, .28)
         if t > G.DROP:
-            late = .10 + .30 * a[7]
-            s = (t - G.DROP - late) / (.75 + .35 * a[0])
+            late = .02 + .22 * a[7]
+            s = (t - G.DROP - late) / (.62 + .24 * a[0])
             on_table = .30 < abs(goal.x - home.x) < .62 and i % 3 and goal.y < .45
             rest = Vector((home.x + math.copysign(.36 + .22 * a[3], goal.x - home.x), -.45 + .40 * (a[1] - .5), TOP + .012)) if on_table else Vector((X - .50 + 2.3 * (a[3] - .5), -1.35 + .50 * a[4] if not mid else .60 + .35 * a[4], .030))
             flat = np.array((-90 + 8 * (a[5] - .5), 8 * (a[6] - .5), 360 * a[2]))
@@ -643,8 +643,11 @@ def on_stage(t, G, th, show):
     # ---------------------------------------- he leans over to stay in its wind
     if last:
         d = t - G.LEAN
-        s = 0 if d <= 0 else 1 - math.exp(-7 * d) * (math.cos(7 * d) + math.sin(7 * d))
-        x.turn("body", 10 * s, (30 + 1.2 * math.sin(t * 2)) * s + 1.5 * math.sin(t * 2.1), 0)
+        s = 0 if d <= 0 else 1 - math.exp(-5.2 * d) * (math.cos(5.2 * d) + math.sin(5.2 * d))
+        k = show.a["otto"]
+        if d > 0:                                                          # most of it with his neck, so that his feet stay on the floor
+            x.turn("head", float(k.get("nod", t)) + .8 * math.sin(t * 1.1 + 2), float(k.get("tilt", t)) + 1.2 * math.sin(t * .9 + 2) + 15 * s, float(k.get("yaw", t)))
+        x.turn("body", 6 * s, (19 + 1.2 * math.sin(t * 2)) * s + 1.5 * math.sin(t * 2.1), 0)
         x.turn("bulb", 0, 7 * s + 2 * math.sin(t * 2.1 - .8) + 1.5 * math.sin(t * 13) * (s > .5), 0)
         x.face(blink=max(float(x.arm["blink"]), ease(t, G.LEAN + .45, G.LEAN + .62) * (1 - ease(t, G.LEAN + 1.42, G.LEAN + 1.56))))           # so good
         bpy.context.view_layer.update()                                    # the glasses and the petals go with him
