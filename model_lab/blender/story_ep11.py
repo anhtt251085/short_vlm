@@ -454,8 +454,8 @@ def park_scene(t, G, show):
         bits.put(th["purse"], p, (8 * math.sin(t * 24) * (t < .8), 180 + 10 * math.sin(t * 17) * (t < .8), 0), 1.35)
         k = ease(t / G.SHUT)
         if t < G.SHUT + .02:
-            a, b = p + Vector((-.03, -.06, -.16)), me_bird(th["bird"])
-            m = a.lerp(b, k) + Vector((.05 * math.sin(t * 9) - .05 * math.sin(math.pi * k), -.36 * math.sin(math.pi * k), .05 * math.sin(t * 13) * (1 - k)))          # in front of the purse, so we see it go
+            a, b = p + Vector((-.03, -.24, -.16)), me_bird(th["bird"])
+            m = a.lerp(b, k) + Vector((.05 * math.sin(t * 9) - .05 * math.sin(math.pi * k), -.40 * math.sin(math.pi * k), .05 * math.sin(t * 13) * (1 - k)))          # in front of the purse, so we see it go
             bits.put(th["moth"], m, (0, 20 * math.sin(t * 11), 0), 1.25 * (1 - .55 * ease((t - G.SHUT + .12) / .12)))
             for s, w in zip((-1, 1), th["moth_w"]):
                 w.rotation_euler = (0, 0, math.radians(s * 62 * math.sin(t * 31)))
@@ -527,7 +527,8 @@ def stall_scene(t, G, show):
     th, x = show.th, show.x["otto"]
     X = Vector((STALL, 0, 0))
     drift(th["leaves2"], STALL, t)
-    bits.put(th["shop"], X + Vector((.60, .22, 0)))
+    back = .22 if t < G.CARD else .50                                        # room for his arm, which curls in front of the counter
+    bits.put(th["shop"], X + Vector((.60, back, 0)))
     bits.away(th["tablet2"], th["card"], th["crumb"])
     show_page(th["pages2"], 0)
     # ---------------------------------------- first one eye, then the other, then a long thought
@@ -535,7 +536,7 @@ def stall_scene(t, G, show):
             (G.CARD, (-42, 0, 0, .35)), (G.CARD + .9, (-42, 16, 8, .3)), (G.CARD + 1.6, (0, 0, 0, .55)), (G.CARD + 2.5, (10, 0, 46, .5)), (G.CARD + 2.75, (10, 0, 0, .5)), (G.CARD + 3.5, (0, -12, 0, .6))]
     yaw, tilt, nod, lid = jerk(look, t, .13)
     down = ease((t - G.DUCK) / .22) * (1 - pop(t, G.UP, .26))
-    bird(th["bird2"], X + Vector((.45, .22 + .10 * down, .50 - .52 * down)), -8, yaw, tilt, nod, lid, 0, 0, t, 1.45)
+    bird(th["bird2"], X + Vector((.45, back + .10 * down, .50 - .52 * down)), -8, yaw, tilt, nod, lid, 0, 0, t, 1.45)
     O = Vector(x.arm.location)
     if t < G.CARD:
         bits.put(th["tablet2"], O + Vector((.16, -.56, .46 + .010 * math.sin(t * 4))), (-5, 2.5 * math.sin(t * 3), 24))
