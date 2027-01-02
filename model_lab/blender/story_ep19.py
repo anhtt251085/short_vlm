@@ -713,6 +713,9 @@ def maze_(t, show, G, th, S, E):
     for o in (left, right):                                                # they tremble before they are hit
         o.rotation_euler.y += math.radians(.8 * math.sin(t * 47)) * (G.NOTWALLS <= t < G.BOX)
 
+    if G.NOTWALLS <= t < G.BOX:
+        show.x["otto"].face(lids=60, worry=18)                             # eyes wide open: real alarm, also between two moods
+
     # ---- the ground shakes, and dust
     if G.FALL <= t < G.BOX:
         for j, a in enumerate([*LANDS[:5], hit[0] + .46, hit[1] + .46, hit[2] + .46]):
