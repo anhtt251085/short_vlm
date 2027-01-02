@@ -15,7 +15,7 @@ import stage
 import wardrobe
 from kit import add, ball, box, circle, cyl, gradient, lathe, light, lin, paint, plate, text, tube
 from locations import LIGHT
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from stage import hold, holder, pop
 from trio import put
 
@@ -457,6 +457,23 @@ def steer(x, arm, pts, k=1.0, under=((0, 0, -1), (0, -1, 0)), wave=(0, 0, 0)):
     x.tip[arm] = x.reach(arm, p, under=under)
 
 
+def stay(x, k):
+    """Oz leans, and his arms do not: only their roots go with his body, the rest stays where it lies on the floor."""
+    bpy.context.view_layer.update()
+    back = np.array((x.b["body"].matrix @ x.rest["body"].inverted()).inverted())
+    for arm in sorted({b[:4] for b in x.rest if b.startswith("arm")}):
+        bones = [f"{arm}.{j}" for j in range(rig.CH)]
+        old = [x.rest[b] @ x.b[b].matrix_basis for b in bones]
+        p = np.array([m.translation for m in old] + [old[-1] @ Vector((0, x.b[bones[-1]].bone.length, 0))])
+        w = np.clip(np.arange(len(p)) / 7, 0, 1); w = (w * w * (3 - 2 * w) * k)[:, None]
+        p = p * (1 - w) + (p @ back[:3, :3].T + back[:3, 3]) * w
+        for j, b in enumerate(bones):
+            d = p[j + 1] - p[j]; size = np.linalg.norm(d); d = d / size
+            z = np.array(old[j].col[2][:3]); z = z - d * (z @ d); z = z / np.linalg.norm(z); q = np.cross(d, z)
+            m = Matrix([[q[i], d[i] * size / x.b[b].bone.length, z[i], p[j][i]] for i in range(3)] + [[0, 0, 0, 1]])
+            x.b[b].matrix_basis = x.rest[b].inverted() @ m
+
+
 def wing(x, side, to, k=1.0, drop=.05):
     """One of Pip's wings to a point in the world; k 0 leaves it where show.py put it."""
     s = 1 if side == "L" else -1
@@ -649,6 +666,8 @@ def on_stage(t, G, th, show):
             x.turn("head", float(k.get("nod", t)) + .8 * math.sin(t * 1.1 + 2), float(k.get("tilt", t)) + 1.2 * math.sin(t * .9 + 2) + 15 * s, float(k.get("yaw", t)))
         x.turn("body", 6 * s, (19 + 1.2 * math.sin(t * 2)) * s + 1.5 * math.sin(t * 2.1), 0)
         x.turn("bulb", 0, 7 * s + 2 * math.sin(t * 2.1 - .8) + 1.5 * math.sin(t * 13) * (s > .5), 0)
+        if d > 0:
+            stay(x, ease(d, 0, .25))
         x.face(blink=max(float(x.arm["blink"]), ease(t, G.LEAN + .45, G.LEAN + .62) * (1 - ease(t, G.LEAN + 1.42, G.LEAN + 1.56))))           # so good
         bpy.context.view_layer.update()                                    # the glasses and the petals go with him
     fan.blow(t, 1.25 if not last else .85, bits.on(x, "head", (0, -.20, .68)))
