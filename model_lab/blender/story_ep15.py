@@ -19,7 +19,7 @@ from mathutils import Vector
 from stage import hold, holder, pop
 from trio import put
 
-PAUSES = {"a1": 1.05, "b1": .50, "c1": .50, "d1": .85, "e1": .62, "f1": 1.05, "g1": 2.50, "h1": 3.00, "h2": .55, "i1": .90, "j1": .65, "k1": 2.90}
+PAUSES = {"a1": .95, "b1": .46, "c1": .46, "d1": .76, "e1": .56, "f1": .98, "g1": 2.35, "h1": 3.00, "h2": .55, "i1": .80, "j1": .60, "k1": 2.75}
 MOVES = ("otto_phone", "pip_phone")                                        # both telephones are moved by `act`
 X, Z = 200.0, 230.0                                                        # Pip's breakfast corner, and Otto's stage
 TOP = .382                                                                 # how high the table is
@@ -37,10 +37,10 @@ LIGHT["ep15"] = {"nook": list(MORNING), "wooing": [(74, "#FFDCC8"), (26, "#FFB6D
 def script(S, E):
     W = lambda k, q: S(k) + q * (E(k) - S(k))  # noqa: E731               # inside a line: 0 is its start, 1 its end
     c = CUT
-    c |= dict(HEARTS=W("a1", .47), TUESDAY=S("b1", -.26), WEDNESDAY=S("c1", -.30), HOPE=S("d1", -.52), MUCH=S("e1", -.26), BILL=W("e1", .40), PAPER=E("e1", .06), READ=S("f1", -.16), EACH=W("f1", .46), DROP=E("f1", .42),
-              ALONE=S("g1", -.85), COMES=E("g1", .42), PART=S("h1", -.30), LOVE=S("h2", -.22), SIT=S("i1", -.34), FREE=S("j1", -.30), REST=E("j1", .22), FANS=S("k1", -.78), AWAY=E("k1", .22), LEAN=E("k1", .98))
+    c |= dict(HEARTS=W("a1", .49), TUESDAY=S("b1", -.26), WEDNESDAY=S("c1", -.30), HOPE=S("d1", -.52), MUCH=S("e1", -.26), BILL=W("e1", .40), PAPER=E("e1", .06), READ=S("f1", -.16), EACH=W("f1", .46), DROP=E("f1", .42),
+              ALONE=S("g1", -.85), COMES=E("g1", .42), PART=S("h1", -.30), LOVE=S("h2", -.22), SIT=S("i1", -.34), FREE=S("j1", -.30), REST=E("j1", .22), FANS=S("k1", -.78), AWAY=E("k1", .12), LEAN=E("k1", .84))
     c.update(HOP=c["COMES"] + 1.22, TOUCH=c["COMES"] + 1.86)
-    G, END = type("G", (), c), E("k1", 3.15)
+    G, END = type("G", (), c), E("k1", 3.0)
     side = (-19, -19, -3)                                                  # where Pip sees somebody sitting very close
     return dict(
         end=END, wear="romeo", light="ep15", cast={"nook": ("pip", "miso"), "wooing": ("otto",)},
