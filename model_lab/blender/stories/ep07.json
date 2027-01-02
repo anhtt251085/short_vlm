@@ -1,0 +1,18 @@
+{
+  "title": "World's Easiest Job",
+  "season": "1, episode 7",
+  "turns": [
+    {"who": "otto", "how": "a booming boss, overjoyed", "pace": 2.5, "lines": [["a1", "You're hired!"]]},
+    {"who": "pip", "how": "confused and polite", "pace": 2.3, "lines": [["b1", "I only said hello."]]},
+    {"who": "otto", "how": "selling a dream, very fast", "pace": 2.8, "lines": [["c1", "Big money! Zero work!"]]},
+    {"who": "pip", "how": "curious, like an interviewer", "pace": 2.2, "lines": [["d1", "And what is the job?"]]},
+    {"who": "otto", "how": "improvising, very unsure", "pace": 1.8, "lines": [["e1", "It's... very job-shaped."]]},
+    {"who": "pip", "how": "curious, making a note", "pace": 2.3, "lines": [["f1", "Who works here?"]]},
+    {"who": "otto", "how": "proud, then caught", "pace": 2.1, "lines": [["g1", "The whole team! It's me."]]},
+    {"who": "otto", "how": "suddenly businesslike, quick", "pace": 2.7, "lines": [["h1", "First, pay the starter fee!"]]},
+    {"who": "pip", "how": "simple, friendly, completely clear", "pace": 2.0, "lines": [["i1", "No. A job pays me."]]},
+    {"who": "miso", "how": "dry, looking around", "pace": 1.7, "lines": [["j1", "Nice office. Very clean."]]},
+    {"who": "pip", "how": "kindly, like a boss ending an interview", "pace": 2.1, "lines": [["k1", "We'll call you. Next!"]]},
+    {"who": "otto", "how": "grumpy, then quietly hurt", "pace": 1.8, "lines": [["l1", "Fine. Broom, you're hired!"], ["l2", "It quit."]]}
+  ]
+}

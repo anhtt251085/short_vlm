@@ -1,0 +1,17 @@
+{
+  "title": "The World's Saddest Umbrella",
+  "season": "1, episode 13",
+  "turns": [
+    {"who": "otto", "how": "sobbing like a tragic actor", "pace": 2.2, "lines": [["a1", "Save this poor umbrella!"]]},
+    {"who": "pip", "how": "worried and full of pity", "pace": 2.3, "lines": [["b1", "Oh no! Why is it crying?"]]},
+    {"who": "otto", "how": "whispering a terrible secret", "pace": 1.9, "lines": [["c1", "It's afraid of rain."]]},
+    {"who": "pip", "how": "warm, eager to help", "pace": 2.4, "lines": [["d1", "How can I help?"]]},
+    {"who": "otto", "how": "greedy, much too fast", "pace": 2.8, "lines": [["e1", "Coins! Only coins!"]]},
+    {"who": "pip", "how": "curious and kind", "pace": 2.2, "lines": [["f1", "Who gets the coins?"]]},
+    {"who": "otto", "how": "dodging, with a sob", "pace": 2.0, "lines": [["g1", "It's very emotional!"]]},
+    {"who": "miso", "how": "quiet, calm, certain", "pace": 1.6, "lines": [["h1", "Stop."], ["h2", "Those tears are tap water."]]},
+    {"who": "miso", "how": "warm and gentle", "pace": 1.7, "lines": [["i1", "Kindness is good. Check first."]]},
+    {"who": "pip", "how": "warm and decided", "pace": 2.1, "lines": [["j1", "I still want to help."], ["j2", "At a place I looked up."]]},
+    {"who": "otto", "how": "wet, small, sorry for himself", "pace": 1.6, "lines": [["k1", "Now I'm the sad umbrella."]]}
+  ]
+}

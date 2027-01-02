@@ -1,0 +1,17 @@
+{
+  "title": "The Apartment with One Tiny Problem",
+  "season": "1, episode 8",
+  "turns": [
+    {"who": "otto", "how": "a velvet voice from a luxury commercial", "pace": 2.0, "lines": [["a1", "Luxury apartment!"], ["a2", "Huge rooms! Ocean view!"]]},
+    {"who": "pip", "how": "amazed", "pace": 2.4, "lines": [["b1", "Wow! Can I visit?"]]},
+    {"who": "otto", "how": "quick, brushing it away", "pace": 2.7, "lines": [["c1", "No need! Just pay today!"]]},
+    {"who": "pip", "how": "curious, pointing", "pace": 2.3, "lines": [["d1", "What's that purple thing?"]]},
+    {"who": "otto", "how": "elegant, lying", "pace": 2.2, "lines": [["e1", "A designer sofa!"]]},
+    {"who": "pip", "how": "fascinated and honest", "pace": 2.1, "lines": [["f1", "The sofa is waving."]]},
+    {"who": "miso", "how": "dry, calm, like a film director", "pace": 1.5, "lines": [["g1", "Zoom out."]]},
+    {"who": "otto", "how": "small and embarrassed", "pace": 1.9, "lines": [["h1", "It has one tiny problem."]]},
+    {"who": "pip", "how": "factual, friendly", "pace": 2.0, "lines": [["i1", "All of it is tiny."]]},
+    {"who": "pip", "how": "calm and decided", "pace": 2.1, "lines": [["j1", "I visit first. Then I pay."]]},
+    {"who": "otto", "how": "muffled pride, stuck, pretending to be happy", "pace": 1.7, "lines": [["k1", "It's... cozy."]]}
+  ]
+}

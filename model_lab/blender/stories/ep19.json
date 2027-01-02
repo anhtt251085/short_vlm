@@ -1,0 +1,17 @@
+{
+  "title": "The Subscription That Wouldn't Die",
+  "season": "1, episode 19",
+  "turns": [
+    {"who": "otto", "how": "a glittering game show host", "pace": 2.6, "lines": [["a1", "Join now! First month free!"]]},
+    {"who": "pip", "how": "delighted", "pace": 2.5, "lines": [["b1", "Ooh! Free!"]]},
+    {"who": "pip", "how": "a little later, polite", "pace": 2.1, "lines": [["c1", "How do I leave?"]]},
+    {"who": "otto", "how": "over a loudspeaker, cheerful and useless", "pace": 2.3, "lines": [["d1", "Easy! Just find the exit!"]], "phone": true},
+    {"who": "pip", "how": "flat, opening one door after another", "pace": 1.7, "lines": [["e1", "A wall."], ["e2", "A smaller wall."]]},
+    {"who": "otto", "how": "a smooth hold-line voice", "pace": 2.0, "lines": [["f1", "Your call matters to us!"]], "phone": true},
+    {"who": "pip", "how": "lost and tired", "pace": 1.9, "lines": [["g1", "I live here now."]]},
+    {"who": "miso", "how": "dry, from high above", "pace": 1.6, "lines": [["h1", "One way in. No way out."], ["h2", "That was the clue."]]},
+    {"who": "pip", "how": "an idea, growing brave", "pace": 2.1, "lines": [["i1", "My bank can stop paying you!"]]},
+    {"who": "otto", "how": "alarmed, then lost", "pace": 2.0, "lines": [["j1", "Wait! Not the walls!"], ["j2", "Hello? How do I leave?"]]},
+    {"who": "miso", "how": "deadpan, imitating the hold-line", "pace": 1.7, "lines": [["k1", "Your call matters to us."]]}
+  ]
+}

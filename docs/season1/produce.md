@@ -1,6 +1,6 @@
 # From directions to a finished video
 
-How one machine makes one episode, start to end. The directions (`story_epNN.py`) and the lines (`stories/epNN.json`) already exist. Times are for 4 processor cores without a graphics card.
+How one machine makes one episode, start to end. The lines (`stories/epNN.json`) and the directions (`story_epNN.py`) already exist; [direct.md](direct.md) says how directions are made. Times are for 4 processor cores without a graphics card.
 
 Everything below runs in `model_lab/blender`. `W` is a work folder outside the repository, for example `~/work`. `draw` and `speak` are the two Pythons that the setup makes.
 

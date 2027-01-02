@@ -1,0 +1,18 @@
+{
+  "title": "The Money Tree",
+  "season": "1, episode 14",
+  "turns": [
+    {"who": "otto", "how": "a grand magician", "pace": 2.1, "lines": [["a1", "Behold! The money tree!"]]},
+    {"who": "pip", "how": "amazed", "pace": 2.4, "lines": [["b1", "Wow! Money grows on it?"]]},
+    {"who": "otto", "how": "a quick, glittering sales pitch", "pace": 2.7, "lines": [["c1", "Every day! Zero risk!"], ["c2", "Guaranteed! By me!"]]},
+    {"who": "pip", "how": "looking closely, puzzled", "pace": 2.0, "lines": [["d1", "It's growing tape."]]},
+    {"who": "otto", "how": "elegant, without shame", "pace": 2.0, "lines": [["e1", "Organic tape."]]},
+    {"who": "pip", "how": "thinking aloud, innocent", "pace": 2.2, "lines": [["f1", "So it's free money, forever?"]]},
+    {"who": "otto", "how": "delighted, thinking he has won", "pace": 2.3, "lines": [["g1", "Free money, forever!"]]},
+    {"who": "pip", "how": "simple and curious", "pace": 1.9, "lines": [["h1", "Then why are you selling it?"]]},
+    {"who": "otto", "how": "slowly, truly lost", "pace": 1.3, "lines": [["i1", "Nobody ever asks that."]]},
+    {"who": "miso", "how": "dry, calm, certain", "pace": 1.7, "lines": [["j1", "Zero risk is the warning."]]},
+    {"who": "pip", "how": "cheerful, carrying something dear", "pace": 2.2, "lines": [["k1", "I have a tree. It makes air."]]},
+    {"who": "otto", "how": "small, explaining a disaster", "pace": 1.6, "lines": [["l1", "It's only autumn."]]}
+  ]
+}

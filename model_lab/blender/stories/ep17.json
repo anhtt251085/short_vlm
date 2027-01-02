@@ -1,0 +1,18 @@
+{
+  "title": "Free Wi-Fi, Free Trouble",
+  "season": "1, episode 17",
+  "turns": [
+    {"who": "otto", "how": "a circus announcer", "pace": 2.4, "lines": [["a1", "Free Wi-Fi! Free hugs!"]]},
+    {"who": "pip", "how": "running, out of breath", "pace": 2.5, "lines": [["b1", "Why is it chasing me?"]]},
+    {"who": "otto", "how": "charming, as if about a big dog", "pace": 2.3, "lines": [["c1", "It's just very friendly!"]]},
+    {"who": "pip", "how": "alarmed, reading while running", "pace": 2.5, "lines": [["d1", "It wants my email password!"]]},
+    {"who": "otto", "how": "sweet and quick", "pace": 2.4, "lines": [["e1", "So it can hug your emails!"]]},
+    {"who": "pip", "how": "polite, out of breath", "pace": 2.3, "lines": [["f1", "What's your Wi-Fi called?"]]},
+    {"who": "miso", "how": "dry, calm, polishing a cup", "pace": 1.7, "lines": [["g1", "We don't have Wi-Fi."]]},
+    {"who": "pip", "how": "slowly, the penny drops", "pace": 1.7, "lines": [["h1", "Then... who is that?"]]},
+    {"who": "otto", "how": "stiff, hoping nobody looks", "pace": 1.5, "lines": [["i1", "I am a lamp."]]},
+    {"who": "miso", "how": "dry, calm, certain", "pace": 1.6, "lines": [["j1", "Ask first. Then connect."]]},
+    {"who": "pip", "how": "content, mouth full of cake", "pace": 2.0, "lines": [["k1", "I'll connect with this cake."]]},
+    {"who": "otto", "how": "squeezed, in panic", "pace": 2.5, "lines": [["l1", "Too friendly! Too friendly!"]]}
+  ]
+}

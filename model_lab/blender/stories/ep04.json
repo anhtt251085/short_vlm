@@ -1,0 +1,16 @@
+{
+  "title": "The Menu That Ate My Money",
+  "season": "1, episode 4",
+  "turns": [
+    {"who": "pip", "how": "cheerful and hungry", "pace": 2.4, "lines": [["a1", "One sandwich, please!"]]},
+    {"who": "otto", "how": "a waiter, smooth and far too proud", "pace": 2.4, "lines": [["b1", "Just scan our new menu!"]]},
+    {"who": "pip", "how": "surprised, reading aloud", "pace": 2.3, "lines": [["c1", "It wants my bank password?"]]},
+    {"who": "otto", "how": "quick and sweet, hoping nobody thinks about it", "pace": 2.5, "lines": [["d1", "For extra cheese!"]]},
+    {"who": "pip", "how": "reading slowly, word by word, more and more suspicious", "pace": 1.6, "lines": [["e1", "Let me read the address."], ["e2", "Oz... eats... money?"]]},
+    {"who": "otto", "how": "elegant, offended, lying badly", "pace": 2.1, "lines": [["f1", "It's French."]]},
+    {"who": "miso", "how": "dry, calm, certain", "pace": 1.7, "lines": [["g1", "The code is just a sticker."]]},
+    {"who": "otto", "how": "nervous, as if to a growling dog, then bitten", "pace": 1.8, "lines": [["h1", "Nice menu... good menu..."], ["h2", "Ow! Not my tips!"]]},
+    {"who": "pip", "how": "friendly and sure", "pace": 2.3, "lines": [["i1", "A paper menu, please."]]},
+    {"who": "miso", "how": "deadpan, a little amused", "pace": 1.6, "lines": [["j1", "Now it's full."]]}
+  ]
+}

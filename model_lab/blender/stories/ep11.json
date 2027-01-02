@@ -1,0 +1,16 @@
+{
+  "title": "Oops! That's My Money",
+  "season": "1, episode 11",
+  "turns": [
+    {"who": "otto", "how": "a great tragedy, close to fainting", "pace": 2.4, "lines": [["a1", "Oh no! My money!"], ["a2", "I sent it to you by mistake!"]]},
+    {"who": "pip", "how": "checking, puzzled", "pace": 2.2, "lines": [["b1", "I don't see any money."]]},
+    {"who": "otto", "how": "triumphant", "pace": 2.5, "lines": [["c1", "Look! I have a picture!"]]},
+    {"who": "pip", "how": "sincere, kind", "pace": 2.1, "lines": [["d1", "That is a nice picture."]]},
+    {"who": "otto", "how": "pleading and pushing", "pace": 2.8, "lines": [["e1", "Send it back! Quickly!"]]},
+    {"who": "pip", "how": "bright and far too easy", "pace": 2.3, "lines": [["f1", "Okay! I sent it back."]]},
+    {"who": "otto", "how": "overjoyed, then slowly confused and outraged", "pace": 1.9, "lines": [["g1", "Yes! My beautiful money!"], ["g2", "This is a picture!"]]},
+    {"who": "pip", "how": "friendly and innocent", "pace": 2.0, "lines": [["h1", "So was yours."]]},
+    {"who": "miso", "how": "dry, calm, certain", "pace": 1.7, "lines": [["i1", "Real mistake? Ask your bank."]]},
+    {"who": "otto", "how": "hopeful, then deeply disappointed", "pace": 1.7, "lines": [["j1", "One bread, please."], ["j2", "A picture of bread."]]}
+  ]
+}
