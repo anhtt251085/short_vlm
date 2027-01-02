@@ -11,6 +11,8 @@ import json
 import math
 import subprocess
 import sys
+import tempfile
+import wave
 from pathlib import Path
 
 import numpy as np
@@ -263,8 +265,16 @@ def join(story, out, parts):
     assert len(wipe) == SWEEP, f"the sweep has {len(wipe)} of {SWEEP} pictures"
     clips = [parts / "intro.mp4", Path(story), parts / "outro.mp4"]
     count = [round(seconds(c) * FPS) for c in clips]
-    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", str(FPS), "-i", "-", *[q for c in clips for q in ("-i", str(c))],
-                            "-filter_complex", ";".join(f"[{i + 1}:a]apad,atrim=0:{n / FPS},asetpts=PTS-STARTPTS[a{i}]" for i, n in enumerate(count)) + ";[a0][a1][a2]concat=n=3:v=0:a=1[a]", "-map", "0:v", "-map", "[a]",
+    sys.path[:0] = [str(ROOT)]
+    from app import sound
+    gust, air = sound.cue("rush") * .8, np.zeros(round(sum(count) / FPS * sound.SR), np.float32)
+    for at in (count[0], count[0] + count[1]):                             # it is loudest when Oz fills the picture
+        i = round((at / FPS - .17) * sound.SR); air[i:i + len(gust)] += gust[:len(air) - i]
+    tmp = tempfile.TemporaryDirectory()
+    with wave.open(tmp.name + "/air.wav", "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sound.SR); w.writeframes((air.clip(-1, 1) * 32767).astype("<i2").tobytes())
+    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", str(FPS), "-i", "-", *[q for c in clips for q in ("-i", str(c))], "-i", tmp.name + "/air.wav",
+                            "-filter_complex", ";".join(f"[{i + 1}:a]apad,atrim=0:{n / FPS},asetpts=PTS-STARTPTS[a{i}]" for i, n in enumerate(count)) + ";[a0][a1][a2]concat=n=3:v=0:a=1[b];[b][4:a]amix=inputs=2:normalize=0,alimiter=limit=.87:level=disabled[a]", "-map", "0:v", "-map", "[a]",
                             "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
     small = Image.open(parts / "mark.png").convert("RGBA").resize((MARK[2], round(MARK[2] * .28)), Image.LANCZOS)
     small = np.asarray(small, np.float32); dim = small[..., 3:] / 255 * MARK[3]

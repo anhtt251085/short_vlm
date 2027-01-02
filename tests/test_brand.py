@@ -45,3 +45,6 @@ def test_a_video_gets_an_opening_and_an_ending(tmp_path):
     left, top, wide, _ = brand.MARK
     y, x = (top + 20) // 10, (left + wide // 2) // 10
     assert film[40, y, x].min() > 120 > film[75, y, x].min(), "the small name is on the story and not on the ending"
+    raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(tmp_path / "out.mp4"), "-ac", "1", "-ar", "8000", "-f", "s16le", "-"])
+    loud = lambda a, b: np.abs(np.frombuffer(raw, "<i2")[int(a * 8000):int(b * 8000)].astype(float)).mean()  # noqa: E731
+    assert min(loud(.9, 1.1), loud(2.4, 2.6)) > 50 * max(loud(.2, .5), loud(1.6, 2.0), 1), "he is heard when he runs past"
