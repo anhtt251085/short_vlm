@@ -1,0 +1,428 @@
+{
+ "a1": {
+  "who": "otto",
+  "text": "Free Wi-Fi! Free hugs!",
+  "dur": 2.16,
+  "words": [
+   [
+    0.041,
+    0.263,
+    "fɹˈiː",
+    "Free"
+   ],
+   [
+    0.404,
+    0.888,
+    "wˈIfˌI!",
+    "Wi-Fi!"
+   ],
+   [
+    1.272,
+    1.494,
+    "fɹˈiː",
+    "Free"
+   ],
+   [
+    1.635,
+    1.958,
+    "hˈʌɡz!",
+    "hugs!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "b1": {
+  "who": "pip",
+  "text": "Why is it chasing me?",
+  "dur": 1.4,
+  "words": [
+   [
+    0.062,
+    0.244,
+    "wˌI",
+    "Why"
+   ],
+   [
+    0.406,
+    0.467,
+    "ɪz",
+    "is"
+   ],
+   [
+    0.548,
+    0.608,
+    "ɪt",
+    "it"
+   ],
+   [
+    0.71,
+    1.094,
+    "ʧˈAsɪŋ",
+    "chasing"
+   ],
+   [
+    1.175,
+    1.358,
+    "mˌi?",
+    "me?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "c1": {
+  "who": "otto",
+  "text": "It's just very friendly!",
+  "dur": 1.6,
+  "words": [
+   [
+    0.082,
+    0.223,
+    "ˌɪts",
+    "It's"
+   ],
+   [
+    0.304,
+    0.526,
+    "ʤˈʌst",
+    "just"
+   ],
+   [
+    0.668,
+    0.91,
+    "vˈɛɹi",
+    "very"
+   ],
+   [
+    1.072,
+    1.557,
+    "fɹˈɛndli!",
+    "friendly!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "d1": {
+  "who": "pip",
+  "text": "It wants my email password!",
+  "dur": 2.03,
+  "words": [
+   [
+    0.091,
+    0.152,
+    "ˌɪt",
+    "It"
+   ],
+   [
+    0.253,
+    0.515,
+    "wˈɑnts",
+    "wants"
+   ],
+   [
+    0.616,
+    0.737,
+    "mˈI",
+    "my"
+   ],
+   [
+    0.979,
+    1.222,
+    "ˈimˌAl",
+    "email"
+   ],
+   [
+    1.343,
+    1.908,
+    "pˈæswˌɜɹd!",
+    "password!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "e1": {
+  "who": "otto",
+  "text": "So it can hug your emails!",
+  "dur": 1.63,
+  "words": [
+   [
+    0.062,
+    0.163,
+    "sˌQ",
+    "So"
+   ],
+   [
+    0.284,
+    0.324,
+    "ɪt",
+    "it"
+   ],
+   [
+    0.364,
+    0.486,
+    "kˈan",
+    "can"
+   ],
+   [
+    0.566,
+    0.748,
+    "hˈʌɡ",
+    "hug"
+   ],
+   [
+    0.829,
+    0.97,
+    "jɔː",
+    "your"
+   ],
+   [
+    1.071,
+    1.475,
+    "ˈiːmAlz!",
+    "emails!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "f1": {
+  "who": "pip",
+  "text": "What's your Wi-Fi called?",
+  "dur": 1.57,
+  "words": [
+   [
+    0.041,
+    0.243,
+    "wˌʌts",
+    "What's"
+   ],
+   [
+    0.284,
+    0.426,
+    "jʊɹ",
+    "your"
+   ],
+   [
+    0.547,
+    1.032,
+    "wˈIfˌI",
+    "Wi-Fi"
+   ],
+   [
+    1.154,
+    1.457,
+    "kˈɔld?",
+    "called?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "g1": {
+  "who": "miso",
+  "text": "We don't have Wi-Fi.",
+  "dur": 1.94,
+  "words": [
+   [
+    0.061,
+    0.182,
+    "wˌiː",
+    "We"
+   ],
+   [
+    0.364,
+    0.646,
+    "dˈQnt",
+    "don't"
+   ],
+   [
+    0.828,
+    1.03,
+    "hˈav",
+    "have"
+   ],
+   [
+    1.192,
+    1.898,
+    "wˈIfˌI.",
+    "Wi-Fi."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "h1": {
+  "who": "pip",
+  "text": "Then... who is that?",
+  "dur": 2.03,
+  "words": [
+   [
+    0.021,
+    0.203,
+    "ðˈɛn...",
+    "Then..."
+   ],
+   [
+    1.09,
+    1.191,
+    "hˌu",
+    "who"
+   ],
+   [
+    1.514,
+    1.595,
+    "ɪz",
+    "is"
+   ],
+   [
+    1.696,
+    1.898,
+    "ðˈæt?",
+    "that?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "i1": {
+  "who": "otto",
+  "text": "I am a lamp.",
+  "dur": 1.46,
+  "words": [
+   [
+    0.315,
+    0.356,
+    "ˌI",
+    "I"
+   ],
+   [
+    0.679,
+    0.72,
+    "am",
+    "am"
+   ],
+   [
+    0.902,
+    0.922,
+    "ɐ",
+    "a"
+   ],
+   [
+    1.023,
+    1.327,
+    "lˈamp.",
+    "lamp."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "j1": {
+  "who": "miso",
+  "text": "Ask first. Then connect.",
+  "dur": 2.35,
+  "words": [
+   [
+    0.121,
+    0.283,
+    "ˈɑːsk",
+    "Ask"
+   ],
+   [
+    0.464,
+    0.827,
+    "fˈɜːst.",
+    "first."
+   ],
+   [
+    1.553,
+    1.674,
+    "ðˈɛn",
+    "Then"
+   ],
+   [
+    1.815,
+    2.198,
+    "kənˈɛkt.",
+    "connect."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "k1": {
+  "who": "pip",
+  "text": "I'll connect with this cake.",
+  "dur": 1.57,
+  "words": [
+   [
+    0.081,
+    0.243,
+    "ˌIl",
+    "I'll"
+   ],
+   [
+    0.304,
+    0.648,
+    "kənˈɛkt",
+    "connect"
+   ],
+   [
+    0.729,
+    0.85,
+    "wɪð",
+    "with"
+   ],
+   [
+    0.911,
+    1.052,
+    "ðˈɪs",
+    "this"
+   ],
+   [
+    1.174,
+    1.437,
+    "kˈAk.",
+    "cake."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "l1": {
+  "who": "otto",
+  "text": "Too friendly! Too friendly!",
+  "dur": 2.14,
+  "words": [
+   [
+    0.03,
+    0.172,
+    "tˈuː",
+    "Too"
+   ],
+   [
+    0.333,
+    0.757,
+    "fɹˈɛndli!",
+    "friendly!"
+   ],
+   [
+    1.201,
+    1.382,
+    "tˈuː",
+    "Too"
+   ],
+   [
+    1.604,
+    2.048,
+    "fɹˈɛndli!",
+    "friendly!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ }
+}

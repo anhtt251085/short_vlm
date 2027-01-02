@@ -10,7 +10,7 @@
     {"who": "pip", "how": "polite, out of breath", "pace": 2.3, "lines": [["f1", "What's your Wi-Fi called?"]]},
     {"who": "miso", "how": "dry, calm, polishing a cup", "pace": 1.7, "lines": [["g1", "We don't have Wi-Fi."]]},
     {"who": "pip", "how": "slowly, the penny drops", "pace": 1.7, "lines": [["h1", "Then... who is that?"]]},
-    {"who": "otto", "how": "stiff, hoping nobody looks", "pace": 1.5, "lines": [["i1", "I am a lamp."]]},
+    {"who": "otto", "how": "very slow, stiff and flat, pretending to be a thing", "pace": 1.5, "lines": [["i1", "I am a lamp."]]},
     {"who": "miso", "how": "dry, calm, certain", "pace": 1.6, "lines": [["j1", "Ask first. Then connect."]]},
     {"who": "pip", "how": "content, mouth full of cake", "pace": 2.0, "lines": [["k1", "I'll connect with this cake."]]},
     {"who": "otto", "how": "squeezed, in panic", "pace": 2.5, "lines": [["l1", "Too friendly! Too friendly!"]]}
