@@ -20,21 +20,21 @@ from kit import add, ball, box, circle, cyl, gradient, lathe, light, paint, plat
 from mathutils import Matrix, Vector
 from stage import holder, pop
 
-PAUSES = {"a1": .95, "b1": .45, "c1": 1.05, "d1": .45, "e1": .70, "e2": .30, "f1": .60, "g1": .60, "h1": 1.55, "h2": .50, "i1": .85, "j1": .70}
+PAUSES = {"a1": .95, "b1": .45, "c1": 1.05, "d1": .45, "e1": .70, "e2": .30, "f1": .65, "g1": .75, "h1": 1.55, "h2": .50, "i1": .85, "j1": .70}
 MOVES = ("otto_phone", "pip_phone")                                        # Otto needs no phone here, and Pip's is moved by `act`
 CAFE = 200.0
 OZ, PIP, CAT = (-.64, .16, 0), (.47, .10, 0), (.0, .64, .455, 0)
 TABLE, TOP = (.0, -.28), .402                                              # the round table in front, and how high it is
 SPOT = (.0, -.33)                                                          # where the menu stands on it
 JAR = (-.275, -.20)                                                        # Otto's tips
-WORDS = (0, .33, .66)                                                      # "Oz... eats... money?": where each word starts in the recorded line
+WORDS = (.056, .34, .84)                                                      # "Oz... eats... money?": where each word starts in the recorded line
 CUT, MENU = {}, []
 
 
 def script(S, E):
     c = CUT
     W = lambda k, f: S(k) + (E(k) - S(k)) * f  # noqa: E731
-    c |= dict(WAITER=S("b1", -.24), SCAN=S("c1", -.92), OPEN=S("c1", -.42), CHEESE=S("d1", -.24), SNAP=W("d1", .62), READ=S("e1", -.34), ADDR=S("e2", -.16), FRENCH=S("f1", -.28), WINK=S("g1", -.34), PEEL=W("g1", .52), RIP=W("g1", .70), OFF=E("g1", .22),
+    c |= dict(WAITER=S("b1", -.24), SCAN=S("c1", -.92), OPEN=S("c1", -.42), CHEESE=S("d1", -.24), SNAP=W("d1", .62), READ=S("e1", -.34), ADDR=S("e2", -.16), FRENCH=S("f1", -.28), WINK=S("g1", -.34), PEEL=W("g1", .60), RIP=W("g1", .78), OFF=E("g1", .22),
               HUNGRY=S("h1", -.98), SPLAT=S("h1", -.55), TURN=S("h1", -.30), BITE=S("h2", -.05), FREE=W("h2", .46), GULP=W("h2", .55), PAPER=S("i1", -.30), FULL=S("j1", -.34), LAST=E("j1", .22))
     c |= dict(BURP=c["LAST"] + .55)
     c["WORDS"] = [W("e2", f) for f in WORDS]                               # when each word appears on the phone
@@ -95,7 +95,7 @@ def script(S, E):
             (0, dict(**at, phone=0, side="floor", front="floor", back=0, mood="smug", to="right")),
             (G.WAITER, dict(mood="proud", to="us", nod=-5, tilt=-5, hop=True)), (S("b1", .2), dict(nod=5, tilt=5)), (S("b1", .75), dict(mood="sweet", to=(16, 16, -8), tilt=-4, nod=3)), (E("b1", -.35), dict(mood="greedy", to="us", tilt=6, nod=-3)), (E("b1", .05), dict(mood="smug", nod=4)),
             (G.CHEESE, dict(mood="sweet", to="us", tilt=-7, nod=2)), (S("d1", .4), dict(mood="greedy", tilt=6, nod=-3)), (G.SNAP + .05, dict(mood="shock", to=(18, 20, -4), nod=-4, tilt=0, speed=1.5)), (E("d1", .28), dict(mood="sweet", to="us", tilt=-5, nod=4)),
-            (G.ADDR, dict(mood="sweet", to=(16, 18, 4), nod=0, tilt=-4)), (S("e2", .10), dict(mood="shock", to=(12, 16, 6), nod=-3)), (W("e2", .36), dict(mood="think", to=(-16, -20, 10), nod=-4, tilt=6)), (W("e2", .70), dict(mood="panic", to="us", nod=3, tilt=-3, shake=.7)),
+            (G.ADDR, dict(mood="sweet", to=(16, 18, 4), nod=0, tilt=-4)), (S("e2", .10), dict(mood="shock", to=(12, 16, 6), nod=-3)), (W("e2", .36), dict(mood="think", to=(-16, -20, 10), nod=-4, tilt=6)), (W("e2", .60), dict(mood="sweet", to=(14, 18, 4), nod=2, tilt=-3)), (W("e2", .85), dict(mood="panic", to="us", nod=3, tilt=-3, shake=.7)),
             (G.FRENCH, dict(mood="shock", to=(8, 12, 2), nod=0, tilt=0)), (S("f1", -.08), dict(mood="proud", to=(-14, -6, 10), nod=-10, tilt=-6)), (S("f1", .55), dict(nod=-6, tilt=4)), (E("f1", .08), dict(mood="sneaky", to=(-10, 16, -4), nod=3, tilt=6)), (E("f1", .45), dict(to="us")),
             (G.HUNGRY, dict(mood="smug", to=(14, 16, 0), nod=0, tilt=4)), (G.SPLAT, dict(mood="shock", to=(0, 0, 16), nod=-10, tilt=0, speed=1.6)), (G.SPLAT + .30, dict(nod=3)), (G.TURN + .25, dict(mood="panic", to=(18, 20, -6), nod=0, tilt=-6, at=(OZ[0] - .05, OZ[1], 0))), (S("h1", .8), dict(mood="plead", tilt=5, nod=4)), (E("h1", -.5), dict(mood="sweet", tilt=-5, nod=2)), (E("h1", .05), dict(mood="plead", tilt=0)),
             (G.BITE - .22, dict(at=OZ, mood="plead", to=(18, 20, -4))), (G.BITE, dict(mood="panic", to="us", nod=-12, tilt=-6, hop=True, shake=.8, speed=1.5, back=1)), (G.BITE + .45, dict(tilt=8, nod=-6)), (G.GULP - .05, dict(mood="shock", to=(18, 20, -8), tilt=-4, nod=4)), (G.GULP + .45, dict(mood="panic", tilt=5)), (E("h2", .12), dict(mood="sad", nod=8, back=0)),
