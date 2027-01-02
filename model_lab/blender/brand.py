@@ -179,13 +179,13 @@ class Confetti:
 
 # ------------------------------------------------------------------ Oz rushes past
 
-BIG, VIEW = 2.3, 1.42 * 36 / 30 * 9 / 16                                    # his size, and how wide the picture is where he runs
+BIG, VIEW = 1.95, 1.42 * 36 / 30 * 9 / 16                                    # his size, and how wide the picture is where he runs
 
 
 def way(i):
     """Where Oz is at picture i: in fast, a short look at us, out fast."""
     u = (i - COVER) / COVER
-    return -3.1 * (.20 * u + .80 * u ** 3)
+    return -2.4 * (.20 * u + .80 * u ** 3)
 
 
 def sweep(actors, out, size, samples, only=None):
@@ -209,7 +209,7 @@ def sweep(actors, out, size, samples, only=None):
             continue
         u = (i - COVER) / COVER                                            # -1 to 1, 0 in the middle
         w = i * 1.15
-        x.place((way(i), 0, -.66 + .05 * math.sin(w)), 0, BIG)
+        x.place((way(i), 0, -.42 + .05 * math.sin(w)), 0, BIG)
         x.squash(.97 + .04 * math.sin(w * 2))
         x.turn("body", 0, -12 * min(1, abs(u) * 1.6), 0); x.turn("head", 2, 4, 0); x.turn("bulb", 0, 14 * u, 0)
         x.face(open=.55, wide=.5, smile=1, lids=12, brow=0, worry=-10, gaze_x=16 * u, gaze_y=0, blink=0, squint=6)
