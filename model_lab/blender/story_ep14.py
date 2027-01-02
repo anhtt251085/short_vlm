@@ -62,7 +62,7 @@ def script(S, E):
             (0, dict(at=OZ, mood="proud", to=(18, 18, 2), front="give", side="up", phone=0, back=0, tilt=6, nod=2)), (.50, dict(tilt=-3, nod=-3, to=(16, 16, 10))), (S("a1", -.10), dict(mood="greedy", to="us", side="up", front="up", nod=-8, tilt=-4, hop=True)), (W("a1", .40), dict(side="wave", nod=3, tilt=7)), (W("a1", .62), dict(mood="proud", to=(18, 18, 8), side="give", tilt=10)), (E("a1", .05), dict(to="us", nod=6, tilt=4)),
             (G.WOW, dict(at=(-1.3, -.05, 6))),
             (G.PITCH, dict(at=BACK, mood="sweet", to="us", front="give", side="floor", nod=0, tilt=5)), (W("c1", .28), dict(tilt=-5, nod=5, front="point")), (W("c1", .58), dict(mood="greedy", tilt=6, nod=-3, front="give")), (E("c1", -.05), dict(mood="sweet", tilt=-3, nod=4)),
-            (G.SEAL, dict(mood="proud", side="box", front="up", nod=-6, tilt=-5)), (W("c2", .45), dict(nod=5, tilt=5, hop=True)), (W("c2", .75), dict(mood="smug", tilt=-4, nod=-2, front="point")), (E("c2", .06), dict(nod=3)),
+            (G.SEAL, dict(mood="proud", side="box", front="up", nod=-6, tilt=-5)), (W("c2", .45), dict(nod=5, tilt=5)), (W("c2", .75), dict(mood="smug", tilt=-4, nod=-2, front="point")), (E("c2", .06), dict(nod=3)),
             (G.NEAR, dict(at=(-1.3, -.05, 6))),
             (G.ORGANIC, dict(at=OZ, mood="sweet", to=(14, 16, -2), front="give", side="chin", tilt=8, nod=3)), (G.SPROUT - .05, dict(mood="smug", to=(12, 14, 4), tilt=-5, nod=-3)), (W("e1", .62), dict(to="us", mood="proud", tilt=5, nod=2)), (E("e1"), dict(mood="smug", nod=-4, tilt=-3)),
             (G.THINK, dict(at=(-1.3, -.05, 6))),
@@ -167,7 +167,7 @@ def pot(at, r, h, colour="#C2613F"):
 def garden():
     """A glass house in the evening: snow outside, lamps and green plants inside."""
     white, green = "#EAF1E6", "#2C6B58"
-    sky = box((X + .8, 2.60, 1.9), (12, .02, 4.2), "#FFFFFF", r=0); sky.data.materials[0] = gradient("#86A6E8", "#16246A")
+    sky = box((X + .8, 2.60, 2.5), (14, .02, 5.4), "#FFFFFF", r=0); sky.data.materials[0] = gradient("#86A6E8", "#16246A")
     for x, w, h, c in ((-2.4, 2.0, .9, "#B9CDEB"), (.4, 2.6, 1.15, "#9FB9E2"), (3.2, 2.4, .95, "#B9CDEB"), (5.4, 2.0, 1.2, "#9FB9E2")):
         plate([(-w, -1), *[(w * q, h * (1 - abs(q) ** 1.7)) for q in np.linspace(-1, 1, 24)], (w, -1)], .01, c, "soft", (X + x, 2.50 - .02 * h, .15))
     ball((X + 1.55, 2.55, 2.55), (.17, .01, .17), "#FFF6DA", "glow")
@@ -259,7 +259,7 @@ def printed(name, ground, ink):
     m = paint(ground, "matt").copy(); m.name = name
     n, l = m.node_tree.nodes, m.node_tree.links
     b = next(x for x in n if x.type == "BSDF_PRINCIPLED"); t = n.new("ShaderNodeTexImage"); t.image = img
-    l.new(t.outputs["Color"], b.inputs["Base Color"]); l.new(t.outputs["Color"], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = .10
+    l.new(t.outputs["Color"], b.inputs["Base Color"]); l.new(t.outputs["Color"], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = .05
     return m
 
 
@@ -269,7 +269,7 @@ LONG, WIDE = .215, .112                                                    # one
 def tape_paint():
     m = paint("#EFE3B4", "shiny").copy(); m.name = "tape"
     b = next(x for x in m.node_tree.nodes if x.type == "BSDF_PRINCIPLED")
-    b.inputs["Alpha"].default_value = .80
+    b.inputs["Alpha"].default_value = .62
     return m
 
 
@@ -316,7 +316,7 @@ class Crown:
 
     def __init__(self, n=168):
         r = np.random.default_rng(14)
-        mats = printed("bill_green", "#4CC272", "#12693D"), printed("bill_gold", "#FFB60A", "#A65C00")
+        mats = printed("bill_green", "#2FB25E", "#0E5A34"), printed("bill_gold", "#F0B60C", "#8A5200")
         kinds = [(leaf_mesh(m, s, i * 2 + (s > 0)), s) for i, m in enumerate((mats[0], mats[0], mats[1])) for s in (-1, 1)]
         self.rows, self.extra = [], []
         for i in range(n):
@@ -553,7 +553,7 @@ def act(t, c, show):
         crown.hide(o)
     # ---------------------------------------- first sight: gold light and sparkles
     fine = 1.0 if t < G.PITCH else .55 if t < G.NEAR else .25 if t < G.RAIN else .45 if t < G.WHY else .3 if t < G.BARE else max(0, .8 * (1 - ease(t, G.ALL, G.ALL + .5)))
-    th["glow"].data.energy = 105 * fine; th["love"].data.energy = 34 * (G.REAL <= t < G.BARE)
+    th["glow"].data.energy = 70 * fine; th["love"].data.energy = 34 * (G.REAL <= t < G.BARE)
     for i, o in enumerate(th["sparks"]):
         k = 1.5 * max(0, math.sin(t * 3.1 + i * 2.1)) ** 2 * (fine > .7 or G.RAIN <= t < G.WHY)
         a = i * 2.4 + math.floor((t * 3.1 + i * 2.1) / (2 * math.pi)) * 1.3
