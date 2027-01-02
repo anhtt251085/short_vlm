@@ -66,7 +66,7 @@ def script(S, E):
             (0, ("cafe", (.20, -2.55, .98), (.20, -2.30, .96), (.20, 0, .80), (.20, 0, .80), 50, 3.0)),                 # something sniffs at the phone
             (G.WAITER, ("cafe", (-.48, -3.00, .98), (-.47, -2.84, .98), (-.48, 0, .88), (-.47, 0, .89), 43, 3.6)),
             (G.SCAN, ("cafe", (.25, -2.50, .96), (.25, -2.30, .94), (.25, 0, .84), (.25, 0, .85), 50, 3.2)),           # lunch with a password
-            (G.CHEESE, ("cafe", (-.16, -2.55, .84), (-.18, -2.36, .86), (-.32, 0, .86), (-.31, 0, .86), 50, 3.0)),
+            (G.CHEESE, ("cafe", (-.16, -2.55, .84), (-.18, -2.36, .86), (-.36, 0, .86), (-.35, 0, .86), 46, 3.0)),
             (G.READ, ("cafe", (.50, -2.66, .84), (.45, -2.46, .86), (.36, 0, .84), (.36, 0, .84), 50, 3.4)),           # not now
             (G.ADDR, ("cafe", (-.45, -2.20, .90), (-.45, -2.12, .90), (-.45, 0, .84), (-.45, 0, .84), 50, 7.0)),      # the phone, and behind it the one who knew
             (G.FRENCH, ("cafe", (-.52, -2.00, .78), (-.54, -1.78, .80), (-.62, 0, .86), (-.62, 0, .87), 50, 2.6)),
@@ -113,7 +113,7 @@ def script(S, E):
         ],
         tips=[(S("c1", .05), E("d1", -.1), "Clue: a menu that wants your bank password"), (E("j1", .55), END, "Read the address before you pay")],
         cues=[(.12, "squeak", .5), (.44, "squeak", .5), (.80, "splat", .5), (E("a1", .02), "splat", .5), (G.WAITER, "cut"), (G.WAITER + .05, "ting"), (G.SCAN, "cut"), (G.OPEN, "pop"), (G.OPEN + .08, "chomp", .6), (G.CHEESE, "cut"), (G.SNAP, "chomp"), (G.READ, "cut"), (S("e1", .5), "squeak", .4), (G.ADDR, "cut"), (G.WORDS[0] - .04, "pop", .7), (G.WORDS[1] - .04, "pop", .7), (G.WORDS[2] - .04, "pop", .7), (E("e2", .1), "shock"),
-              (G.FRENCH, "cut"), (E("f1", .1), "creak", .6), (G.WINK, "cut"), (G.RIP, "creak"), (G.RIP + .34, "pop"), (G.HUNGRY + .05, "purr"), (G.HUNGRY, "cut"), (G.SPLAT, "splat"), (G.TURN + .15, "purr", .7), (G.BITE, "chomp"), (G.BITE + .5, "boing", .5), (G.FREE + .05, "pop", .6), (G.GULP + 0.09, "coin", .45), (G.GULP + 0.18, "coin", .45), (G.GULP + 0.27, "coin", .45), (G.GULP + 0.36, "coin", .45), (G.GULP + 0.45, "coin", .45), (G.GULP + 0.54, "coin", .45), (G.GULP + .80, "chomp", .8),
+              (G.FRENCH, "cut"), (E("f1", .1), "creak", .6), (G.WINK, "cut"), (G.RIP, "creak"), (G.RIP + .34, "pop"), (G.HUNGRY + .05, "purr"), (G.HUNGRY, "cut"), (G.SPLAT, "splat"), (G.TURN + .15, "purr", .7), (G.BITE, "chomp", .8), (G.BITE + .5, "boing", .5), (G.FREE + .05, "pop", .6), (G.GULP + 0.09, "coin", .36), (G.GULP + 0.18, "coin", .36), (G.GULP + 0.27, "coin", .36), (G.GULP + 0.36, "coin", .36), (G.GULP + 0.45, "coin", .36), (G.GULP + 0.54, "coin", .36), (G.GULP + .80, "chomp", .8),
               (G.PAPER, "cut"), (E("i1", -.2), "ting", .8), (G.FULL, "cut"), (G.LAST, "cut"), (G.BURP, "boing"), (G.BURP + .02, "squeak"), (G.BURP + .46, "coin"), (G.BURP + .9, "coin", .5), (E("j1", 1.5), "big", .8)],
         moods=[(0, 2), (G.WAITER, 0), (G.SCAN, 2), (G.CHEESE, 0), (G.READ, 1), (G.FRENCH, 0), (G.WINK, 1), (G.HUNGRY, 0), (G.PAPER, 2), (G.LAST, 1)],
         silent=[(G.OFF, G.SPLAT)],
@@ -419,8 +419,8 @@ class Sticker:
         m = self.o.modifiers.new("thick", "SOLIDIFY"); m.thickness, m.offset, m.material_offset, m.material_offset_rim = .0022, 0, 2, 2
 
     def lay(self, M, peel=0.0, bend=0.0, wave=0.0):
-        """peel 0 to 1 rolls it up from the upper right corner. bend: 1 / radius of the round thing it sticks to."""
-        x, z, y = self.u * self.SIDE, self.v * self.SIDE, np.zeros(len(self.u))
+        """peel 0 to 1 rolls it up from the upper left corner, towards Pip. bend: 1 / radius of the round thing it sticks to."""
+        x, z, y = -self.u * self.SIDE, self.v * self.SIDE, np.zeros(len(self.u))
         d = (x + z) / math.sqrt(2)                                         # towards the corner that comes off first
         e = (z - x) / math.sqrt(2)
         L, r = self.SIDE / math.sqrt(2), .020
@@ -430,12 +430,12 @@ class Sticker:
         far = np.maximum(over - r * math.pi * .86, 0)
         along = np.where(over > 0, s0 + r * np.sin(a) + far * math.cos(math.pi * .86), d)
         y = y - r * (1 - np.cos(a)) - far * math.sin(math.pi * .86) + wave * np.sin(d * 40)
-        x, z = (along - e) / math.sqrt(2), (along + e) / math.sqrt(2)
+        x, z = (e - along) / math.sqrt(2), (along + e) / math.sqrt(2)
         if bend:
             y = y + (1 - np.cos(x * bend)) / bend + (1 - np.cos(z * bend * .7)) / (bend * .7)
         self.o.data.vertices.foreach_set("co", np.c_[x, y, z].astype(np.float32).ravel()); self.o.data.update()
         self.o.matrix_world = M
-        return M @ Vector((float(((s0 + r * 0) * .5)), -.05, float(s0 * .5)))
+        return M @ Vector((-float(s0 * .7), -.05, float(s0 * .7)))
 
 
 # ------------------------------------------------------------------ small things
@@ -480,8 +480,8 @@ def things():
     def cafe_():
         th = dict(menu=Menu(), sticker=Sticker(), page=page(), cheese=cheese(), jar=jar(), paper=paper(), tray=tray(), coins=[stage.coin() for _ in range(7)], burp=stage.coin(), sore=ball((0, 0, 0), .040, "#FF4B3E", "shiny"))
         th["puff"] = [ball((0, 0, 0), .018, "#FFFFFF", "soft") for _ in range(3)]
-        for o in th["page"]:
-            o["page"] = True
+        for o in th["tray"].children:
+            o.visible_shadow = False                                       # its shadow looked like a hole in his forehead
         return th
     return {"cafe": cafe_}
 
@@ -509,15 +509,15 @@ def wing(x, side, to, k=1.0, drop=.05):
     return x.arm.matrix_basis @ Vector(x.tip[side][-1])
 
 
-SHOULDER = (.12, -.05, .44)
-PRESENT = [SHOULDER, (.30, -.24, .32), (.38, -.44, .36), (.42, -.58, .45), (.43, -.60, .55)]           # "our new menu": the tip beside the sticker
+SHOULDER = (.12, -.05, .44)                                                # every arm goes over the edge of the table, not through it
+PRESENT = [SHOULDER, (.20, -.22, .46), (.30, -.37, .55), (.40, -.53, .53), (.45, -.60, .56)]           # "our new menu": the tip beside the sticker
 TRAY = [(-.13, .03, .44), (-.42, -.04, .40), (-.60, -.14, .66), (-.50, -.24, .94), (-.35, -.30, 1.00)]
-FEED = [SHOULDER, (.34, -.20, .34), (.48, -.38, .48), (.47, -.50, .70), (.42, -.55, .84)]
-PAT = [SHOULDER, (.34, -.20, .36), (.42, -.36, .70), (.48, -.46, 1.03), (.62, -.50, 1.02)]
-GIVE = [SHOULDER, (.27, -.24, .34), (.29, -.42, .46), (.36, -.50, .62), (.48, -.50, .69)]
-SHAKE = [SHOULDER, (.27, -.26, .38), (.27, -.44, .64), (.36, -.50, .86), (.49, -.50, .92)]
-BLOW = [SHOULDER, (.36, -.18, .32), (.44, -.38, .36), (.33, -.52, .42), (.17, -.53, .50)]
-REACH = [SHOULDER, (.32, -.24, .36), (.40, -.44, .42), (.43, -.58, .47), (.46, -.62, .50)]
+FEED = [SHOULDER, (.21, -.20, .46), (.34, -.36, .57), (.43, -.50, .70), (.42, -.55, .84)]
+PAT = [SHOULDER, (.21, -.20, .47), (.34, -.38, .74), (.48, -.46, 1.03), (.62, -.50, 1.02)]
+GIVE = [SHOULDER, (.20, -.22, .46), (.27, -.40, .55), (.36, -.50, .64), (.48, -.50, .69)]
+SHAKE = [SHOULDER, (.20, -.22, .47), (.26, -.42, .66), (.36, -.50, .86), (.49, -.50, .92)]
+BLOW = [SHOULDER, (.27, -.13, .34), (.21, -.34, .31), (.13, -.52, .37), (.12, -.55, .50)]
+REACH = [SHOULDER, (.20, -.22, .46), (.32, -.40, .54), (.42, -.55, .50), (.47, -.62, .50)]
 
 
 def act(t, c, show):
@@ -558,7 +558,7 @@ def act(t, c, show):
         corner = st.lay(belly, .07 + .10 * min(1, max(0, (t - G.RIP + .30) / .3)) + .83 * k * k)
         if k >= 1:                                                         # and it is off: a wing holds it up
             q = pop(t, G.RIP + .34, .30)
-            hand = Vector((CAFE + .27 + .03 * q, -.43, .56 + .05 * q))
+            hand = Vector((CAFE + .13, -.45, .43)).lerp(Vector((CAFE + .30, -.43, .61)), q)
             st.lay(Matrix.Translation(hand + Vector((-.015, -.02, .07))) @ Matrix.Rotation(math.radians(14 + 8 * math.sin(t * 9)), 4, "Y"), .12, 0, .004 * math.sin(t * 12))
             corner = hand
         wing(pip, "R", corner + Vector((.02, .02, -.01)), pop(t, G.PEEL + .05, .25))
@@ -585,7 +585,7 @@ def act(t, c, show):
     elif G.READ <= t < G.ADDR:
         here, turn, size = Vector((CAFE + .52 + .17, -.38, .665 + .008 * math.sin(t * 2))), (-10, -4, 200), 1.5
     elif G.ADDR <= t < G.FRENCH:
-        here, turn, size = Vector((CAFE - .332 + .004 * math.sin(t * 1.7), -1.10, .885 + .004 * math.sin(t * 2.3))), (-2, 2.5 + 1.5 * math.sin(t * 1.3), 0), 2.2
+        here, turn, size = Vector((CAFE - .332 + .004 * math.sin(t * 1.7), -1.10, .885 + .004 * math.sin(t * 2.3))), (-2, 2.5 + 1.5 * math.sin(t * 1.3), 0), 2.08
     if here is None:
         bits.away(phone, th["shine"])
     else:
@@ -606,7 +606,7 @@ def act(t, c, show):
     read = t >= G.ADDR
     back.hide_render = not on
     for o, z in ((mouth, .022), (dots, -.050)):
-        o.location = (0, 0, z) if on and not read else (0, 0, -40)
+        o.location = (0, 0, z) if on and (not read or o is dots and t < G.WORDS[0] - .05) else (0, 0, -40)
     q = .55 + .45 * math.sin((t - G.OPEN) * 9)
     mouth.scale = (1 + .08 * q, 1, .45 + .75 * q)
     dots.location.x = .003 * math.sin(t * 15)
@@ -625,7 +625,7 @@ def act(t, c, show):
     if G.CHEESE <= t < G.READ:
         sprinkle = .020 * math.sin(t * 13) * (t < G.SNAP)
         gone = pop(t, G.SNAP + .06, .22)
-        p = steer(x, "arm1", np.array(FEED) + np.linspace(0, 1, 5)[:, None] * np.array((-.10, .04, .12)) * gone, 1, wave=(.02 * math.sin(t * 6), 0, sprinkle))
+        p = steer(x, "arm1", np.array(FEED) + np.linspace(0, 1, 5)[:, None] * np.array((-.01, .04, .10)) * gone, 1, wave=(.02 * math.sin(t * 6), 0, sprinkle))
         if t < G.SNAP:
             bits.put(th["cheese"], at(x, p[-1]) + Vector((.055, -.030, .012)), (0, 10 + 300 * sprinkle, 0), 1.15)
         else:
@@ -633,7 +633,7 @@ def act(t, c, show):
     else:
         bits.away(th["cheese"])
     if G.FRENCH <= t < G.WINK:                                             # one arm on his chest, as if it hurt him
-        steer(x, "arm1", [SHOULDER, (.36, -.18, .28), (.38, -.38, .34), (.20, -.42, .40), (.06, -.34, .42)], pop(t, S("f1", -.12), .35), wave=wob(.6))
+        steer(x, "arm1", [SHOULDER, (.26, -.14, .32), (.18, -.35, .34), (.08, -.42, .40), (.04, -.36, .45)], pop(t, S("f1", -.12), .35), wave=wob(.6))
     if G.HUNGRY <= t < G.BITE - .22:
         k = pop(t, G.TURN + .30, .40)
         pat = .05 * max(0, math.sin((t - S("h1")) * 9)) * (t > S("h1"))
@@ -643,7 +643,7 @@ def act(t, c, show):
         steer(x, "arm1", GIVE, 1, wave=wob(1, 20))
     elif G.FREE <= t < G.PAPER:
         k = pop(t, G.FREE, .28)
-        steer(x, "arm1", np.array(SHAKE) * (1 - k) + np.array([SHOULDER, (.34, -.18, .40), (.40, -.30, .64), (.30, -.34, .86), (.34, -.34, 1.00)]) * k, 1, wave=(.03 * math.sin(t * 30) * (1 - .5 * k), 0, .02 * math.sin(t * 23)))
+        steer(x, "arm1", np.array(SHAKE) * (1 - k) + np.array([SHOULDER, (.20, -.20, .47), (.32, -.32, .66), (.30, -.34, .86), (.34, -.34, 1.00)]) * k, 1, wave=(.03 * math.sin(t * 30) * (1 - .5 * k), 0, .02 * math.sin(t * 23)))
     elif t >= G.LAST:                                                      # it still hurts
         want = pop(t, G.BURP + .70, .32) * (1 - pop(t, G.BURP + 1.22, .22))
         p = np.array(BLOW) * (1 - want) + np.array(REACH) * want
