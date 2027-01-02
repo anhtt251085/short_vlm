@@ -27,6 +27,7 @@ OZ, PIP, CAT = (-.64, .16, 0), (.47, .10, 0), (.0, .64, .455, 0)
 TABLE, TOP = (.0, -.28), .402                                              # the round table in front, and how high it is
 SPOT = (.0, -.33)                                                          # where the menu stands on it
 JAR = (-.275, -.20)                                                        # Otto's tips
+WORDS = (0, .33, .66)                                                      # "Oz... eats... money?": where each word starts in the recorded line
 CUT, MENU = {}, []
 
 
@@ -36,8 +37,8 @@ def script(S, E):
     c |= dict(WAITER=S("b1", -.24), SCAN=S("c1", -.92), OPEN=S("c1", -.42), CHEESE=S("d1", -.24), SNAP=W("d1", .62), READ=S("e1", -.34), ADDR=S("e2", -.16), FRENCH=S("f1", -.28), WINK=S("g1", -.34), PEEL=W("g1", .52), RIP=W("g1", .70), OFF=E("g1", .22),
               HUNGRY=S("h1", -.98), SPLAT=S("h1", -.55), TURN=S("h1", -.30), BITE=S("h2", -.05), FREE=W("h2", .46), GULP=W("h2", .55), PAPER=S("i1", -.30), FULL=S("j1", -.34), LAST=E("j1", .22))
     c |= dict(BURP=c["LAST"] + .55)
+    c["WORDS"] = [W("e2", f) for f in WORDS]                               # when each word appears on the phone
     G, END = type("G", (), c), E("j1", 3.3)
-    c["WORDS"] = [W("e2", f) for f in (0, .33, .66)]                       # when each word appears on the phone; `words` sets them exactly
     MENU[:] = [
         # it sniffs at the phone, and tastes it
         (0, dict(at=(.02, 0), yaw=42, look=(.5, .2), lids=.25, brow=0, open=.10, tongue=0, nod=6, tilt=0, full=0, drool=0, sniff=1)), (.42, dict(nod=10, at=(.045, -.01))), (.78, dict(open=.75, tongue=1, sniff=0, lids=.0, nod=4)), (1.16, dict(nod=-12, speed=1.3)), (1.50, dict(open=.15, tongue=0, lids=.55, nod=0, yaw=30)),
@@ -111,8 +112,8 @@ def script(S, E):
             (G.LAST, dict(mood="dry", to=(-10, -4, -12), nod=5)), (G.BURP + .1, dict(mood="wide", to=(0, 0, -6), nod=0)), (G.BURP + 1.2, dict(mood="asleep", nod=8)),
         ],
         tips=[(S("c1", .05), E("d1", -.1), "Clue: a menu that wants your bank password"), (E("j1", .55), END, "Read the address before you pay")],
-        cues=[(.12, "squeak", .5), (.44, "squeak", .5), (.80, "splat", .5), (E("a1", .02), "splat", .5), (G.WAITER, "cut"), (G.WAITER + .05, "ting"), (G.SCAN, "cut"), (G.OPEN, "pop"), (G.OPEN + .08, "chomp", .6), (G.CHEESE, "cut"), (G.SNAP, "chomp"), (G.READ, "cut"), (S("e1", .5), "squeak", .4), (G.ADDR, "cut"), *[(q - .04, "pop", .7) for q in c["WORDS"]], (E("e2", .1), "shock"),
-              (G.FRENCH, "cut"), (E("f1", .1), "creak", .6), (G.WINK, "cut"), (G.RIP, "creak"), (G.RIP + .34, "pop"), (G.HUNGRY + .05, "purr"), (G.HUNGRY, "cut"), (G.SPLAT, "splat"), (G.TURN + .15, "purr", .7), (G.BITE, "chomp"), (G.BITE + .5, "boing", .5), (G.FREE + .05, "pop", .6), *[(G.GULP + .09 * i, "coin", .45) for i in range(1, 7)], (G.GULP + .80, "chomp", .8),
+        cues=[(.12, "squeak", .5), (.44, "squeak", .5), (.80, "splat", .5), (E("a1", .02), "splat", .5), (G.WAITER, "cut"), (G.WAITER + .05, "ting"), (G.SCAN, "cut"), (G.OPEN, "pop"), (G.OPEN + .08, "chomp", .6), (G.CHEESE, "cut"), (G.SNAP, "chomp"), (G.READ, "cut"), (S("e1", .5), "squeak", .4), (G.ADDR, "cut"), (G.WORDS[0] - .04, "pop", .7), (G.WORDS[1] - .04, "pop", .7), (G.WORDS[2] - .04, "pop", .7), (E("e2", .1), "shock"),
+              (G.FRENCH, "cut"), (E("f1", .1), "creak", .6), (G.WINK, "cut"), (G.RIP, "creak"), (G.RIP + .34, "pop"), (G.HUNGRY + .05, "purr"), (G.HUNGRY, "cut"), (G.SPLAT, "splat"), (G.TURN + .15, "purr", .7), (G.BITE, "chomp"), (G.BITE + .5, "boing", .5), (G.FREE + .05, "pop", .6), (G.GULP + 0.09, "coin", .45), (G.GULP + 0.18, "coin", .45), (G.GULP + 0.27, "coin", .45), (G.GULP + 0.36, "coin", .45), (G.GULP + 0.45, "coin", .45), (G.GULP + 0.54, "coin", .45), (G.GULP + .80, "chomp", .8),
               (G.PAPER, "cut"), (E("i1", -.2), "ting", .8), (G.FULL, "cut"), (G.LAST, "cut"), (G.BURP, "boing"), (G.BURP + .02, "squeak"), (G.BURP + .46, "coin"), (G.BURP + .9, "coin", .5), (E("j1", 1.5), "big", .8)],
         moods=[(0, 2), (G.WAITER, 0), (G.SCAN, 2), (G.CHEESE, 0), (G.READ, 1), (G.FRENCH, 0), (G.WINK, 1), (G.HUNGRY, 0), (G.PAPER, 2), (G.LAST, 1)],
         silent=[(G.OFF, G.SPLAT)],
@@ -609,8 +610,7 @@ def act(t, c, show):
     q = .55 + .45 * math.sin((t - G.OPEN) * 9)
     mouth.scale = (1 + .08 * q, 1, .45 + .75 * q)
     dots.location.x = .003 * math.sin(t * 15)
-    when = [S("e2") + w[0] for w in show.sp.lines["e2"]["words"]][:3]
-    for o, a in zip(words, when):
+    for o, a in zip(words, G.WORDS):
         k = pop(t, a - .05, .22)
         o.scale = (max(k, .001),) * 3
         o.hide_render = not read or k <= 0
