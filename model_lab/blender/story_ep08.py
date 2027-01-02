@@ -20,7 +20,7 @@ from stage import DEN, holder, pop
 from trio import put as hang
 from trio import ring_path
 
-PAUSES = {"a1": .55, "a2": .30, "b1": .40, "c1": .35, "d1": .45, "e1": .40, "f1": 1.35, "g1": 2.60, "h1": 3.0, "i1": .55, "j1": .55, "k1": 1.60}
+PAUSES = {"a1": .55, "a2": .30, "b1": .40, "c1": .35, "d1": .45, "e1": .40, "f1": 1.35, "g1": 2.80, "h1": 3.0, "i1": .55, "j1": .55, "k1": 1.60}
 CUT = {}
 K = .1                                                                     # one meter inside the flat
 FLAT = Vector((0, -.56, .525))                                             # where its floor is while he holds it up to his eye
