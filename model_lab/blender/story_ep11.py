@@ -19,7 +19,7 @@ from stage import holder, pop
 from trio import put as hang
 from trio import ring_path
 
-PAUSES = {"a1": 1.0, "a2": .35, "b1": .45, "c1": .45, "d1": 1.45, "e1": .45, "f1": 1.9, "g1": 2.0, "g2": 2.5, "h1": 1.35, "i1": .60, "j1": 1.0, "j2": 2.9}
+PAUSES = {"a1": 0.9, "a2": .35, "b1": .35, "c1": .35, "d1": 1.25, "e1": .35, "f1": 1.55, "g1": 2.0, "g2": 2.05, "h1": 1.2, "i1": .50, "j1": .85, "j2": 2.4}
 CUT = {}
 PARK, STALL = 200.0, 230.0
 OTTO, PIP, MISO = (-.80, -.05, 0), (.02, -.05, 0), (.80, .40, .285, -6)
@@ -34,10 +34,10 @@ def ease(k):
 
 def script(S, E):
     c = CUT
-    c |= dict(SEND=S("a2", -.20), NONE=S("b1", -.25), LOOK=S("c1", -.28), NICE=S("d1", -.34), SEE=E("c1", .10), SEE2=E("g2", .12), BACK=S("e1", -.22), DRAW=S("f1", -1.60), SENT=E("f1", .06), EYE=E("f1", .46), GOT=S("g1", -.62), TURN=S("g2", -1.95), SHOW=S("g2", -.30),
-              SAME=S("h1", -.32), WINK=S("i1", -.30), SHOP=S("j1", -.74), CARD=S("j2", -.72))
-    c |= dict(SHUT=.98, DUCK=E("j1", .95), UP=E("j1", 1.50))
-    G, END = type("G", (), c), E("j2", 2.4)
+    c |= dict(SEND=S("a2", -.20), NONE=S("b1", -.25), LOOK=S("c1", -.28), NICE=S("d1", -.34), SEE=E("c1", .10), SEE2=E("g2", .12), BACK=S("e1", -.22), DRAW=S("f1", -1.28), SENT=E("f1", .06), EYE=E("f1", .46), GOT=S("g1", -.58), TURN=S("g2", -1.75), SHOW=S("g2", -.30),
+              SAME=S("h1", -.32), WINK=S("i1", -.30), SHOP=S("j1", -.74), CARD=S("j2", -.62))
+    c |= dict(SHUT=.88, DUCK=E("j1", .70), UP=E("j1", 1.12))
+    G, END = type("G", (), c), E("j2", 2.1)
     return dict(
         end=END, wear="scarf", cast={"park": ("pip", "otto", "miso"), "stall": ("otto",)},
         shots=[
@@ -56,8 +56,8 @@ def script(S, E):
             (G.SEE2, ("park", (-.80, -2.16, .74), (-.80, -2.06, .72), (-.80, -.6, .56), (-.80, -.6, .55), 50, 5.0)),
             (G.SAME, ("park", (.17, -2.72, .84), (.17, -2.56, .85), (.17, 0, .80), (.17, 0, .81), 50, 2.8)),
             (G.WINK, ("park", (.72, -2.15, .96), (.74, -1.98, .97), (.78, .3, .88), (.78, .3, .89), 50, 2.6)),
-            (G.SHOP, ("stall", (.10, -3.70, .94), (.09, -3.45, .94), (.10, 0, .74), (.09, 0, .74), 50, 4.5)),                 # a new customer
-            (G.CARD, ("stall", (.00, -3.30, .90), (-.02, -3.08, .88), (.00, 0, .70), (-.02, 0, .69), 50, 4.5)),            # picture three
+            (G.SHOP, ("stall", (.14, -3.55, .94), (.13, -3.33, .94), (.14, 0, .76), (.13, 0, .76), 50, 4.5)),                 # a new customer
+            (G.CARD, ("stall", (.05, -3.25, .92), (.03, -3.02, .90), (.05, 0, .74), (.03, 0, .73), 50, 4.5)),            # picture three
         ],
         otto=[
             (0, dict(at=OTTO, phone=0, mood="panic", to="us", front="up", side="up", tilt=-9, nod=-5, shake=.9)), (.55, dict(tilt=6, mood="sad", nod=2)), (S("a1", -.05), dict(mood="panic", tilt=-8, nod=-8, hop=True)), (S("a1", .7), dict(tilt=9, mood="sad", side="chin")),
@@ -67,7 +67,7 @@ def script(S, E):
             (G.BACK, dict(at=OTTO, mood="plead", to=(8, 10, 4), front="give", side="give", tilt=-7, nod=-3, back=1, hop=True)), (S("e1", .55), dict(front="point", tilt=6, mood="bossy", nod=3)), (S("e1", 1.0), dict(front="up", side="up", mood="panic", nod=-6, tilt=-6, hop=True, shake=.6)),
             (G.DRAW, dict(at=GONE, back=0)),
             (G.GOT, dict(at=OTTO, mood="shock", to="down", front="box", side="box", tilt=0, nod=10)), (G.GOT + .30, dict(mood="greedy", hop=True, nod=4)), (S("g1", -.04), dict(mood="sweet", to="up", nod=-9, tilt=-10, hop=True)), (S("g1", .55), dict(tilt=10, nod=4, to="down", mood="sweet")), (E("g1", -.1), dict(tilt=-7, nod=2)),
-            (G.TURN, dict(mood="sweet", to=(0, 0, -14), nod=10, tilt=-4)), (G.TURN + .40, dict(mood="think", nod=14, tilt=4)), (G.TURN + .95, dict(tilt=16, nod=12, mood="think")), (G.TURN + 1.40, dict(mood="shock", tilt=0, nod=6)),
+            (G.TURN, dict(mood="sweet", to=(0, 0, -14), nod=10, tilt=-4)), (G.TURN + .40, dict(mood="think", nod=14, tilt=4)), (G.TURN + .80, dict(tilt=16, nod=12, mood="think")), (G.TURN + 1.22, dict(mood="shock", tilt=0, nod=6)),
             (G.SHOW, dict(mood="angry", to="us", tilt=4, nod=0, hop=True)), (S("g2", .5), dict(mood="shock", tilt=-6, nod=-3, shake=.5)), (E("g2"), dict(mood="sulk", tilt=3, nod=4)),
             (G.SAME, dict(at=GONE)), (G.SHOP, dict(at=(-.36, -.05, 6), mood="sweet", to=(26, 20, 0), front="box", side="chin", tilt=-5, nod=0)), (S("j1", .1), dict(tilt=6, nod=4)), (S("j1", .8), dict(tilt=-5, nod=-2)), (E("j1", .15), dict(mood="plead", tilt=4, nod=2)),
             (G.DUCK + .15, dict(mood="greedy", tilt=-6, nod=-4)), (G.UP + .25, dict(mood="think", tilt=5, nod=6)),
@@ -80,18 +80,18 @@ def script(S, E):
             (G.LOOK, dict(at=OUT)),
             (G.NICE, dict(at=(.10, -.05, -4), phone=0, R="down", L="chest", mood="calm", to=(-20, -16, -8), nod=9, tilt=-8)), (S("d1", .1), dict(mood="happy", tilt=5, nod=6)), (S("d1", .8), dict(mood="joy", to="us", tilt=-6, nod=0)), (E("d1"), dict(mood="happy", to=(-20, -16, -8), nod=5, tilt=4)),
             (G.BACK, dict(at=OUT)),
-            (G.DRAW, dict(at=PIP, phone=1, screen=0, R="low", L="low", mood="brave", to=(-4, -4, -14), nod=12, tilt=-6)), (G.DRAW + .55, dict(tilt=7, nod=14)), (G.DRAW + 1.05, dict(tilt=-5, nod=11, mood="calm")), (S("f1", -.12), dict(mood="joy", to="us", nod=-2, tilt=5, L="up", hop=True)),
+            (G.DRAW, dict(at=PIP, phone=1, screen=0, R="low", L="low", mood="brave", to=(-4, -4, -14), nod=12, tilt=-6)), (G.DRAW + .55, dict(tilt=7, nod=14)), (G.DRAW + .85, dict(tilt=-5, nod=11, mood="calm")), (S("f1", -.12), dict(mood="joy", to="us", nod=-2, tilt=5, L="up", hop=True)),
             (S("f1", .7), dict(tilt=-5, mood="happy", L="talk")), (G.SENT - .05, dict(mood="joy", to=(-14, -14, 10), nod=-5, hop=True)),
             (G.EYE, dict(at=OUT)), (G.SAME, dict(at=(.10, -.05, 0), mood="happy", to="us", phone=0, R="hip", L="high", tilt=-5, nod=2)), (S("h1", .1), dict(tilt=6, nod=4)), (E("h1", .02), dict(mood="joy", tilt=-3, nod=0, hop=True)),
             (G.WINK, dict(at=OUT)),
         ],
         miso=[
-            (0, dict(at=AWAY, mood="asleep", to=(0, 0, 0), nod=14, tilt=6)), (G.EYE, dict(at=MISO, mood="asleep", nod=12, tilt=6)), (G.EYE + .22, dict(mood="wide", to=(-16, -14, 2), nod=-3, tilt=-2, speed=1.6)), (G.EYE + .75, dict(to="us", tilt=4)),
+            (0, dict(at=AWAY, mood="asleep", to=(0, 0, 0), nod=14, tilt=6)), (G.EYE, dict(at=MISO, mood="asleep", nod=12, tilt=6)), (G.EYE + .22, dict(mood="wide", to=(-16, -14, 2), nod=-3, tilt=-2, speed=1.6)), (G.EYE + .60, dict(to="us", tilt=4)),
             (G.GOT, dict(at=AWAY)), (G.WINK, dict(at=MISO, mood="dry", to=(-14, -10, 0), tilt=-4, nod=2)), (S("i1", -.05), dict(to="us", tilt=3, nod=0)), (S("i1", .8), dict(tilt=-4, nod=4, paw="out")), (E("i1", -.1), dict(mood="kind", tilt=3, nod=6)), (E("i1", .2), dict(paw="rest")),
         ],
         tips=[(S("c1", .55), E("d1", -.1), "Clue: a picture is not a payment"), (S("i1", -.05), E("i1", .45), "Money by mistake? Let your bank reverse it")],
-        cues=[(.05, "sad", .7), (G.SHUT, "chomp", .5), (G.SEND, "cut"), (G.NONE, "cut"), (G.LOOK + .12, "tada", .7), (G.NICE, "cut"), (G.BACK, "cut"), (G.DRAW, "tap", .8), (G.DRAW + .8, "tap", .8), (G.SENT, "rush", .8), (G.EYE + .22, "ting"), (G.GOT + .25, "coin"), (G.GOT + .42, "coin", .6),
-              (G.TURN, "cut", .6), (G.TURN + 1.40, "boing", .6), (G.SHOW + .05, "shock", .8), (G.SAME, "pop"), (G.WINK, "cut"), (G.SHOP, "cut"), (G.DUCK, "slide", .5), (G.UP + .05, "pop"), (G.CARD, "cut"), (E("j2", .15), "sad", .8), (E("j2", 1.0), "chomp", .35)],
+        cues=[(.05, "sad", .7), (G.SHUT, "chomp", .5), (G.SEND, "cut"), (G.NONE, "cut"), (G.LOOK + .12, "tada", .7), (G.NICE, "cut"), (G.BACK, "cut"), (G.DRAW, "tap", .8), (G.DRAW + .55, "tap", .8), (G.SENT, "rush", .8), (G.EYE + .22, "ting"), (G.GOT + .25, "coin"), (G.GOT + .42, "coin", .6),
+              (G.TURN, "cut", .6), (G.TURN + 1.22, "boing", .6), (G.SHOW + .05, "shock", .8), (G.SAME, "pop"), (G.WINK, "cut"), (G.SHOP, "cut"), (G.DUCK, "slide", .5), (G.UP + .05, "pop"), (G.CARD, "cut"), (E("j2", .15), "sad", .8), (E("j2", 1.0), "chomp", .35)],
         moods=[(0, 1), (G.NONE, 2), (G.LOOK, 1), (G.BACK, 0), (G.DRAW, 2), (G.GOT, 2), (G.TURN, 0), (G.SAME, 2), (G.SHOP, 1)],
         silent=[(G.EYE, G.GOT + .2), (G.TURN + .1, S("g2", -.05)), (G.DUCK, S("j2", -.05))],
         places=[(0, END, "park", False)],
@@ -169,8 +169,8 @@ def crayon(pts, colour, r=.011, seed=0, closed=False):
     """A wobbly, fat line on the page, in units of the page's width."""
     p = np.array(pts, float)
     g = np.random.default_rng(seed).normal(0, .0035, (len(p), 2))
-    o = tube([(x + a, 0, z + b) for (x, z), (a, b) in zip(p, g)], r, colour, "ember", closed=closed, smooth=False)
-    o.scale, o.location.y = (1, .25, 1), -.004 - .002 * (r < .019)           # pressed flat; lines lie on top of filled places
+    o = tube([(x + a, 0, z + b) for (x, z), (a, b) in zip(p, g)], r, colour, "matt", closed=closed, smooth=False)
+    o.scale, o.location.y = (1, .25, 1), -.004 - .005 * (r < .019)           # pressed flat; lines lie on top of filled places
     return o
 
 
@@ -215,7 +215,7 @@ def pip_coin(w):
     wings = [crayon([(x + s * .215, z + .02), (x + s * .30, z + .07), (x + s * .335, z + .15)], ink, .015, 12) for s in (-1, 1)]
     eyes = [ball((x + s * .085, -.014, z + .055), (.034, .009, .042), "#FFFFFF", "soft") for s in (-1, 1)] + [ball((x + s * .080, -.022, z + .050), (.018, .007, .024), "#14203F") for s in (-1, 1)]
     beak = [plate([(-.055, .0), (0, .030), (.055, .0), (0, -.045)], .004, "#F47A1C", "soft", (x, -.020, z - .035), r=.002)]
-    return page(w, [filled(x, z, .215, "#FFC400", seed=13), crayon(ring(x, z, .228), ink, .013, 14), *feet, *tuft, *wings, *eyes, *beak, smile(x, z - .055, .070, ink, .011),
+    return page(w, [filled(x, z, .215, "#FFC400", seed=13), crayon(ring(x, z, .228), ink, .013, 14), *feet, *tuft, *wings, *eyes, *beak, smile(x, z - .050, .085, ink, .014),
                     plate([(a, b) for a, b in heart], .004, "#F23A5E", "soft", (0, -.006, 0), r=.002), crayon([(-.43, -.27), (-.25, -.275), (.10, -.300), (.43, -.27)], "#4FB04A", .012, 15)])
 
 
@@ -245,7 +245,7 @@ def tablet():
 def purse():
     """A red purse with a golden clasp, wide open. Its opening points up at rest."""
     gold = "#F2B52A"
-    e = holder("purse", [lathe((0, 0, 0), [(.01, -.115), (.085, -.100), (.118, -.045), (.108, .015), (.082, .050), (.070, .050), (.095, .010), (.060, -.05), (.01, -.06)], "#C2143F", "velvet"), tube([(.078 * math.cos(q), .078 * math.sin(q), .052) for q in np.linspace(0, 2 * math.pi, 40, endpoint=False)], .015, gold, "metal", closed=True), cyl((0, -.108, -.035), .034, .02, gold, "metal", rot=(70, 0, 0)),
+    e = holder("purse", [lathe((0, 0, 0), [(.01, -.118), (.05, -.112), (.085, -.094), (.110, -.064), (.120, -.030), (.114, .005), (.098, .032), (.080, .050), (.070, .050), (.095, .010), (.060, -.05), (.01, -.06)], "#C2143F", "velvet"), tube([(.078 * math.cos(q), .078 * math.sin(q), .052) for q in np.linspace(0, 2 * math.pi, 40, endpoint=False)], .015, gold, "metal", closed=True), cyl((0, -.118, -.030), .040, .016, "#FFC21F", "shiny", rot=(90, 0, 0)), cyl((0, -.124, -.030), .028, .016, "#FFDE6B", "shiny", rot=(90, 0, 0)),
                          *[ball((s * .024, -.090, .078), .026, gold, "metal") for s in (-1, 1)]])
     return e
 
@@ -339,13 +339,13 @@ def shop():
     """A bakery for one pigeon."""
     red, cream, wood = "#E8483F", "#FFF6E4", "#C98B50"
     parts = [box((0, 0, .25), (.74, .34, .50), "#2FA59A", "matt", r=.012), *[box((-.30 + i * .12, -.174, .25), (.10, .010, .42), "#38B9AC", r=.006) for i in range(6)], box((0, -.02, .515), (.84, .44, .035), wood, "woodx", r=.010),
-             *[cyl((s * .375, y, .82), .016, .62, cream, "shiny") for s in (-1, 1) for y in (-.15, .15)]]
+             *[cyl((s * .375, y, .90), .016, .78, cream, "shiny") for s in (-1, 1) for y in (-.15, .15)]]
     for i in range(8):                                                     # striped roof with a wavy edge
         c, x = (red, cream)[i % 2], -.42 + .06 + i * .103
-        parts += [box((x, -.04, 1.175), (.103, .52, .022), c, r=.004, rot=(22, 0, 0)), ball((x, -.285, 1.062), (.0515, .016, .050), c)]
+        parts += [box((x, -.04, 1.335), (.103, .52, .022), c, r=.004, rot=(22, 0, 0)), ball((x, -.285, 1.222), (.0515, .016, .050), c)]
     loaf = lambda x, y, z, a, b, c="#D98B3A": [ball((x, y, z), (a, b, b * .75), c, "leafy"), *[box((x + d * a, y - b * .45, z + b * .60), (.012, b * .9, .012), "#FBE3B4", r=.004, rot=(-25, 0, 24)) for d in (-.45, 0, .45)]]  # noqa: E731
     parts += loaf(.235, -.13, .565, .105, .062) + loaf(.245, .02, .565, .10, .060, "#C8742C") + loaf(.235, -.05, .640, .095, .058, "#E39A45")
-    parts += [ball((0, -.05, 1.395), (.17, .06, .085), "#D98B3A", "leafy"), *[box((d, -.105, 1.425), (.020, .020, .085), "#FBE3B4", r=.006, rot=(0, 28, 0)) for d in (-.08, 0, .08)], cyl((0, -.05, 1.30), .012, .12, cream)]      # the sign
+    parts += [ball((0, -.05, 1.555), (.17, .06, .085), "#D98B3A", "leafy"), *[box((d, -.105, 1.585), (.020, .020, .085), "#FBE3B4", r=.006, rot=(0, 28, 0)) for d in (-.08, 0, .08)], cyl((0, -.05, 1.46), .012, .12, cream)]      # the sign
     return holder("shop", parts)
 
 
@@ -416,7 +416,7 @@ def park_scene(t, G, show):
             (G.LOOK, (-35, -10, 10, .2)), (G.LOOK + .9, (-25, 20, 16, .0)), (G.LOOK + 1.7, (0, 0, 0, .55)),
             (G.NICE, (-45, 20, 14, .1)), (G.NICE + .7, (-35, -20, 14, .1)), (G.NICE + 1.3, (-20, 0, 24, .4)), (G.NICE + 1.6, (-20, 0, -4, .4)), (G.NICE + 1.85, (-20, 0, 20, .4)),
             (G.BACK, (-30, 0, 0, .3)),
-            (G.DRAW, (0, 0, 34, .25)), (G.DRAW + .45, (-14, 16, 38, .05)), (G.DRAW + 1.0, (14, -14, 38, .0)), (G.DRAW + 1.45, (0, 0, 0, .0)), (G.DRAW + 2.1, (0, 14, 0, .0)), (G.SENT + .05, (-40, 0, -14, .0)),
+            (G.DRAW, (0, 0, 34, .25)), (G.DRAW + .45, (-14, 16, 38, .05)), (G.DRAW + .8, (14, -14, 38, .0)), (G.DRAW + 1.1, (0, 0, 0, .0)), (G.DRAW + 2.1, (0, 14, 0, .0)), (G.SENT + .05, (-40, 0, -14, .0)),
             (G.EYE, (0, 0, 0, .3)), (G.GOT, (-30, 0, 0, .1)), (G.GOT + .8, (-30, 16, 0, .1)), (G.GOT + 1.5, (0, 0, 0, .5)), (G.TURN, (-40, 10, 0, .3)), (G.SHOW, (-30, -12, 10, .2)), (G.SHOW + 1.2, (0, 0, 0, .55)),
             (G.SAME, (-25, 0, 10, .2)), (G.SAME + .7, (-25, 18, 0, .2)), (G.SAME + 1.2, (0, 0, 24, .4)), (G.SAME + 1.45, (0, 0, -6, .4)), (G.WINK, (30, 10, 0, .4))]
     yaw, tilt, nod, lid = jerk(look, t)
@@ -440,13 +440,15 @@ def park_scene(t, G, show):
     elif t >= G.WINK or G.EYE <= t < G.GOT:
         at = back(.42)
     bird(th["bird"], at, 0, yaw, tilt, nod, lid, fly, jaw, t, size)
+    if G.EYE + .2 < t < G.GOT:                                             # she has seen a lot, but not this
+        show.x["miso"].face(lids=2 + 32 * pop(t, G.EYE + .22, .22))
     # ---------------------------------------- an empty purse, and who lived there
     if t < G.SEND:
         k = .018 * math.sin(t * 24) * (t < .8)
         otto.tip["arm1"] = otto.reach("arm1", spline([(.12, -.05, .44), (.34, -.16, .30), (.54, -.30, .48), (.57, -.36, .72 + k), (.52, -.38, .83 + k), (.46, -.40, .80 + k)]), under=((0, 0, -1), (0, -1, 0)))
         tip = Vector(otto.tip["arm1"][-1])
         p = me(otto, (tip.x - .03, tip.y - .05, tip.z - .06))
-        bits.put(th["purse"], p, (180 + 8 * math.sin(t * 24) * (t < .8), 10 * math.sin(t * 17) * (t < .8), 0), 1.35)
+        bits.put(th["purse"], p, (8 * math.sin(t * 24) * (t < .8), 180 + 10 * math.sin(t * 17) * (t < .8), 0), 1.35)
         k = ease(t / G.SHUT)
         if t < G.SHUT + .02:
             a, b = p + Vector((-.03, -.06, -.16)), me_bird(th["bird"])
@@ -464,7 +466,7 @@ def park_scene(t, G, show):
     O = Vector(otto.arm.location)
     if G.LOOK <= t < G.NICE:
         up = pop(t, G.LOOK + .06, .32)
-        bits.put(tb, O + Vector((0, -.60, .400 - .55 * (1 - up) + .008 * math.sin(t * 5))), (-6, 3 * math.sin(t * 3.2), 0))
+        bits.put(tb, O + Vector((0, -.60, .362 + .038 * (t >= G.SEE) - .55 * (1 - up) + .008 * math.sin(t * 5))), (-6, 3 * math.sin(t * 3.2), 0))
         grip(otto, tb, .22)
     elif G.NICE <= t < G.BACK:
         bits.put(tb, X + Vector((-.36, -.62, .58 + .012 * math.sin(t * 4))), (-6, 3 * math.sin(t * 3), 20))
@@ -475,16 +477,16 @@ def park_scene(t, G, show):
             sway = math.sin((t - G.GOT) * 6) * hug
             bits.put(tb, O + Vector((.035 * sway, -.60 + .10 * hug, .31 + .04 * hug + .012 * abs(sway))), (14 - 10 * hug, 7 * sway, 180))
         elif t < G.SHOW:
-            over = ease((t - G.TURN - .62) / .35)                          # the other way up it is still a picture
+            over = ease((t - G.TURN - .50) / .35)                          # the other way up it is still a picture
             bits.put(tb, O + Vector((0, -.60, .36 + .04 * math.sin(math.pi * over))), (16, 180 * over, 180))
         else:
             k = ease((t - G.SHOW) / .28)
-            bits.put(tb, O + Vector((.007 * math.sin(t * 40) * (t < G.SHOW + 1.0), -.60, .400)), (-6, 2.5 * math.sin(t * 3.4), 180 * (1 - k)))
+            bits.put(tb, O + Vector((.007 * math.sin(t * 40) * (t < G.SHOW + 1.0), -.60, .362 + .038 * (t >= G.SEE2))), (-6, 2.5 * math.sin(t * 3.4), 180 * (1 - k)))
         grip(otto, tb, .22)
         if t < G.SHOW:
             g = ease((t - G.GOT - .18) / .12) * (1 - .55 * ease((t - G.TURN) / .8))
             th["gold"].location = tb.location + Vector((0, .03 if t < G.TURN else .02, .22)); th["gold"].data.energy = 3.2 * g * (1 + .15 * math.sin(t * 21))
-    tb.scale = (1.25 if t < G.BACK or t >= G.SHOW else 1.1,) * 3
+    tb.scale = (1.25 if G.SEE <= t < G.BACK or t >= G.SEE2 else 1.1,) * 3
     # ---------------------------------------- what flies over, and what it was made with
     if G.SENT <= t < G.EYE:
         k = (t - G.SENT) / .36
@@ -522,17 +524,17 @@ def stall_scene(t, G, show):
             (G.CARD, (-42, 0, 0, .35)), (G.CARD + .9, (-42, 16, 8, .3)), (G.CARD + 1.6, (0, 0, 0, .55)), (G.CARD + 2.5, (10, 0, 46, .5)), (G.CARD + 2.75, (10, 0, 0, .5)), (G.CARD + 3.5, (0, -12, 0, .6))]
     yaw, tilt, nod, lid = jerk(look, t, .13)
     down = ease((t - G.DUCK) / .22) * (1 - pop(t, G.UP, .26))
-    bird(th["bird2"], X + Vector((.55, .22, .50 - .50 * down)), -8, yaw, tilt, nod, lid, 0, 0, t, 1.45)
+    bird(th["bird2"], X + Vector((.55, .22 + .10 * down, .50 - .52 * down)), -8, yaw, tilt, nod, lid, 0, 0, t, 1.45)
     O = Vector(x.arm.location)
     if t < G.CARD:
         bits.put(th["tablet2"], O + Vector((.16, -.56, .46 + .010 * math.sin(t * 4))), (-5, 2.5 * math.sin(t * 3), 24))
         grip(x, th["tablet2"], .22)
         if t >= G.UP:                                                       # what it has found under the counter
             b = me_bird(th["bird2"])
-            bits.put(th["card"], b + Vector((-.02, -.03, -.125)), (-4, 3 * math.sin(t * 7), -10), .44)
+            bits.put(th["card"], b + Vector((-.02, -.03, -.165)), (-4, 3 * math.sin(t * 7), -10), .44)
     else:
         nib = ease((t - G.CARD - 9) / .3)
-        bits.put(th["card"], O + Vector((0, -.60, .400 + .010 * math.sin(t * 2.6) + 0 * nib)), (-6, 2.5 * math.sin(t * 2.2), 0), .52)
+        bits.put(th["card"], O + Vector((0, -.60, .360 + .010 * math.sin(t * 2.6) + 0 * nib)), (-6, 2.5 * math.sin(t * 2.2), 0), .47)
         grip(x, th["card"], .5)
         if t > G.CARD + 2.75:                                               # the baker has real bread
             b = me_bird(th["bird2"])
