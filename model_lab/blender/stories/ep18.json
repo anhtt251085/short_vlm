@@ -3,7 +3,7 @@
   "season": "1, episode 18",
   "turns": [
     {"who": "otto", "how": "booming and important, like a television news reader", "pace": 2.2, "lines": [["a1", "We interrupt reality!"], ["a2", "The moon... is cheese!"]]},
-    {"who": "pip", "how": "amazed, shouting with joy", "pace": 2.6, "lines": [["b1", "Miso! The moon is cheese!"]]},
+    {"who": "pip", "how": "amazed, shouting with joy", "pace": 2.6, "lines": [["b1", "Wink! The moon is cheese!"]]},
     {"who": "miso", "how": "flat and unimpressed", "pace": 2.0, "lines": [["c1", "Who says so?"]]},
     {"who": "pip", "how": "excited and certain", "before": "Who says so?", "pace": 2.2, "lines": [["d1", "Everybody!"]]},
     {"who": "otto", "how": "proud and cheerful", "pace": 2.4, "lines": [["e1", "It's true! I delivered it!"]]},

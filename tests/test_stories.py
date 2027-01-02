@@ -46,3 +46,13 @@ def test_an_episode_uses_only_sounds_and_lines_that_exist(file):
     assert set(re.findall(r'\b[SE]\("(\w+)"', source)) <= lines
     tips = next(k.value for n in ast.walk(script) if isinstance(n, ast.Call) for k in n.keywords if k.arg == "tips")
     assert all(len(t.elts[2].value) <= 48 for t in tips.elts), "a tip fits on two lines"
+
+
+@pytest.mark.parametrize("file", [f for f in STORIES if f.stem != "boss"], ids=lambda f: f.stem)          # "boss" is the first sample, made before the names
+def test_viewers_only_meet_the_brand_names(file):
+    """Pip, Otto, and Miso are names inside the program. What is said, shown, or written in a title says Wub, Oz, and Wink."""
+    story, old = json.loads(file.read_text()), re.compile(r"\b(pip|otto|miso)\b", re.I)
+    assert not [x for x in [story["title"], *[l[1] for t in story["turns"] for l in t["lines"]]] if old.search(x)]
+    tips = next(n.value for n in ast.walk(ast.parse((FOLDER / f"story_{file.stem}.py").read_text()))
+                if (isinstance(n, ast.keyword) and n.arg == "tips") or (isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "TIPS"))
+    assert not [c.value for c in ast.walk(tips) if isinstance(c, ast.Constant) and isinstance(c.value, str) and old.search(c.value) and " " in c.value]

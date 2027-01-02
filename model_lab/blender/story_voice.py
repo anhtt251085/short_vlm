@@ -1,4 +1,4 @@
-"""Story 2, "Miso is calling": a crying Miso begs for money on the phone, while Miso sits right behind Pip. Otto has copied the voice.
+"""Story 2, "Wink is calling": a crying Wink begs for money on the phone, while Wink sits right behind Wub. Oz has copied the voice.
 
   python story_voice.py still --voices DIR --out out --at 1.0 5.5 16
   python story_voice.py clip  --voices DIR --out out --fps 12
@@ -34,7 +34,7 @@ TRICK, PROUD, MINE, COLD, ASK, SPLIT = S("h1", -.35), E("h2", .22), S("i2", -.06
 WORD, GUESS, HERO, CURSE, CALL, SMALL = S("l1", -.15), S("m1", -.38), S("p1", -.18), S("q1", -.38), S("r1", -.28), S("u1", -.42)
 MUM, WASH, SORRY, DRY, LOUD, HEARD, LAST = S("v2", -.22), S("v3", -.10), S("w1", -.20), S("x1", -.32), S("y1", -.22), S("aa1", -.25), S("z1", -.42)
 
-TIPS = [(.15, E("a2", .15), "Miso is calling..."), (E("z1", .30), END, "Pick a family secret word. Don't post it!")]
+TIPS = [(.15, E("a2", .15), "Wink is calling..."), (E("z1", .30), END, "Pick a family secret word. Don't post it!")]
 CUES = [(0, "open"), (SIDE, "cut"), (S("d2"), "coin"), (S("d3"), "coin"), (S("d3", .4), "coin"), (E("f2", .12), "freeze"), (WAVE + .15, "pop"), (TRICK, "shock"), (PROUD - .05, "glitch"), (MINE, "cut"), (SPLIT, "cut"),
         (WORD, "cut"), (GUESS, "glitch"), (HERO, "joy"), (E("p2", .02), "beep"), (CURSE, "sad"), (S("r1", -1.65), "ring"), (S("r1", -.85), "ring"), (SMALL, "shock"), (MUM, "pop"), (SORRY, "cut"), (E("w1"), "sad"),
         (S("y2"), "joy"), (HEARD, "pop"), (E("z1", .25), "big")]

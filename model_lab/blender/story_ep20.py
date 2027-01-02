@@ -1,4 +1,4 @@
-"""Season 1, episode 20, "The Day Miso Took a Nap": the cat sleeps, Otto sees his chance, and Pip needs no help any more.
+"""Season 1, episode 20, "The Day Wink Took a Nap": the cat sleeps, Otto sees his chance, and Pip needs no help any more.
 
 How the trick comes out: Pip counts on three feathers. Nobody stops time; Otto stands still all by himself. Run it with show.py.
 """

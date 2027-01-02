@@ -7,7 +7,7 @@
     {"who": "otto", "how": "dramatic, in a terrible hurry", "pace": 2.7, "lines": [["c1", "Pay now, or it goes back!"]]},
     {"who": "pip", "how": "slow and puzzled", "pace": 1.9, "lines": [["d1", "Goes back... where?"]]},
     {"who": "miso", "how": "very calm and deadpan, a long pause after every sentence", "pace": 1.7, "lines": [["e1", "Stop."], ["e2", "No name on the box."], ["e3", "And a surprise fee."]]},
-    {"who": "miso", "how": "calm, kind and dry", "before": "Listen, Pip.", "pace": 2.0, "lines": [["f1", "Check the real delivery app."]]},
+    {"who": "miso", "how": "calm, kind and dry", "before": "Listen, Wub.", "pace": 2.0, "lines": [["f1", "Check the real delivery app."]]},
     {"who": "pip", "how": "cheerful and sure", "pace": 2.5, "lines": [["g1", "No parcel for me, thanks!"]]},
     {"who": "otto", "how": "desperate and heartbroken", "pace": 2.2, "lines": [["h1", "But the box loves you!"]]},
     {"who": "otto", "how": "quiet, tired and betrayed", "before": "Oh no.", "pace": 1.6, "lines": [["i1", "Not you, too."]]}

@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CAST = json.loads((Path(__file__).resolve().parent / "stories/cast.json").read_text())
 VOICES = ROOT / "assets/actors/voices"
 letters = lambda s: re.sub(r"[^a-z']", "", s.lower().replace("’", "'"))  # noqa: E731
+NAMES = {"wub": "wˈʌb"}                                                    # made-up names, which no dictionary knows
 
 
 @lru_cache(1)
@@ -75,7 +76,8 @@ def align(a, rate, words):
 @lru_cache(1)
 def _sounds():
     from misaki import en
-    return {v: en.G2P(trf=False, british=v, fallback=None) for v in (False, True)}
+    said = {v: en.G2P(trf=False, british=v, fallback=None) for v in (False, True)}
+    return {v: lambda w, g=g: NAMES.get(letters(w).removesuffix("'s")) or g(w)[0] for v, g in said.items()}
 
 
 def heard(a, rate):
@@ -141,7 +143,7 @@ def cut(a, rate, turn, tone):
         x = a[int(s * rate):int(e * rate)].copy()
         m = int(.012 * rate)
         x[:m] *= np.linspace(0, 1, m); x[-2 * m:] *= np.linspace(1, 0, 2 * m)
-        yield key, text, x, [[round(p - s, 3), round(q - s, 3), _sounds()[british](t)[0], t] for (p, q), t in zip(k, w)]
+        yield key, text, x, [[round(p - s, 3), round(q - s, 3), _sounds()[british](t), t] for (p, q), t in zip(k, w)]
         n += len(w)
 
 

@@ -1,4 +1,4 @@
-"""Season 1, episode 16, "The Code Is Not for Otto": a small padlock jumps out of the phone and stops Pip from reading a code aloud.
+"""Season 1, episode 16, "The Code Is Not for Oz": a small padlock jumps out of the phone and stops Pip from reading a code aloud.
 
 How the trick comes out: a new creature does it, without a word. The code itself is never shown. Run it with show.py.
 """

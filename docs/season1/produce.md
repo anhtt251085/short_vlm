@@ -21,7 +21,7 @@ Step 5 can be stopped and started again; finished pictures are kept. So delete t
 **Voices (after step 2).** The output shows for each take how many words are right. Every chosen take must have all words right and fit the character. If not, run again with `--takes 6`; finished takes are kept. `lines.json` holds the length of each line: a line far longer than its neighbors usually has a strange pause in it.
 
 **Pictures with the real timing (steps 3 and 4).** The real voices have other lengths than the placeholders, so look again:
-- faces cut off, hidden by a prop, or behind another character; the top of Otto's head cut off
+- faces cut off, hidden by a prop, or behind another character; the top of Oz's head cut off
 - a prop that floats, sinks into the floor, goes through a body, or stays after its moment
 - something that jumps from one picture to the next (`check.py jumps`), and something that stands still
 - the mouth moves while the character speaks, and only then
