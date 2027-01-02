@@ -693,17 +693,17 @@ def act(t, c, show):
         pad.rotation_mode = "XYZ"
         put(pad, place, turn, 1.15)
         M = pad.rotation_euler.to_matrix()
-        other = "R"
+        back = .065 * math.cos(math.radians(turn[2]))                       # the side of the pad that looks at Pip
         if G.CALL <= t:
-            wing(pip, "R", place + M @ Vector((.02, .02, -.13)), 1)
+            wing(pip, "R", place + M @ Vector((0, back, -.09)), 1)
             away(pen)
         else:
-            wing(pip, "L", place + M @ Vector((0, .02, -.14)) + Vector((.03, 0, 0)), 1)
+            wing(pip, "L", place + M @ Vector((0, back, -.09)), 1)
             j = Vector((.030 * math.sin(t * 23), 0, .018 * math.sin(t * 31))) * (1 if scribble else 0)
             tip = place + M @ (Vector((.02, -.012, .03)) + j)
             tip = tip if G.ASK + .4 < t else tip + Vector((-.10, 0, -.12))
             put(pen, tip, (28, -34, 0), 1.25)
-            wing(pip, other, tip + Vector((-.055, -.055, .075)), 1)
+            wing(pip, "R", tip + Vector((-.055, -.055, .075)), 1)
     if G.CALL <= t < G.FINE:                                               # a small bell, as real bosses have
         d = t - G.NEXT
         hit = at(-.13, -.30, TOP + .115)
