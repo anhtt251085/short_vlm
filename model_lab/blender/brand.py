@@ -258,6 +258,10 @@ def frames_of(clip, many):
     dec.stdout.close(); dec.terminate(); dec.wait()
 
 
+# Peaks between two samples count too, and packing the sound adds a little: so the limiter works at four times the rate and stays well below 0.
+PEAKS = "aresample=192000,alimiter=limit=.80:attack=3:release=60:level=disabled,aresample=48000"
+
+
 def join(story, out, parts, crf=17):
     """Opening + story + ending. At both seams Oz runs through the picture: in front of him is the old scene, behind him the new one."""
     from PIL import Image
@@ -274,7 +278,7 @@ def join(story, out, parts, crf=17):
     with wave.open(tmp.name + "/air.wav", "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(sound.SR); w.writeframes((air.clip(-1, 1) * 32767).astype("<i2").tobytes())
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", str(FPS), "-i", "-", *[q for c in clips for q in ("-i", str(c))], "-i", tmp.name + "/air.wav",
-                            "-filter_complex", ";".join(f"[{i + 1}:a]apad,atrim=0:{n / FPS},asetpts=PTS-STARTPTS[a{i}]" for i, n in enumerate(count)) + ";[a0][a1][a2]concat=n=3:v=0:a=1[b];[b][4:a]amix=inputs=2:normalize=0,alimiter=limit=.87:level=disabled[a]", "-map", "0:v", "-map", "[a]",
+                            "-filter_complex", ";".join(f"[{i + 1}:a]apad,atrim=0:{n / FPS},asetpts=PTS-STARTPTS[a{i}]" for i, n in enumerate(count)) + ";[a0][a1][a2]concat=n=3:v=0:a=1[b];[b][4:a]amix=inputs=2:normalize=0," + PEAKS + "[a]", "-map", "0:v", "-map", "[a]",
                             "-c:v", "libx264", "-crf", str(crf), "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
     small = Image.open(parts / "mark.png").convert("RGBA").resize((MARK[2], round(MARK[2] * .28)), Image.LANCZOS)
     small = np.asarray(small, np.float32); dim = small[..., 3:] / 255 * MARK[3]
