@@ -158,6 +158,27 @@
   "phone": false,
   "muffled": false
  },
+ "c3": {
+  "who": "otto",
+  "text": "Wee-oo! Wee...",
+  "dur": 2.25,
+  "words": [
+   [
+    0.06,
+    1.12,
+    "wiu",
+    "Wee-oo!"
+   ],
+   [
+    1.38,
+    2.17,
+    "wi",
+    "Wee..."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
  "d1": {
   "who": "pip",
   "text": "The siren stopped.",

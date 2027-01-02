@@ -1,7 +1,8 @@
 """Season 1, episode 2, "The Bank's Emergency Button": Otto is the whole emergency. Pip hears that the siren has to breathe.
 
 How the trick comes out: light and siren are Otto's own breath, see `lung`. While he sings or shouts the room is red and he swells; when
-his air is gone it is dark, he is small, and nothing makes a sound. Nobody explains that his lamp is not even plugged in, or that the arm
+his air is gone it is dark, he is small, and nothing makes a sound. His second siren (c3) is the first one again, made from the take of a1:
+one whole cry and the start of another that winds down. Nobody explains that his lamp is not even plugged in, or that the arm
 in the cardboard safe is his. Run it with show.py.
 """
 
@@ -21,7 +22,7 @@ from mathutils import Matrix, Vector
 from stage import ball, hold, holder, pop
 from trio import empty, put
 
-PAUSES = {"a1": .12, "a2": .22, "b1": .42, "c1": .36, "c2": .22, "d1": 1.95, "e1": .62, "f1": .50, "g1": .48, "h1": .45, "h2": .40, "i1": 2.75}
+PAUSES = {"a1": .12, "a2": .22, "b1": .42, "c1": .36, "c2": .22, "c3": .25, "d1": 1.95, "e1": .62, "f1": .50, "g1": .48, "h1": .45, "h2": .40, "i1": 2.75}
 BANK = 200.0
 BUTTON, LAMP, SAFE = Vector((.02, -.80, .404)), Vector((-.50, -.62, .404)), Vector((.44, -.60, .404))
 WEAR = {"banker": (), "headset": ()}
@@ -35,11 +36,11 @@ RED_ROOM = [(58, "#FF6A58"), (24, "#FFB4A8"), (96, "#FF2A1E"), (84, "#FF4630")]
 def script(S, E):
     W = lambda k, q: S(k) + q * (E(k) - S(k))  # noqa: E731               # inside a line: 0 is its start, 1 its end
     c = CUT
-    c |= dict(SLAM=S("a2", -.16), OH=S("b1", -.26), MONEY=S("c1", -.24), MOVE=S("c2", -.14), HUSH=E("c2", .02), LOOK=S("d1", -.92), CAUGHT=S("e1", -.50), SLY=S("f1", -.26), EAR=S("g1", -.30), HANG=S("h1", -.28), CARD=S("h2", -.18), TRY=E("h2", .32), LAST=E("i1", 1.0), WEE=S("i1", -.34))
+    c |= dict(SLAM=S("a2", -.16), OH=S("b1", -.26), MONEY=S("c1", -.24), MOVE=S("c2", -.14), SING=S("c3", -.16), DRY=S("c3", 1.62), HUSH=E("c3", .02), LOOK=S("d1", -.92), CAUGHT=S("e1", -.50), SLY=S("f1", -.26), EAR=S("g1", -.30), HANG=S("h1", -.28), CARD=S("h2", -.18), TRY=E("h2", .32), LAST=E("i1", 1.0), WEE=S("i1", -.34))
     c["BEEP"], c["DROP"], END = E("h1", .04), c["TRY"] + 1.62, E("i1", 2.3)
     G = type("G", (), c)
     PRESS[:] = [S("a2", -.03), G.TRY + .28, G.TRY + .60, G.TRY + .88, G.TRY + 1.14, G.TRY + 1.38, G.LAST]           # when the button is down
-    AIR.clear(); AIR.update(a1=(1, 1), a2=(1, .9), c1=(.95, .8), c2=(.85, .16), e1=(.75, .55), i1=(.62, .0), c2_end=E("c2"), ends={k: (S(k), E(k)) for k in ("a1", "a2", "c1", "c2", "e1", "i1")})
+    AIR.clear(); AIR.update(a1=(1, 1), a2=(1, .9), c1=(.95, .8), c2=(.9, .7), c3=(1, .12), e1=(.75, .55), i1=(.62, .0), ends={k: (S(k), E(k)) for k in ("a1", "a2", "c1", "c2", "c3", "e1", "i1")})
     left = (-16, -20, -4)                                                  # where Pip sees the phone when he holds it up
     return dict(
         end=END, wear=WEAR, light="ep02", cast={"home": ("pip", "miso"), "bank": ("otto",)},
@@ -48,7 +49,8 @@ def script(S, E):
             (G.SLAM, ("bank", (.52, -2.10, 1.18), (.44, -1.92, 1.14), (.02, -.1, .80), (.02, -.1, .80), 38, 3.0)),
             (G.OH, ("home", (-.20, -2.56, .86), (-.20, -2.38, .87), (-.17, 0, .84), (-.17, 0, .85), 50, 2.4)),
             (G.MONEY, ("bank", (.16, -2.20, .96), (.10, -1.92, .94), (.00, 0, .84), (.00, 0, .83), 48, 2.4)),
-            (G.MOVE, ("bank", (.20, -2.85, 1.10), (.18, -2.72, 1.08), (.16, 0, .84), (.14, 0, .82), 42, 3.2)),        # my safe place, and then the dark
+            (G.MOVE, ("bank", (.20, -2.85, 1.10), (.18, -2.72, 1.08), (.16, 0, .84), (.14, 0, .82), 42, 3.2)),        # my safe place
+            (G.SING, ("bank", (.00, -3.10, .98), (.00, -2.78, .97), (-.02, 0, .84), (-.02, 0, .83), 42, 3.2)),        # the siren again, until it has no air
             (G.LOOK, ("home", (-.24, -2.28, .84), (-.22, -2.12, .86), (-.19, 0, .84), (-.18, 0, .86), 50, 2.4)),
             (G.CAUGHT, ("bank", (-.12, -2.02, .92), (-.08, -1.80, .92), (.00, 0, .83), (.00, 0, .84), 46, 2.4)),
             (G.SLY, ("home", (.33, -3.10, .98), (.31, -2.90, .98), (.26, .1, .83), (.25, .1, .84), 42, 4.5)),
@@ -62,7 +64,8 @@ def script(S, E):
             (0, dict(mood="bossy", to="us", front="up", side="up", phone=0, back=0, tilt=-7, nod=-6)), (W("a1", .24), dict(tilt=8)), (W("a1", .50), dict(tilt=-8, mood="panic")), (W("a1", .74), dict(tilt=8)), (E("a1"), dict(tilt=0, nod=-2)),
             (G.SLAM, dict(mood="bossy", side="floor", front="up", nod=-7, tilt=-4)), (S("a2"), dict(nod=8, tilt=3, hop=True)), (W("a2", .45), dict(front="point", nod=-3, tilt=-5)), (E("a2"), dict(nod=3)),
             (G.MONEY, dict(mood="panic", front="point", tilt=5, nod=3, to="us")), (W("c1", .35), dict(tilt=-6, nod=-4, front="up")), (W("c1", .70), dict(mood="bossy", tilt=5, nod=5, front="point")), (E("c1"), dict(tilt=0, nod=0)),
-            (G.MOVE, dict(mood="sweet", front="floor", to=(16, 18, -4), tilt=7, nod=0)), (W("c2", .35), dict(mood="greedy", to="us", tilt=-5, nod=3)), (W("c2", .70), dict(mood="sad", tilt=4, nod=6, small=.5)), (G.HUSH - .05, dict(mood="panic", nod=9, tilt=-6, small=1, to=(0, 0, 4))), (G.HUSH + .42, dict(mood="sulk", tilt=5, nod=13, to=(0, -18, -4))),
+            (G.MOVE, dict(mood="sweet", front="floor", to=(16, 18, -4), tilt=7, nod=0)), (W("c2", .35), dict(mood="greedy", to="us", tilt=-5, nod=3)), (W("c2", .70), dict(tilt=5, nod=5)),
+            (G.SING, dict(mood="bossy", front="up", side="up", to="us", tilt=-7, nod=-6, small=0)), (W("c3", .22), dict(tilt=8)), (W("c3", .46), dict(tilt=-7, mood="panic")), (G.DRY, dict(tilt=5, nod=2, small=.4)), (W("c3", .86), dict(mood="sad", nod=6, small=.7, front="floor", side="floor")), (G.HUSH - .05, dict(mood="panic", nod=9, tilt=-6, small=1, to=(0, 0, 4))), (G.HUSH + .42, dict(mood="sulk", tilt=5, nod=13, to=(0, -18, -4))),
             (G.CAUGHT, dict(mood="shock", to="us", small=.7, front="floor", tilt=0, nod=8)), (S("e1", -.22), dict(nod=-9, small=0, front="chin", hop=True)), (W("e1", .30), dict(mood="sulk", tilt=-7, nod=2, front="hug")), (W("e1", .75), dict(tilt=6, nod=-3)), (E("e1"), dict(mood="sweet", tilt=-5, nod=4, to=(0, -20, 0))),
             (G.TRY, dict(mood="bossy", to=(0, 2, -14), front="floor", tilt=-4, nod=7, small=0)), (G.TRY + .60, dict(mood="think", tilt=6)), (G.TRY + .88, dict(mood="panic", tilt=-6)), (G.TRY + 1.38, dict(tilt=5, nod=10)), (G.DROP + .10, dict(mood="shock", to=(-16, -20, -10), tilt=-6, nod=4, hop=True)), (G.DROP + .75, dict(mood="sad", nod=8)),
             (G.WEE, dict(mood="plead", to="us", nod=-6, tilt=0, small=0, front="floor")), (W("i1", .45), dict(mood="sad", nod=5, tilt=-6, small=.6)), (E("i1"), dict(mood="sad", nod=7, tilt=5, small=.6, to=(0, 0, -10))), (G.LAST - .16, dict(to=(0, 0, -14), nod=6, small=.3)), (G.LAST + .30, dict(mood="sulk", to="us", nod=7, tilt=-4, small=.6)),
@@ -82,10 +85,10 @@ def script(S, E):
             (G.HANG, dict(at=(1.9, .42, .285, -6))),
         ],
         tips=[(S("f1", -.05), E("g1", .12), "Clue: panic + move your money"), (S("h1", .20), E("h2", .30), "Hang up. Call the number on your card")],
-        cues=[(S("a2", -.04), "open"), (G.OH, "cut"), (G.MONEY, "cut"), (G.MOVE, "pop"), (G.HUSH, "slide"), (G.SLY, "cut"), (G.EAR, "cut"), (G.BEEP, "beep"), (G.CARD, "pop"),
+        cues=[(S("a2", -.04), "open"), (G.OH, "cut"), (G.MONEY, "cut"), (G.MOVE, "pop"), (G.SING, "cut"), (G.HUSH, "slide"), (G.SLY, "cut"), (G.EAR, "cut"), (G.BEEP, "beep"), (G.CARD, "pop"),
               (G.TRY + .28, "pop"), (G.TRY + .60, "pop"), (G.TRY + .88, "pop"), (G.TRY + 1.14, "pop"), (G.TRY + 1.38, "pop"), (G.DROP + .30, "ting"), (G.DROP + .58, "ting", .35), (G.LAST, "pop", .7), (G.LAST + .02, "pulse", .5)],
         moods=[(0, 0), (G.LOOK, 1), (G.CAUGHT, 0), (G.SLY, 1), (G.HANG, 2), (G.TRY, 0)],
-        silent=[(0, S("a2", -.05)), (G.HUSH, S("f1", -.26)), (G.TRY, END)],
+        silent=[(0, S("a2", -.05)), (G.SING, S("f1", -.26)), (G.TRY, END)],
     )
 
 
@@ -305,7 +308,8 @@ def act(t, c, show):
     down = max([0.0] + [1 - abs(t - p - .05) / .13 for p in PRESS if abs(t - p - .05) < .13])
     th["dome"].scale = (1 + .05 * down, 1 + .05 * down, 1 - .48 * down)
     press(x, t, down)
-    # my safe place
+    # my safe place; while he sings again it stands further aside, clear of his eyes
+    SAFE.x = .57 if G.SING <= t < G.LOOK else .44
     if t >= G.MOVE:
         k = pop(t, G.MOVE, .30)
         bits.put(th["safe"], o + SAFE, (0, 1.5 * math.sin(t * 9) * (1 if t < G.HUSH else 0), -6), .5 + .5 * k)

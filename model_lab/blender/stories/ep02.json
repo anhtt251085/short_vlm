@@ -5,6 +5,7 @@
     {"who": "otto", "how": "a one-man alarm siren, loud and very serious, singing the siren himself", "pace": 2.0, "lines": [["a1", "Wee-oo! Wee-oo!"], ["a2", "Bank emergency!"]]},
     {"who": "pip", "how": "startled and worried", "pace": 2.4, "lines": [["b1", "Oh no! My bank?"]]},
     {"who": "otto", "how": "urgent and official, out of breath", "pace": 2.6, "lines": [["c1", "Your money is in danger!"], ["c2", "Move it to my safe place!"]]},
+    {"who": "otto", "how": "the same one-man siren again, until it runs out of air and winds down", "pace": 1.6, "lines": [["c3", "Wee-oo! Wee..."]]},
     {"who": "pip", "how": "puzzled, listening carefully", "pace": 1.9, "lines": [["d1", "The siren stopped."]]},
     {"who": "otto", "how": "caught, short of breath, defensive", "pace": 2.3, "lines": [["e1", "I was breathing!"]]},
     {"who": "pip", "how": "slowly understanding, amused", "pace": 1.9, "lines": [["f1", "Sirens don't breathe."]]},
