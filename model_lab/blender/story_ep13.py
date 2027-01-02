@@ -40,7 +40,7 @@ def script(S, E):
     G, END = type("G", (), c), E("k1", 3.0)
     FEEL[:] = [
         # the saddest umbrella in the world
-        (0, dict(yaw=0, look=(0, -.3), lids=.30, brow=-1, mouth=-1, wail=0, nod=5, tilt=-4, open=0, cry=1, full=0, tremble=.5, tall=1, up=0)), (.42, dict(look=(.1, .55), lids=.08, tilt=4, nod=-3)), (.80, dict(wail=.55, tremble=1, tall=1.05)), (1.12, dict(wail=0, look=(-.5, .0), tilt=-5, lids=.25, tall=.97, tremble=.4)),
+        (0, dict(yaw=0, look=(.05, .25), lids=.10, brow=-1, mouth=-1, wail=0, nod=5, tilt=-4, open=0, cry=1, full=0, tremble=.5, tall=1, up=0)), (.42, dict(look=(.1, .6), lids=.03, tilt=4, nod=-3)), (.80, dict(wail=.55, tremble=1, tall=1.05)), (1.12, dict(wail=0, look=(-.5, .0), tilt=-5, lids=.25, tall=.97, tremble=.4)),
         (G.SHOW, dict(yaw=-8, look=(-.3, .5), nod=3, tilt=5, tall=.97, lids=.2)), (W("a1", .45), dict(wail=.6, tremble=1, tilt=-5, tall=1.03)), (E("a1"), dict(wail=0, tremble=.3, look=(0, -.2), nod=6)),
         (G.WHY, dict(yaw=26, look=(.7, .3), nod=-2, tilt=-4, lids=.1, mouth=-1)), (W("b1", .5), dict(tilt=5, lids=.25, look=(.6, .6))), (E("b1", -.1), dict(wail=.5, tremble=1, look=(.2, -.2))),
         (G.SECRET, dict(yaw=-10, look=(-.2, .2), wail=0, tremble=.2, tilt=3, nod=3, lids=.25, cry=.8)), (G.RAIN, dict(look=(0, .9), lids=0, wail=1, tall=1.16, nod=-8, tremble=1, speed=1.5)), (E("c1", .12), dict(tall=.86, wail=.15, lids=.65, nod=9, look=(0, -.6))),
@@ -67,14 +67,14 @@ def script(S, E):
             (G.WHY, ("street", (.52, -2.55, .84), (.50, -2.36, .84), (.44, 0, .80), (.43, 0, .80), 46, 3.0)),
             (G.SECRET, ("street", (-.34, -2.50, .74), (-.28, -2.30, .76), (-.27, 0, .84), (-.26, 0, .84), 46, 3.0)),        # a terrible secret
             (G.HELP, ("street", (.66, -2.15, .92), (.67, -2.00, .92), (.64, 0, .84), (.64, 0, .85), 46, 2.6)),
-            (G.COINS, ("street", (-.20, -2.75, .60), (-.24, -2.52, .64), (-.34, 0, .72), (-.34, 0, .73), 46, 3.4)),
-            (G.WHO, ("street", (.42, -1.95, .70), (.40, -1.72, .68), (.56, 0, .66), (.53, 0, .65), 44, 3.4)),                 # FOR: nobody
-            (G.SOB, ("street", (-.04, -3.25, .82), (-.05, -3.02, .84), (-.10, 0, .78), (-.10, 0, .78), 46, 3.8)),
-            (G.WIDE, ("street", (-.45, -3.72, .86), (.72, -3.45, 1.00), (.05, 0, .62), (.08, 0, .64), 42, 6.0)),             # time stops, and we walk around it
+            (G.COINS, ("street", (-.20, -2.75, .60), (-.24, -2.52, .64), (-.41, 0, .72), (-.41, 0, .73), 46, 3.4)),
+            (G.WHO, ("street", (.42, -1.95, .70), (.40, -1.72, .68), (.62, 0, .66), (.60, 0, .65), 44, 3.4)),                 # FOR: nobody
+            (G.SOB, ("street", (-.04, -3.25, .82), (-.05, -3.02, .84), (-.19, 0, .78), (-.19, 0, .78), 46, 3.8)),
+            (G.WIDE, ("street", (-.45, -3.72, .86), (.38, -3.45, .98), (.10, 0, .62), (.13, 0, .64), 42, 6.0)),             # time stops, and we walk around it
             (G.REVEAL, ("street", (.12, -2.60, .92), (.07, -2.08, .98), (.04, 0, .84), (.05, 0, .87), 46, 3.6)),
-            (G.KIND, ("street", (.20, -2.25, 1.00), (.22, -2.05, 1.00), (.34, 0, .86), (.35, 0, .86), 46, 2.8)),
+            (G.KIND, ("street", (.20, -2.25, 1.00), (.22, -2.05, 1.00), (.46, 0, .86), (.47, 0, .86), 46, 2.8)),
             (G.GO, ("street", (.72, -2.35, .86), (.72, -2.15, .87), (.72, 0, .82), (.72, 0, .83), 46, 2.6)),
-            (G.GIVE, ("street", (.44, -2.35, .96), (.44, -2.20, .97), (.48, 0, .90), (.48, 0, .91), 46, 5.0)),
+            (G.GIVE, ("street", (.02, -2.40, .96), (.03, -2.25, .97), (.44, 0, .90), (.44, 0, .91), 46, 5.0)),
             (G.PUMP, ("street", (-.26, -2.95, .90), (-.28, -2.80, .92), (-.30, 0, .86), (-.31, 0, .87), 46, 4.0)),
             (G.WET, ("street", (-.56, -2.45, .84), (-.57, -2.25, .86), (-.62, 0, .83), (-.62, 0, .84), 46, 2.8)),
             (G.LAST, ("street", (-.34, -3.30, .86), (-.36, -3.12, .92), (-.42, 0, 1.00), (-.43, 0, 1.01), 46, 4.5)),           # what an umbrella is for
@@ -103,7 +103,7 @@ def script(S, E):
             (G.COINS, dict(at=away_)),
             (G.WHO, dict(at=(.72, .04, -10), mood="calm", to=(-22, -18, -16), L="down", R="down", nod=12, tilt=-6)), (S("f1", .05), dict(mood="unsure", nod=7, tilt=5)), (W("f1", .45), dict(mood="doubt", to=(-26, -20, 0), nod=0, tilt=-7, L="talk")), (E("f1"), dict(mood="unsure", to=(-20, -16, -14), nod=9, tilt=4)),
             (G.SOB, dict(at=away_)),
-            (G.WIDE, dict(at=WUB, mood="sad", to=(-26, -18, -8), R="down", L="chest", nod=7, tilt=-5)),
+            (G.WIDE, dict(at=(.88, .04, -6), mood="sad", to=(-26, -18, -8), R="down", L="chest", nod=7, tilt=-5)),
             (G.GO, dict(at=WUB, mood="shock", to=(-14, -12, -14), nod=6, tilt=3, L="down", R="chest")), (G.GO + .34, dict(mood="calm", nod=3)), (S("j1", .0), dict(mood="calm", to="us", nod=0, tilt=-4)), (W("j1", .40), dict(mood="happy", tilt=5, nod=4, L="chest")), (E("j1"), dict(nod=-2, tilt=-2)),
             (G.GIVE, dict(at=(.72, .04, -4), mood="happy", to=(-16, -14, -8), L="chest", nod=5, tilt=-4)), (S("j2", .15), dict(to="us", nod=0, tilt=4)), (W("j2", .55), dict(mood="joy", to=(-14, -12, 8), nod=-4, tilt=-3)), (E("j2", .05), dict(mood="happy", to=(-12, -10, 12), nod=-6, tilt=5)),
             (G.PUMP, dict(at=away_)),
@@ -112,9 +112,9 @@ def script(S, E):
         miso=[
             (0, dict(at=SEAT, mood="bored", to=(-6, -4, -8), nod=5)), (G.SHOW, dict(mood="bored", to=(-16, -8, -4), nod=4)), (W("a1", .6), dict(tilt=5)), (G.WHY, dict(mood="dry", to=(10, 8, -6), tilt=-4)), (G.SECRET, dict(to=(-16, -10, -4))), (G.RAIN + .1, dict(to=(0, 0, 12), nod=-3)), (G.HELP, dict(mood="dry", to=(16, 12, -4), nod=2)),
             (G.COINS, dict(mood="bored", to=(-18, -10, -6), nod=5)), (G.WHO, dict(mood="calm", to=(8, 6, -14), nod=8)), (G.SOB, dict(mood="dry", to="us", nod=2, tilt=-5)), (W("g1", .5), dict(to=(-16, -10, 0), tilt=3)),
-            (G.WIDE, dict(at=SEAT, mood="calm", to="us", nod=0, tilt=0)), (E("h1", .25), dict(at=(.38, .36, .0, -6), hop=True, to=(-18, -10, -6), speed=.9)), (E("h1", .85), dict(at=(.28, .24, .0, -10), nod=5, tilt=-5, mood="dry")), (E("h1", 1.25), dict(tilt=6, to=(-22, -12, 2))),
-            (G.REVEAL, dict(at=(.33, .24, .0, -4), mood="calm", to=(-26, -14, -4), nod=3, tilt=-3)), (S("h2", .35), dict(to="us", tilt=4, nod=0)), (W("h2", .58), dict(to=(-16, -10, 2), mood="dry", tilt=-5, nod=3)), (E("h2", .02), dict(to="us", tilt=2)),
-            (G.KIND, dict(at=(.10, .02, .0, 4), mood="kind", to=(24, 16, 2), tilt=5, nod=1, paw="rest")), (W("i1", .42), dict(tilt=-3, nod=4)), (W("i1", .60), dict(mood="calm", to="us", nod=-1, tilt=3)), (E("i1", .02), dict(mood="kind", nod=4, tilt=-3)),
+            (G.WIDE, dict(at=SEAT, mood="calm", to="us", nod=0, tilt=0)), (E("h1", .25), dict(at=(.34, .38, .0, -6), hop=True, to=(-18, -10, -6), speed=.9)), (E("h1", .85), dict(at=(.33, .16, .0, -14), nod=5, tilt=-5, mood="dry")), (E("h1", 1.25), dict(tilt=6, to=(-22, -12, 2))),
+            (G.REVEAL, dict(at=(.35, .22, .0, -4), mood="calm", to=(-26, -14, -4), nod=3, tilt=-3)), (S("h2", .35), dict(to="us", tilt=4, nod=0)), (W("h2", .58), dict(to=(-16, -10, 2), mood="dry", tilt=-5, nod=3)), (E("h2", .02), dict(to="us", tilt=2)),
+            (G.KIND, dict(at=(.20, .02, .0, 4), mood="kind", to=(24, 16, 2), tilt=5, nod=1, paw="rest")), (W("i1", .42), dict(tilt=-3, nod=4)), (W("i1", .60), dict(mood="calm", to="us", nod=-1, tilt=3)), (E("i1", .02), dict(mood="kind", nod=4, tilt=-3)),
             (G.GO, dict(at=SEAT, mood="calm", to=(14, 10, -4), nod=3, tilt=0)), (G.GIVE, dict(mood="kind", to=(10, 8, -4))), (G.PUMP, dict(mood="bored", to=(-16, -8, -4))), (G.SNEEZE, dict(mood="wide", nod=-3)), (G.SNEEZE + .8, dict(mood="dry", nod=3)), (G.LAST, dict(at=(3.2, .8, 0, 0))),
         ],
         tips=[(S("f1", .10), E("g1", .05), "Clue: many tears, no name"), (E("j1", .05), G.PUMP + .50, "Give, but to a place you looked up")],
@@ -523,7 +523,7 @@ def act(t, c, show):
     for o in (um.root, *um.root.children_recursive):
         o.hide_render = not here
 
-    water.clear = [(at(miso, (0, -.35, .85)), .36)] if G.KIND <= t < G.GO else [(O + LOOKOUT + Vector((.03, -.12, .08)), .15), (at(miso, (0, -.35, .85)), .30)] if G.REVEAL <= t < G.KIND else []
+    water.clear = [(at(miso, (0, -.35, .85)), .36)] if G.KIND <= t < G.GO else [(O + LOOKOUT + Vector((.03, -.12, .10)), .19), (at(miso, (0, -.35, .85)), .30)] if G.REVEAL <= t < G.KIND else []
     # ---- the tears: out of the eyes, down the cloth, off the rim
     cry = float(um.get("cry", c)[0]) if here else 0
     if cry > .05 and c < G.SNEEZE:
@@ -554,7 +554,7 @@ def act(t, c, show):
     for a0, a1 in ((W("g1", .30), G.FREEZE),):
         for i in range(int((a1 - a0) / .016)):
             d, j = c - a0 - i * .016, rand("spray", i)
-            if 0 < d < .52 and here and not (G.KIND <= t < G.GO and i % 3):
+            if 0 < d < .52 and here and not (G.REVEAL <= t < G.GO and i % 3):
                 s = 1 if i % 2 else -1
                 goal = O + Vector((s * (.07 + .05 * j.random()), -.37 - .05 * j.random(), .72 + .08 * j.random()))
                 v0 = (goal - nozzle) / .52 + Vector((0, 0, GRAVITY * .52 / 2))
@@ -599,7 +599,7 @@ def act(t, c, show):
         steer(x, "arm2", np.array(HIDDEN) + np.linspace(0, 1, 5)[:, None] * np.array(low), 1, ((0, 0, -1), (0, -1, 0)))
         bits.put(bot, O + LOOKOUT + Vector((0, 0, pump)) + low, (0, 0, 90), 1.0)
         if frozen and t >= G.REVEAL:                                       # its label looks at us
-            bits.put(bot, O + LOOKOUT, (0, 0, 28), 1.22)
+            bits.put(bot, O + LOOKOUT, (0, 0, 28), 1.36)
     elif G.PUMP <= t < G.WET:
         k = 1 - pop(t, G.SNEEZE, .25) * .55
         sq = max(0, math.sin((t - G.PUMP - .05) * 15.7)) * (t < G.PUMP + .95)
@@ -626,7 +626,7 @@ def act(t, c, show):
         wing(pip, "R", palm, 1)
         bits.put(coin, palm + Vector((.01, -.05, .055)) - Vector((0, 0, .34)) * (1 - k) + Vector((0, 0, .008 * math.sin(t * 4))), (0, 360 * k + 8 * math.sin(t * 3), 10), 1.35)
     elif G.GIVE <= t < G.PUMP:
-        here_ = O + Vector((.30, -.62, .84 + .006 * math.sin(t * 2.3)))
+        here_ = O + Vector((.265, -.62, .84 + .006 * math.sin(t * 2.3)))
         k = pop(t, G.GIVE - .05, .30)
         bits.put(phone, here_ - Vector((0, 0, .25)) * (1 - k), (-5, 3 * math.sin(t * 1.7), 6), 2.15)
         th["shine"].location = here_ + Vector((.02, -.16, .02))
@@ -634,13 +634,13 @@ def act(t, c, show):
         for i in range(3):                                                 # three coins go in
             d = (t - S("j2", .30) - i * .24) / .34
             if 0 <= d < 1:
-                a, b = at(pip, (.02, -.46, .58)), here_ + Vector((0, -.05, -.04))
-                bits.put(th["coins"][i], a.lerp(b, d) + Vector((0, -.05, .22 * math.sin(math.pi * d))), (0, 500 * d, 10), 1.25 * (1 - .5 * d * d))
+                a, b = at(pip, (-.02, -.50, .40)), here_ + Vector((0, -.05, -.06))
+                bits.put(th["coins"][i], a.lerp(b, d) + Vector((0, -.05, .05 * math.sin(math.pi * d))), (0, 500 * d, 10), 1.25 * (1 - .5 * d * d))
     for i, o in enumerate(th["hearts"]):                                   # and hearts come out
         d = t - S("j2", .58) - i * .115
         if G.GIVE <= t < G.PUMP and d > 0:
             j = rand("heart", i)
-            p = O + Vector((.30 + (j.random() - .62) * .44 * min(1, d * 1.6) + .03 * math.sin(d * 5 + i), -.60 + .05 * (i % 3), 1.06 + .46 * d))
+            p = O + Vector((.265 + (j.random() - .62) * .44 * min(1, d * 1.6) + .03 * math.sin(d * 5 + i), -.60 + .05 * (i % 3), 1.06 + .46 * d))
             bits.put(o, p, (0, 14 * math.sin(d * 4 + i), 8), max(.01, pop(d, 0, .25)) * .52 * min(1, max(.01, (1.35 - d) / .3)))
         else:
             bits.away(o)
