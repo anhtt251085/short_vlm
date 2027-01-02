@@ -49,7 +49,7 @@ def script(S, E):
         shots=[
             (0, ("den", r(1.00, -2.05, 1.20), r(.50, -1.60, 1.40), r(-.25, 2.3, 1.55), r(.25, 2.3, 1.55), 22, 24)),      # a commercial, apparently
             (G.SEA, ("den", r(-1.10, -1.90, .70), r(-.60, -.10, 1.45), r(-.35, 2.3, 1.75), r(-.55, 2.3, 1.70), 24, 24)),
-            (G.WOW, ("den", (-.72, -2.60, .90), (-.72, -2.38, .90), (-.72, 0, .84), (-.71, 0, .85), 50, 2.4)),
+            (G.WOW, ("den", (-.76, -2.62, .90), (-.75, -2.42, .90), (-.76, 0, .84), (-.75, 0, .85), 50, 2.4)),
             (G.NO, ("den", (.16, -2.50, .78), (.12, -2.20, .82), (.06, 0, .82), (.05, 0, .84), 46, 2.2)),
             (G.WHAT, ("den", (-.66, -2.05, .74), (-.66, -1.88, .76), (-.68, 0, .84), (-.68, 0, .85), 50, 2.4)),
             (G.SOFA, ("den", r(.10, -1.20, 1.15), r(.55, -.95, 1.05), r(1.25, 1.5, .95), r(1.25, 1.5, .98), 26, 20)),          # by a famous designer
@@ -59,7 +59,7 @@ def script(S, E):
             (G.MOVE, ("den", r(.20, -1.85, 1.60), (.04, -3.6, 1.0), r(-.10, 2.3, 1.70), (.04, 0, .7), 22, 24)),                # see `pull`
             (G.TINY, ("den", r(.25, 2.20, 2.75), r(-.05, 2.05, 2.65), r(-.10, -3.0, 1.45), r(-.10, -3.0, 1.50), 20, 18)),          # from inside, the other way round
             (G.VISIT, ("den", (-.60, -2.40, .84), (-.60, -2.20, .86), (-.60, 0, .82), (-.60, 0, .83), 50, 2.6)),
-            (G.HAT, ("den", (-.18, -3.90, 1.06), (-.20, -3.62, 1.04), (-.18, 0, .86), (-.20, 0, .88), 50, 3.6)),                      # every room is taken
+            (G.HAT, ("den", (-.20, -3.95, 1.06), (-.22, -3.78, 1.04), (-.20, 0, .84), (-.22, 0, .86), 50, 3.6)),                      # every room is taken
         ],
         otto=[
             (0, dict(at=OTTO, mood="sneaky", to="left", phone=0)), (G.WOW, dict(at=GONE)),
@@ -76,16 +76,16 @@ def script(S, E):
             (G.NO, dict(at=OUT)),
             (G.WHAT, dict(at=PIP, mood="calm", to="screen", nod=8, tilt=-9, L="chest")), (S("d1", .1), dict(mood="unsure", L="look", nod=4, tilt=7)), (S("d1", .8), dict(tilt=-5, to=(-16, -16, -8))), (E("d1"), dict(mood="unsure", nod=7)),
             (G.SOFA, dict(at=OUT)),
-            (G.WAVES, dict(at=PIP, mood="happy", to="screen", L="high", tilt=-6, nod=2)), (S("f1", .45), dict(mood="doubt", to="us", L="up", tilt=5, nod=0)), (S("f1", .9), dict(L="high")), (E("f1", -.05), dict(mood="unsure", to="screen", L="up", tilt=-4)),
+            (G.WAVES, dict(at=PIP, mood="happy", to="screen", L="high", tilt=-6, nod=2)), (S("f1", .45), dict(mood="doubt", to="us", L="up", tilt=5, nod=0)), (S("f1", .22), dict(L="up")), (S("f1", .70), dict(L="high")), (S("f1", .95), dict(L="up")), (S("f1", 1.18), dict(L="high")), (E("f1", .05), dict(mood="unsure", to="screen", L="up", tilt=-4)),
             (G.EYE, dict(at=OUT)), (G.WINK, dict(at=PIP, mood="calm", to="screen", nod=6, L="chest", tilt=-4)), (G.LOWER - .5, dict(mood="shock", to=(24, 16, -4), nod=0, tilt=5, hop=True)),
             (S("h1", .2), dict(mood="doubt", to=(24, 18, -12), nod=8, tilt=-6)), (S("h1", .9), dict(tilt=6, nod=12)), (E("h1"), dict(mood="unsure", tilt=-3)),
-            (G.TINY, dict(at=(-.03, -1.26, 180), mood="happy", to=(0, 0, -6), nod=6, tilt=-5, L="down", R="down", phone=0)), (S("i1", .05), dict(to=(-16, -18, -6), tilt=6)), (S("i1", .7), dict(to=(12, 14, -8), tilt=-5, mood="calm")), (E("i1"), dict(to=(0, 0, 0), nod=2, mood="sly")),
+            (G.TINY, dict(at=(-.03, -1.26, 180), mood="happy", to=(0, 0, -6), nod=6, tilt=-5, L="down", R="down", phone=0)), (S("i1", .05), dict(to=(-16, -18, -6), tilt=6)), (S("i1", .7), dict(to=(3, 16, -8), tilt=-5, mood="calm")), (E("i1"), dict(to=(0, 0, 0), nod=2, mood="sly")),
             (G.VISIT, dict(at=(-.60, -.10, 4), mood="brave", to="us", L="talk", R="low", nod=4, tilt=-5)), (S("j1", .4), dict(tilt=5, nod=-2)), (G.COIN - .1, dict(mood="sly", L="chest", tilt=-6, nod=4)), (E("j1"), dict(mood="happy", nod=0, tilt=4, hop=True)),
             (G.HAT, dict(at=OUT)),
         ],
         miso=[
             (0, dict(at=(2.9, .1, .285, 0), to="us")), (G.WINK, dict(at=MISO, mood="bored", to=(-20, -14, 0), nod=3, tilt=-3)), (G.WINK + .30, dict(mood="dry", to="us", tilt=4, nod=0)), (S("g1", .2), dict(tilt=-4, nod=4)), (E("g1", -.08), dict(mood="kind", paw="out", tilt=3, nod=0)),
-            (G.MOVE, dict(mood="dry", to=(-24, -16, 0), paw="rest", tilt=0)),
+            (G.MOVE, dict(at=(2.9, .1, .285, 0), mood="dry", paw="rest", tilt=0)),
             (G.HAT, dict(at=(-.72, -.30, .285, 6), mood="bored", to=(22, 16, 4), paw="rest", nod=0)), (S("k1", .3), dict(mood="dry", to="us", tilt=-4)), (G.LIT - .30, dict(to=(24, 16, 10), paw="out", tilt=3)), (G.LIT + .5, dict(mood="kind", to="us", paw="rest", tilt=-3)),
         ],
         tips=[(S("c1", .1), E("c1", .30), "Clue: pay before you can visit"), (E("k1", .45), END, "See it first. Then pay")],
@@ -168,10 +168,10 @@ def flat():
     c.location, c.rotation_euler = (-1.72, .95, 0), (0, 0, math.radians(52))
     room.append(c)
     # a palm, taller than a guest
-    room.append(lathe((-2.12, 1.86, 0), [(.20, 0), (.28, .42), (.30, .46), (.26, .46), (.01, .42)], "#FFFFFF", "shiny"))
+    room.append(lathe((-2.12, 1.50, 0), [(.20, 0), (.28, .42), (.30, .46), (.26, .46), (.01, .42)], "#FFFFFF", "shiny"))
     for i in range(11):
         q, up = i * 2.4, .25 * (i % 3)
-        room.append(tube([(-2.12, 1.86, .44), (-2.12 + .10 * math.cos(q), 1.84 + .07 * math.sin(q), 1.35 + up), (-2.12 + .42 * math.cos(q), 1.80 + .22 * math.sin(q), 1.95 + up), (-2.12 + .80 * math.cos(q) * (.45 if math.cos(q) < 0 else 1), 1.76 + .34 * math.sin(q), 1.62 + up)], .060, "#3F9E5A", "leafy", taper=(.3, .6, 1.5, .1)))
+        room.append(tube([(-2.12, 1.50, .44), (-2.12 + .10 * math.cos(q), 1.48 + .07 * math.sin(q), 1.35 + up), (-2.12 + .42 * math.cos(q), 1.44 + .22 * math.sin(q), 1.95 + up), (-2.12 + .80 * math.cos(q) * (.45 if math.cos(q) < 0 else 1), 1.40 + .34 * math.sin(q), 1.62 + up)], .060, "#3F9E5A", "leafy", taper=(.3, .6, 1.5, .1)))
     # a picture above the sofa
     room += [box((1.66, 2.26, 2.50), (1.15, .06, 1.05), brass, "brass", r=.02), box((1.66, 2.225, 2.50), (1.02, .02, .92), "#FFF6E4", r=.005), cyl((1.48, 2.21, 2.58), .25, .012, "#FF7A5C", rot=(90, 0, 0)), cyl((1.82, 2.20, 2.36), .18, .012, "#2C5FA8", rot=(90, 0, 0)), box((1.66, 2.20, 2.16), (.80, .012, .05), "#FFC21F", r=.005)]
     # thin curtains that move
@@ -209,7 +209,7 @@ def postcard():
     sky = box((0, 0, .45), (w - .2, .02, h - 1.1), "#FFFFFF", r=0); sky.data.materials[0] = gradient("#BFE9FF", "#1E8FF0")
     sea = box((0, -.01, -1.05), (w - .2, .02, 1.30), "#FFFFFF", r=0); sea.data.materials[0] = gradient("#0F7FB5", "#4FD0DC")
     boat = holder("boat", [plate([(-.20, 0), (.20, 0), (.13, -.09), (-.13, -.09)], .01, "#E8483F", "soft", r=.002), plate([(.01, .03), (.01, .42), (.17, .03)], .01, "#FFFFFF", "soft", r=.002), plate([(-.02, .03), (-.02, .34), (-.13, .03)], .01, "#FFF3D6", "soft", r=.002)])
-    foam = [box((x, -.03, z), (.34, .01, .022), "#FFFFFF", "soft", r=.004) for x, z in ((-1.1, -.62), (-.2, -.80), (.9, -.66), (.35, -1.02), (-.75, -1.06), (1.35, -.95), (-1.5, -.86))]
+    foam = [box((x, -.03, z), (.24, .01, .016), "#FFFFFF", "soft", r=.004) for x, z in ((-1.1, -.62), (-.2, -.80), (.9, -.66), (.35, -1.02), (-.75, -1.06), (1.35, -.95), (-1.5, -.86))]
     parts = [box((0, .03, 0), (w, .04, h), "#FFFFFF", r=.01), sky, sea, cyl((.75, -.015, .62), .24, .01, "#FFF7D0", "glow", rot=(90, 0, 0), bevel=0), boat, *foam, *[box((s * (w / 2 - .2), -.03, h / 2 - .1), (.75, .01, .26), "#E6DCC0", r=.002, rot=(0, s * 40, 0)) for s in (-1, 1)]]
     return dict(card=holder("card", parts), boat=boat, foam=foam)
 
@@ -270,8 +270,9 @@ def act(t, c, show):
     if G.WOW <= t < G.SOFA or G.WAVES <= t < G.EYE or G.WINK <= t < G.MOVE:
         at = Vector((0, 0, -9))                                            # not in this picture; nobody may know yet
     elif G.LOWER <= t < G.TINY:
-        k = rig_spring(t - G.LOWER, 7)
-        at = at.lerp(Vector((.43, -.58, .045)), k); at.z = max(.045, at.z); rot = (0, 0, -5 * k); low_ = ease((t - G.LOWER) / .45)
+        k = ease((t - G.LOWER - .06) / .50)
+        side = rig_spring(t - G.LOWER, 11)                                       # first aside, then down, so it passes his legs
+        at = Vector((.40 * side, -.56 - .12 * side, .525 - .48 * k)); at.z = max(.045, at.z); rot = (0, 0, -5 * k); low_ = ease((t - G.LOWER) / .45)
     elif G.TINY <= t < G.VISIT:
         at = at + Vector((0, 0, .16))
     elif G.VISIT <= t < G.HAT:
@@ -349,7 +350,7 @@ def act(t, c, show):
     else:
         bits.away(th["coin"])
     if G.MOVE <= t < G.TINY:
-        pull(show, (t - G.MOVE) / (G.LOWER - .10 - G.MOVE))
+        pull(show, (t - G.MOVE) / (G.LOWER - .10 - G.MOVE), ease((t - G.LOWER) / (G.TINY - G.LOWER)))
     p = cat.arm.location
     bits.put(th["seat"], (p.x, p.y, 0), (0, 0, math.degrees(cat.arm.rotation_euler.z)))
 
@@ -358,17 +359,18 @@ def rig_spring(dt, w):
     return 0.0 if dt <= 0 else 1 - math.exp(-w * dt) * (math.cos(w * dt) + math.sin(w * dt))
 
 
-def pull(show, k):
-    """The one long move. The distance grows by the same factor in every moment, so a room and a house go by at the same pace."""
+def pull(show, k, near):
+    """The one long move. The distance grows by the same factor in every moment, so a room and a house go by at the same pace.
+    `near`: afterwards it creeps towards him a little, while he explains himself."""
     k, q = min(1.0, max(0.0, k)), .30                                      # a soft start, an even pace, a soft stop
     s = (k * k / (2 * q) if k < q else k - q / 2 if k < 1 - q else 1 - q - (1 - k) ** 2 / (2 * q)) / (1 - q)
     off = Vector((DEN, 0, 0))
     a, look_a = Vector(r(.20, -1.85, 1.60)), Vector(r(-.10, 2.3, 1.70))
     b, look_b = Vector((-.01, -3.72, .98)), Vector((-.01, -.33, .76))
     da, db = (a - look_a), (b - look_b)
-    far = da.length * (db.length / da.length) ** s
+    far = da.length * (db.length / da.length) ** s * (1 - .10 * near)
     way = (da.normalized() * (1 - s) + db.normalized() * s).normalized()
-    look = look_a.lerp(look_b, ease(s * 1.2))
+    look = look_a.lerp(look_b, ease(s * 1.2)) + Vector((.07 * ease(near * 2.5), 0, -.08 * near))
     cam = show.cam
     cam.location = look + way * far + off
     cam.rotation_euler = (-way).to_track_quat("-Z", "Y").to_euler()
