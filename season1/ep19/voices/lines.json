@@ -1,0 +1,488 @@
+{
+ "a1": {
+  "who": "otto",
+  "text": "Join now! First month free!",
+  "dur": 1.99,
+  "words": [
+   [
+    0.04,
+    0.283,
+    "ʤˈYn",
+    "Join"
+   ],
+   [
+    0.363,
+    0.525,
+    "nˈW!",
+    "now!"
+   ],
+   [
+    1.05,
+    1.292,
+    "fˈɜːst",
+    "First"
+   ],
+   [
+    1.393,
+    1.616,
+    "mˈʌnθ",
+    "month"
+   ],
+   [
+    1.676,
+    1.898,
+    "fɹˈiː!",
+    "free!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "b1": {
+  "who": "pip",
+  "text": "Ooh! Free!",
+  "dur": 1.42,
+  "words": [
+   [
+    0.04,
+    0.303,
+    "ˈu!",
+    "Ooh!"
+   ],
+   [
+    0.882,
+    1.165,
+    "fɹˈi!",
+    "Free!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "c1": {
+  "who": "pip",
+  "text": "How do I leave?",
+  "dur": 1.25,
+  "words": [
+   [
+    0.102,
+    0.284,
+    "hˌW",
+    "How"
+   ],
+   [
+    0.386,
+    0.467,
+    "dˈu",
+    "do"
+   ],
+   [
+    0.609,
+    0.629,
+    "ˌI",
+    "I"
+   ],
+   [
+    0.791,
+    1.177,
+    "lˈiv?",
+    "leave?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "d1": {
+  "who": "otto",
+  "text": "Easy! Just find the exit!",
+  "dur": 2.18,
+  "words": [
+   [
+    0.141,
+    0.444,
+    "ˈiːzi!",
+    "Easy!"
+   ],
+   [
+    1.13,
+    1.332,
+    "ʤˈʌst",
+    "Just"
+   ],
+   [
+    1.433,
+    1.614,
+    "fˈInd",
+    "find"
+   ],
+   [
+    1.675,
+    1.756,
+    "ðə",
+    "the"
+   ],
+   [
+    1.816,
+    2.119,
+    "ˈɛksɪt!",
+    "exit!"
+   ]
+  ],
+  "phone": true,
+  "muffled": false
+ },
+ "e1": {
+  "who": "pip",
+  "text": "A wall.",
+  "dur": 0.65,
+  "words": [
+   [
+    0.081,
+    0.101,
+    "ɐ",
+    "A"
+   ],
+   [
+    0.161,
+    0.464,
+    "wˈɔl.",
+    "wall."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "e2": {
+  "who": "pip",
+  "text": "A smaller wall.",
+  "dur": 0.94,
+  "words": [
+   [
+    0.072,
+    0.092,
+    "ɐ",
+    "A"
+   ],
+   [
+    0.173,
+    0.516,
+    "smˈɔləɹ",
+    "smaller"
+   ],
+   [
+    0.576,
+    0.858,
+    "wˈɔl.",
+    "wall."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "f1": {
+  "who": "otto",
+  "text": "Your call matters to us!",
+  "dur": 2.16,
+  "words": [
+   [
+    0.051,
+    0.253,
+    "jˌɔː",
+    "Your"
+   ],
+   [
+    0.354,
+    0.636,
+    "kˈɔːl",
+    "call"
+   ],
+   [
+    1.019,
+    1.422,
+    "mˈatəz",
+    "matters"
+   ],
+   [
+    1.564,
+    1.664,
+    "tuː",
+    "to"
+   ],
+   [
+    1.826,
+    1.906,
+    "ˌʌs!",
+    "us!"
+   ]
+  ],
+  "phone": true,
+  "muffled": false
+ },
+ "g1": {
+  "who": "pip",
+  "text": "I live here now.",
+  "dur": 1.81,
+  "words": [
+   [
+    0.141,
+    0.162,
+    "ˌI",
+    "I"
+   ],
+   [
+    0.424,
+    0.687,
+    "lˈIv",
+    "live"
+   ],
+   [
+    0.768,
+    0.99,
+    "hˈɪɹ",
+    "here"
+   ],
+   [
+    1.213,
+    1.718,
+    "nˈW.",
+    "now."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "h1": {
+  "who": "miso",
+  "text": "One way in. No way out.",
+  "dur": 2.43,
+  "words": [
+   [
+    0.171,
+    0.271,
+    "wˈʌn",
+    "One"
+   ],
+   [
+    0.352,
+    0.512,
+    "wˈA",
+    "way"
+   ],
+   [
+    0.713,
+    0.773,
+    "ˈɪn.",
+    "in."
+   ],
+   [
+    1.377,
+    1.558,
+    "nˈQ",
+    "No"
+   ],
+   [
+    1.698,
+    1.859,
+    "wˈA",
+    "way"
+   ],
+   [
+    2.12,
+    2.241,
+    "ˈWt.",
+    "out."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "h2": {
+  "who": "miso",
+  "text": "That was the clue.",
+  "dur": 1.35,
+  "words": [
+   [
+    0.134,
+    0.375,
+    "ðˌat",
+    "That"
+   ],
+   [
+    0.536,
+    0.656,
+    "wɒz",
+    "was"
+   ],
+   [
+    0.737,
+    0.817,
+    "ðə",
+    "the"
+   ],
+   [
+    0.897,
+    1.279,
+    "klˈuː.",
+    "clue."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "i1": {
+  "who": "pip",
+  "text": "My bank can stop paying you!",
+  "dur": 1.62,
+  "words": [
+   [
+    0.041,
+    0.142,
+    "mˈI",
+    "My"
+   ],
+   [
+    0.344,
+    0.526,
+    "bˈæŋk",
+    "bank"
+   ],
+   [
+    0.607,
+    0.688,
+    "kˈæn",
+    "can"
+   ],
+   [
+    0.789,
+    0.991,
+    "stˈɑp",
+    "stop"
+   ],
+   [
+    1.072,
+    1.335,
+    "pˈAɪŋ",
+    "paying"
+   ],
+   [
+    1.395,
+    1.577,
+    "ju!",
+    "you!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "j1": {
+  "who": "otto",
+  "text": "Wait! Not the walls!",
+  "dur": 1.91,
+  "words": [
+   [
+    0.06,
+    0.301,
+    "wˈAt!",
+    "Wait!"
+   ],
+   [
+    0.904,
+    1.085,
+    "nˌɒt",
+    "Not"
+   ],
+   [
+    1.145,
+    1.226,
+    "ðə",
+    "the"
+   ],
+   [
+    1.286,
+    1.708,
+    "wˈɔːlz!",
+    "walls!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "j2": {
+  "who": "otto",
+  "text": "Hello? How do I leave?",
+  "dur": 1.59,
+  "words": [
+   [
+    0.021,
+    0.242,
+    "həlˈQ?",
+    "Hello?"
+   ],
+   [
+    0.826,
+    0.927,
+    "hˌW",
+    "How"
+   ],
+   [
+    0.967,
+    1.047,
+    "dˈuː",
+    "do"
+   ],
+   [
+    1.128,
+    1.148,
+    "ˌI",
+    "I"
+   ],
+   [
+    1.228,
+    1.55,
+    "lˈiːv?",
+    "leave?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "k1": {
+  "who": "miso",
+  "text": "Your call matters to us.",
+  "dur": 2.1,
+  "words": [
+   [
+    0.081,
+    0.263,
+    "jˌɔː",
+    "Your"
+   ],
+   [
+    0.464,
+    0.787,
+    "kˈɔːl",
+    "call"
+   ],
+   [
+    0.969,
+    1.352,
+    "mˈatəz",
+    "matters"
+   ],
+   [
+    1.514,
+    1.615,
+    "tuː",
+    "to"
+   ],
+   [
+    1.776,
+    1.857,
+    "ˌʌs.",
+    "us."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ }
+}
