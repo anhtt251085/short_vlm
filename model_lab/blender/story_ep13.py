@@ -117,7 +117,7 @@ def script(S, E):
             (G.KIND, dict(at=(.10, .02, .0, 4), mood="kind", to=(24, 16, 2), tilt=5, nod=1, paw="rest")), (W("i1", .42), dict(tilt=-3, nod=4)), (W("i1", .60), dict(mood="calm", to="us", nod=-1, tilt=3)), (E("i1", .02), dict(mood="kind", nod=4, tilt=-3)),
             (G.GO, dict(at=SEAT, mood="calm", to=(14, 10, -4), nod=3, tilt=0)), (G.GIVE, dict(mood="kind", to=(10, 8, -4))), (G.PUMP, dict(mood="bored", to=(-16, -8, -4))), (G.SNEEZE, dict(mood="wide", nod=-3)), (G.SNEEZE + .8, dict(mood="dry", nod=3)), (G.LAST, dict(at=(3.2, .8, 0, 0))),
         ],
-        tips=[(S("f1", .10), E("g1", .05), "Clue: many tears, no name"), (S("j2", .0), E("j2", .50), "Give, but to a place you looked up")],
+        tips=[(S("f1", .10), E("g1", .05), "Clue: many tears, no name"), (E("j1", .05), G.PUMP + .50, "Give, but to a place you looked up")],
         cues=[(.30, "whine", .6), (.80, "squeak", .9), (G.SHOW, "sad", .7), (G.WHY, "cut"), (E("b1", -.1), "squeak", .5), (G.SECRET, "cut"), (G.RAIN + .1, "shock", .7), (G.RAIN + .16, "squeak", .5), (G.HELP, "pop", .8), (G.COINS, "boing", .7), (W("e1", .2), "coin", .8), (W("e1", .62), "coin", .8), (G.WHO, "cut"), (S("f1", .30), "knock", .5),
               (G.SOB, "whine", .8), (W("g1", .5), "squeak", .5), (G.WIDE, "cut"), (G.FREEZE, "freeze"), (E("h1", .25), "pop", .4), (G.REVEAL, "tick"), (G.ASIDE + .1, "slide", .6), (G.KIND, "tick"), (G.GO, "go"), (G.GO + .30, "coin"), (G.GIVE, "pop"), (S("j2", .32), "coin", .6), (W("j2", .62), "joy", .5),
               (G.PUMP + .12, "squeak", .8), (G.PUMP + .52, "squeak", .7), (G.PUMP + .86, "whine", .8), (G.SNEEZE - .04, "boing"), (G.SNEEZE, "rush"), (G.SNEEZE + .12, "splat", 1.3), (G.SNEEZE + 1.0, "pop", .5), (G.WET, "sad", .8), (G.LAST, "cut", .7), (G.LAST + .55, "pop"), (G.LAST + 1.5, "joy", .7)],
@@ -343,7 +343,7 @@ class Umbrella:
         self.patch.location, self.patch.rotation_euler = (rr * math.cos(a), rr * math.sin(a), side(.80)), (math.radians(-12 - 38 * o), 0, math.radians(56))
         # the face
         look, lids, brow = self.get("look", t), g("lids"), g("brow")
-        lids = max(lids, stage.blink(t, [1.34, 3.9, 7.1, 9.8, 13.0, 16.2, 19.4, 22.9, 26.0, 29.1, 32.5]) * (lids < .6))
+        lids = max(lids, stage.blink(t, [1.34, 3.9, 7.1, 9.8, 13.0, 15.1, 24.9, 26.0, 29.1, 32.5]) * (lids < .6))
         wob = (.16 * math.sin(t * 13) * (.3 + trem), .12 * math.sin(t * 17 + 1) * (.3 + trem))
         up, he = .030 * o + .02 * full, .26 + .20 * min(1.1, o)            # open, the face sits lower, or nobody would see it from the front
         for e, p, lid, br, well, sg in self.eyes:
