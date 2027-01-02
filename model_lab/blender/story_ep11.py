@@ -500,7 +500,7 @@ def park_scene(t, G, show):
     tb.scale = (1.25 if G.SEE <= t < G.BACK or t >= G.SEE2 else 1.1,) * 3
     # ---------------------------------------- what flies over, and what it was made with
     if G.SENT <= t < G.EYE:
-        k = (t - G.SENT) / .36
+        k = (t - G.SENT) / .50
         g = Vector(th["pip_phone"].location) + Vector((0, -.08, .10))
         bits.put(th["spark"], g + Vector((-1.25 * k, 0, .42 * math.sin(k * 1.9))), (0, -20 + 40 * k, 0), 1.4 * min(1, .3 + 3 * k))
     elif G.GOT <= t < G.GOT + .24:
