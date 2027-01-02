@@ -13,7 +13,7 @@ Everything below runs in `model_lab/blender`. `W` is a work folder outside the r
 | 5. The real pictures | `$draw show.py epNN clip --voices $W/voices --out $W/full --fps 12 --size 720 1280 --samples 8` | 1.5 to 2 hours |
 | 6. Cut | `$draw cut.py story_epNN --voices $W/voices --frames $W/full/frames --fps 12 --out $W/epNN.mp4` | 2 minutes |
 | 7. Check the video | `$speak check.py sound $W/epNN.mp4`, `$draw check.py jumps`, `$draw check.py sheet`, and single frames of the video | 2 minutes |
-| 8. Opening and ending | `$draw brand.py join $W/epNN.mp4 $W/epNN-final.mp4` adds the opening, the small name in the corner, and "Subscribe for more!" from `season1/brand/`. This is the file to post | 1 minute |
+| 8. Opening and ending | `$draw brand.py join $W/epNN.mp4 $W/epNN-final.mp4` adds the opening, the small name in the corner, and "Subscribe for more!" from `season1/brand/`. This is the file to post; save it as `season1/epNN/epNN.mp4` | 1 minute |
 
 Step 5 can be stopped and started again; finished pictures are kept. So delete the pictures of a shot after changing that shot, and never mix pictures from before and after a change. Do nothing else that needs the processor while it runs, and do not start step 2 and step 5 together.
 
@@ -41,7 +41,7 @@ Look at fast actions picture by picture, not only on the sheet. Repair in `story
 
 ## What to keep
 
-`season1/epNN/` in the repository: `epNN.mp4` (the video), `pictures.mp4` (the drawn pictures without sound and captions, so these can change without drawing again), and `voices/` (the chosen lines and `lines.json`, without `takes/`).
+`season1/epNN/` in the repository: `epNN.mp4` (the file to post, with opening and ending), `pictures.mp4` (the drawn pictures without sound and captions, so that sound, captions, opening, and ending can change without drawing again: unpack it with `ffmpeg -i pictures.mp4 -start_number 0 frames/%04d.png`, then steps 6 to 8), and `voices/` (the chosen lines and `lines.json`, without `takes/`).
 
 ```bash
 ffmpeg -v error -framerate 12 -i $W/full/frames/%04d.png -c:v libx264 -crf 12 -pix_fmt yuv420p pictures.mp4
