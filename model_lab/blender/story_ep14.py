@@ -23,7 +23,7 @@ from trio import empty, put, ring_path
 
 PAUSES = {"a1": 1.30, "b1": .55, "c1": .45, "c2": .22, "d1": .80, "e1": .60, "f1": .50, "g1": .42, "h1": .62, "i1": 2.35, "j1": .50, "k1": .62, "l1": 2.30}
 X = 200.0
-OZ, BACK, TREE, WUB, POT = (-.66, -.05, 6), (-.30, -.42, 2), Vector((.34, .32, 0)), (1.04, -.20, -4), (1.80, .50, .300, -6)
+OZ, BACK, TREE, WUB, POT = (-.66, -.05, 6), (-.50, -.20, 0), Vector((.34, .32, 0)), (1.04, -.20, -4), (1.80, .50, .300, -6)
 CROWN, SIZE = Vector((.34, .30, 1.44)), Vector((.50, .34, .42))             # its middle, and its three radii
 CUT = {}
 O = Vector((X, 0, 0))
@@ -44,8 +44,8 @@ def script(S, E):
         shots=[
             (0, ("garden", (-.16, -4.15, 1.02), (-.14, -3.80, 1.04), (-.15, 0, .98), (-.14, 0, 1.00), 42, 4.0)),          # a magician waters his tree
             (G.WOW, ("garden", (.92, -3.05, .78), (.90, -2.85, .78), (.80, 0, 1.00), (.80, 0, 1.03), 42, 3.2)),
-            (G.PITCH, ("garden", (-.16, -3.60, 1.00), (-.14, -3.42, 1.02), (-.07, 0, .98), (-.06, 0, .99), 42, 4.5)),       # the front of him smiles
-            (G.SEAL, ("garden", (-.52, -2.72, .92), (-.48, -2.56, .94), (-.20, 0, .96), (-.19, 0, .97), 42, 3.6)),
+            (G.PITCH, ("garden", (-.10, -3.62, .92), (-.08, -3.48, .94), (-.11, 0, .93), (-.10, 0, .94), 42, 4.5)),       # the front of him smiles
+            (G.SEAL, ("garden", (-.42, -2.95, .98), (-.38, -2.72, .98), (-.24, 0, .93), (-.25, 0, .93), 42, 3.8)),
             (G.NEAR, ("garden", (.78, -2.55, .86), (.82, -2.30, .86), (.90, 0, .88), (.91, 0, .88), 46, 3.0)),              # and from near
             (G.ORGANIC, ("garden", (-.48, -2.78, .96), (-.46, -2.58, .97), (-.48, 0, .94), (-.47, 0, .94), 46, 2.8)),
             (G.THINK, ("garden", (1.36, -3.25, .90), (1.38, -3.05, .90), (1.38, 0, .80), (1.39, 0, .80), 42, 4.0)),
@@ -56,7 +56,7 @@ def script(S, E):
             (G.WARN, ("garden", (1.64, -1.50, 1.02), (1.66, -1.30, 1.02), (1.80, .3, .97), (1.80, .3, .98), 48, 2.6)),
             (G.REAL, ("garden", (2.88, -2.55, .84), (2.86, -2.32, .85), (2.85, 0, .80), (2.85, 0, .81), 46, 2.8)),
             (G.BARE, ("garden", (-.06, -4.25, 1.10), (-.06, -4.10, 1.10), (-.10, 0, .94), (-.10, 0, .92), 42, 5.0)),        # autumn
-            (G.LAST, ("garden", (-.10, -3.70, .98), (-.12, -3.35, .99), (-.12, 0, .94), (-.14, 0, .94), 42, 3.6)),
+            (G.LAST, ("garden", (-.16, -3.75, .98), (-.20, -3.42, .99), (-.18, 0, .94), (-.21, 0, .94), 42, 3.6)),
         ],
         otto=[
             (0, dict(at=OZ, mood="proud", to=(18, 18, 2), front="give", side="up", phone=0, back=0, tilt=6, nod=2)), (.50, dict(tilt=-3, nod=-3, to=(16, 16, 10))), (S("a1", -.10), dict(mood="greedy", to="us", side="up", front="up", nod=-8, tilt=-4, hop=True)), (W("a1", .40), dict(side="wave", nod=3, tilt=7)), (W("a1", .62), dict(mood="proud", to=(18, 18, 8), side="give", tilt=10)), (E("a1", .05), dict(to="us", nod=6, tilt=4)),
@@ -337,7 +337,7 @@ class Crown:
         for j, i in enumerate(sorted(range(n), key=lambda i: -self.rows[i]["at"].z + .35 * abs(self.rows[i]["at"].x - CROWN.x))[:54][::1]):
             self.rows[i]["born"] = .05 + 1.00 * ((j * 37) % 54) / 54       # these pop out while he waters
         for k in range(9):
-            self.extra.append(self.make(kinds[(k * 3 + 1) % 6])); self.extra[-1]["side"] = kinds[(k * 3 + 1) % 6][1]
+            self.extra.append(self.make(kinds[4 + k % 2]))                     # golden ones for the moments that matter
 
     def make(self, kind):
         o = bpy.data.objects.new("leaf", kind[0]); bpy.context.scene.collection.objects.link(o)
@@ -478,11 +478,11 @@ def things():
         bare = can()
         tape, sprout = roll()
         plant, loving = sapling()
-        drops = [ball((0, 0, -9), .011, c, "glow") for c in ["#FFE27A", "#FFF6D0", "#FFC93C"] * 16]
+        drops = [ball((0, 0, -9), .011, c, "soft") for c in ["#FFB51E", "#FFD04A", "#FF9F0A"] * 11]
         shine = [star(s) for s in (.060, .045, .070, .050, .060, .040, .055)]
         loose = bits.Ribbon(.05, 20)
         loose.o.hide_render = True
-        return dict(crown=crown, can=bare, roll=tape, sprout=sprout, plant=plant, loving=loving, drops=drops, sparks=shine, medal=medal(), price=price(), glow=light((X + TREE.x - .35, -.75, 2.35), 0, "#FFE2A0", .25, aim=(X + CROWN.x, CROWN.y, CROWN.z)),
+        return dict(crown=crown, can=bare, roll=tape, sprout=sprout, plant=plant, loving=loving, drops=drops, sparks=shine, medal=medal(), price=price(), love=light((X + 2.35, -1.7, 1.9), 0, "#FFD9A0", .5, aim=(X + 2.86, 0, .6)), glow=light((X + TREE.x - .5, -1.7, 2.45), 0, "#FFE2A0", .35, aim=(X + CROWN.x, CROWN.y, CROWN.z)),
                     brow=crown.make((crown.rows[2]["o"].data, crown.rows[2]["side"])))
     return {"garden": at_the_tree}
 
@@ -505,33 +505,33 @@ def ease(t, a, b):
     return k * k * (3 - 2 * k)
 
 
-STEMS = [(Vector((.86, -.04, 1.30)), "arm2", 1), (Vector((-.13, .02, 1.72)), "arm5", -1), (Vector((.52, -.06, 1.66)), "arm3", 1)]           # the three leaves that will not stay, and who puts them back
-BEAT = 1.02
+STEMS = [(Vector((.06, -.12, 1.13)), "arm1", .45), (Vector((.62, -.10, 1.10)), "arm2", .42), (Vector((.30, -.16, 1.40)), "arm3", .50)]           # leaves that will not stay, who puts them back, and how far they get
+BEAT = 1.10
 
 
 def stuck_back(t, t0, G, th, x):
     """Three leaves fall again and again, and three arms catch them and stick them back while he smiles."""
-    for i, (stem, arm, side) in enumerate(STEMS):
-        o = th["crown"].extra[i]
-        u = ((t - t0) / BEAT + (.30, .97, .64)[i])
-        k, n = u % 1, int(u)
-        q = facing((side * .9, -.3, -.35), (.1 * side, -1, .1), o["side"])
-        low = stem + Vector((.05 * side, -.10, -.56))
-        mid = Quaternion((0, 1, 0), side * 1.1) @ q
-        if k < .42:                                                        # it falls
-            s = k / .42
-            th["crown"].drift(o, s, stem, q, low, mid, .05, 1, i, 1.12); at = low.lerp(stem, max(0, 1 - s * 1.15)) + Vector((.05 * side, .06, -.06 * s))
-        elif k < .72:                                                      # and goes up again
-            s = ease(k, .42, .72)
-            p = low.lerp(stem, s) + Vector((.10 * side * math.sin(math.pi * s), 0, 0))
-            o.location, o.rotation_quaternion, o.scale = O + p, mid.slerp(q, s), (1.12,) * 3; at = p + Vector((.02 * side, .02, 0))
+    for i, (stem, arm, deep) in enumerate(STEMS):
+        o = th["crown"].extra[i]; side = o["side"]
+        k = ((t - t0) / BEAT + (.10, .76, .43)[i]) % 1
+        q = facing((side * .9, -.2, -.45), (.1 * side, -1, .1), side)
+        low = stem + Vector((.03, -.24, -deep)); mid = Quaternion((0, 1, 0), side * .9) @ q
+        mid_leaf = Vector((side * LONG * .6, 0, -.05))                     # he holds it in the middle
+        if k < .45:                                                        # it falls, and he is already below it
+            s = k / .45
+            th["crown"].drift(o, s, stem, q, low, mid, .05, 1, i, 1.35)
+            at = low.lerp(stem, max(0, 1 - s * 1.5) ** 1.5) + Vector((0, .05, -.05))
+        elif k < .74:                                                      # up again
+            s = ease(k, .45, .74)
+            p = low.lerp(stem, s) + Vector((-.06 * math.sin(math.pi * s), -.03 * math.sin(math.pi * s), 0))
+            o.location, o.rotation_quaternion, o.scale = O + p, mid.slerp(q, s), (1.35,) * 3; at = p + mid_leaf * s + Vector((0, .05 - .10 * s, -.05 * (1 - s)))
         else:                                                              # two pats, so that it holds
-            s = (k - .72) / .28
-            o.location, o.rotation_quaternion, o.scale = O + stem, q, (1.12,) * 3; at = stem + Vector((.02 * side, -.03 - .05 * abs(math.sin(s * 2 * math.pi)), .0))
-        del n
-        p = Vector(at) - (x.arm.location - O)                              # in his own space (he hardly turns)
-        root = (.13 * side, .03, .44)
-        steer(x, arm, [root, (.40 * side, .16, .34), (max(.52, abs(p.x) * .8) * side, .16, .34 + (p.z - .34) * .45), (p.x + .07 * side, p.y + .04, p.z - .16), tuple(p)], min(1, ease(t, t0 - .5, t0 - .1)), ((0, 0, -1), (-side * .4, -1, 0)))
+            s = (k - .74) / .26
+            o.location, o.rotation_quaternion, o.scale = O + stem, q, (1.35,) * 3; at = stem + mid_leaf * (1 - s) + Vector((0, -.05 - .07 * abs(math.sin(s * 2 * math.pi)) * (s < .98), 0))
+        p = Vector(at) - (x.arm.location - O)                              # in his own space
+        root = {"arm1": (.12, -.05, .44), "arm2": (.13, .03, .44), "arm3": (.07, .10, .44)}[arm]
+        back = {"arm1": -.14, "arm2": .0, "arm3": .10}[arm]
+        steer(x, arm, [root, (.34, back, .30), (.34 + (p.x - .34) * .55, back + (p.y - back) * .4, .32 + (p.z - .32) * .30), (p.x + .05, p.y + .03, p.z - .20), tuple(p)], min(1, ease(t, t0 - .5, t0 - .1)), ((0, 0, -1), (-.3, -1, 0)))
 
 
 def act(t, c, show):
@@ -552,10 +552,10 @@ def act(t, c, show):
     for o in (*crown.extra, th["brow"]):
         crown.hide(o)
     # ---------------------------------------- first sight: gold light and sparkles
-    fine = 1.0 if t < G.PITCH else .55 if t < G.NEAR else .25 if t < G.RAIN else .8 if t < G.WHY else .3 if t < G.BARE else max(0, .8 * (1 - ease(t, G.ALL, G.ALL + .5)))
-    th["glow"].data.energy = 52 * fine
+    fine = 1.0 if t < G.PITCH else .55 if t < G.NEAR else .25 if t < G.RAIN else .45 if t < G.WHY else .3 if t < G.BARE else max(0, .8 * (1 - ease(t, G.ALL, G.ALL + .5)))
+    th["glow"].data.energy = 105 * fine; th["love"].data.energy = 34 * (G.REAL <= t < G.BARE)
     for i, o in enumerate(th["sparks"]):
-        k = 1.5 * max(0, math.sin(t * 3.1 + i * 2.1)) ** 2 * (fine > .7)
+        k = 1.5 * max(0, math.sin(t * 3.1 + i * 2.1)) ** 2 * (fine > .7 or G.RAIN <= t < G.WHY)
         a = i * 2.4 + math.floor((t * 3.1 + i * 2.1) / (2 * math.pi)) * 1.3
         bits.put(o, O + CROWN + Vector((.55 * math.cos(a) * (.5 + .1 * (i % 5)), -.44, .46 * math.sin(a))), (90, 20 * t + i * 30, 0), max(.001, k))
     # ---------------------------------------- the watering can
@@ -568,7 +568,7 @@ def act(t, c, show):
         bpy.context.view_layer.update()
         nose = th["can"].matrix_world @ Vector((.32, 0, .03))
         for i, o in enumerate(th["drops"]):                                # golden water
-            born = ((i * .0213 + .11 * (i % 3)) % .60); u = (t - born) % .60; t0 = t - u
+            born = ((i * .0182) % .60); u = (t - born) % .60; t0 = t - u
             if t0 > S_(show, "a1", -.12):
                 o.location = (0, 0, -9); continue
             r = np.random.default_rng(i)
@@ -605,7 +605,7 @@ def act(t, c, show):
         near = G.NEAR <= t < G.ORGANIC
         k = 1.0 if t >= G.THINK else 0.0
         pull = .10 * math.exp(-max(0, t - G.NEAR - .30) * 4) * math.sin((t - G.NEAR - .30) * 20) * (near and t > G.NEAR + .30)
-        bits.put(th["roll"], O + Vector((.66, -.30, .88 + pull) if near else (.78, -.12, 1.02)), (0, swing, -6), 1.25 if near else 1.0)
+        bits.put(th["roll"], O + Vector((.61, -.30, .88 + pull) if near else (.78, -.12, 1.02)), (0, swing, -6), 1.25 if near else 1.0)
         th["roll"].hide_render = False
     th["sprout"].scale = (max(.001, k),) * 3
     if t >= G.BARE:
@@ -614,9 +614,9 @@ def act(t, c, show):
     if G.RAIN <= t < G.WHY:
         for j in range(3, 9):
             o, r = crown.extra[j], np.random.default_rng(j)
-            x0 = (-1.02, -.20, -.10, .06, -.90, .74)[j - 3]
+            x0 = (-1.14, -.14, -.02, .12, -1.08, .84)[j - 3]
             q = facing((r.uniform(-1, 1), -.2, .3), (0, -1, .3), o["side"])
-            crown.drift(o, (t - G.RAIN + .25 - .16 * (j % 4)) / 1.55, (x0, -.38 - .05 * (j % 3), 2.05), q, Vector((x0 + .05, -.55, .02)), facing((1, r.uniform(-1, 1), 0), (0, -.4, 1), 1), .10, 1.5, j, 1.05)
+            crown.drift(o, (t - G.RAIN + .25 - .16 * (j % 4)) / 1.55, (x0, -.38 - .05 * (j % 3), 1.95), q, Vector((x0 + .05, -.55, .02)), facing((1, r.uniform(-1, 1), 0), (0, -.4, 1), 1), .10, 1.5, j, 1.05)
     if t >= G.SIGN:
         k = pop(t, G.SIGN, .32)
         turn = 30 * math.exp(-(t - G.SIGN) * 2.6) * math.cos((t - G.SIGN) * 9) + 2.0 * math.sin(t * 1.9)
@@ -629,12 +629,14 @@ def act(t, c, show):
     if G.HUSH <= t < G.LOST:
         o = crown.extra[5]
         q = facing((.4 * o["side"], -.2, -.7), (0, -1, .1), o["side"])
-        crown.drift(o, (t - G.LEAF) / (G.LAND - G.LEAF), (.10, -.12, 1.30), q, Vector((-.02, -.72, .022)), facing((1, .25, 0), (0, -.55, 1), o["side"]), .15, 1.75, 0, 1.25)
+        crown.drift(o, (t - G.LEAF) / (G.LAND - G.LEAF), (.10, -.14, 1.30), q, Vector((-.02, -1.20, .030)), facing((1, .20, 0), (0, -.85, 1), o["side"]), .17, 1.75, 0, 1.45)
     # ---------------------------------------- something that is really alive
     if G.REAL <= t < G.BARE:
-        hold(th["plant"], pip, (-.01, -.415, .265 + .006 * math.sin(t * 2.4)), (0, 2 * math.sin(t * 1.7), 0)); th["plant"].scale = (1.08,) * 3
+        hold(th["plant"], pip, (-.01, -.415, .265 + .006 * math.sin(t * 2.4)), (0, 2 * math.sin(t * 1.7), 0)); th["plant"].scale = (1.2,) * 3
+        for n, side in (("wing.L", 1), ("wing.R", -1)):                     # both wings round the pot
+            pip.reach(n, np.array([(side * .262, -.015, .625), (side * .350, -.230, .455), (side * .095 - .01, -.440, .345)]), under=(-side, .2, 0))
         k = pop(t, G.TURN, .75)
-        th["loving"].rotation_euler = (math.radians(46 * k), math.radians(64 * (1 - k) + 7 * math.sin(t * 3.2) * k), 0); th["loving"].scale = (1 + .25 * k,) * 3
+        th["loving"].rotation_euler = (math.radians(46 * k), math.radians(64 * (1 - k) + 7 * math.sin(t * 3.2) * k), 0); th["loving"].scale = (1 + .45 * k,) * 3
     else:
         bits.away(th["plant"])
     # ---------------------------------------- and one leaf stays
