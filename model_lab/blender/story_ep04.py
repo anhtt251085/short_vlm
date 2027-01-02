@@ -513,7 +513,7 @@ SHOULDER = (.12, -.05, .44)                                                # eve
 PRESENT = [SHOULDER, (.20, -.22, .46), (.30, -.37, .55), (.40, -.53, .53), (.45, -.60, .56)]           # "our new menu": the tip beside the sticker
 TRAY = [(-.13, .03, .44), (-.42, -.04, .40), (-.60, -.14, .66), (-.50, -.24, .94), (-.35, -.30, 1.00)]
 FEED = [SHOULDER, (.21, -.20, .46), (.34, -.36, .57), (.43, -.50, .70), (.42, -.55, .84)]
-PAT = [SHOULDER, (.21, -.20, .47), (.34, -.38, .74), (.48, -.46, 1.03), (.62, -.50, 1.02)]
+PAT = [SHOULDER, (.21, -.20, .47), (.33, -.41, .68), (.43, -.49, .84), (.53, -.52, .87)]
 GIVE = [SHOULDER, (.20, -.22, .46), (.27, -.40, .55), (.36, -.50, .64), (.48, -.50, .69)]
 SHAKE = [SHOULDER, (.20, -.22, .47), (.26, -.42, .66), (.36, -.50, .86), (.49, -.50, .92)]
 BLOW = [SHOULDER, (.27, -.13, .34), (.21, -.34, .31), (.13, -.52, .37), (.12, -.55, .50)]
@@ -561,7 +561,8 @@ def act(t, c, show):
             hand = Vector((CAFE + .13, -.45, .43)).lerp(Vector((CAFE + .30, -.43, .61)), q)
             st.lay(Matrix.Translation(hand + Vector((-.015, -.02, .07))) @ Matrix.Rotation(math.radians(14 + 8 * math.sin(t * 9)), 4, "Y"), .12, 0, .004 * math.sin(t * 12))
             corner = hand
-        wing(pip, "R", corner + Vector((.02, .02, -.01)), pop(t, G.PEEL + .05, .25))
+        edge = M @ Vector((WIDE / 2 + .060, -DEPTH / 2, FOOT + .13))        # until then the wing waits at the edge of the card, never inside it
+        wing(pip, "R", corner + Vector((.02, .02, -.01)) if k >= 1 else edge, pop(t, G.PEEL + .05, .25))
     else:
         k = (t - G.SPLAT + .30) / .30                                      # Pip throws it away, and it finds a forehead
         m = x.arm.matrix_basis @ x.b["bulb"].matrix @ x.rest["bulb"].inverted() @ Matrix.Translation((.02, wardrobe.front(.02, .935) - .012, .935)) @ Matrix.Rotation(math.radians(-9), 4, "X") @ Matrix.Rotation(math.radians(-9), 4, "Y")
@@ -594,8 +595,7 @@ def act(t, c, show):
         low = here + Vector((.01, .036, -.060 * size))
         if G.READ <= t < G.ADDR:
             wing(pip, "L", low + Vector((.03, -.01, .0)), 1)
-            brow = M @ Vector((.04, -.02, LIP + HEAD + .03))               # the other wing keeps the menu away
-            wing(pip, "R", Vector((max(brow.x, CAFE + .10), -.28, min(brow.z, .86))), 1, drop=-.03)
+            wing(pip, "R", M @ Vector((WIDE / 2 + .035, -.03, LIP + HEAD * .5)), 1, drop=.0)     # the other wing keeps the menu away, flat on its cheek
         else:
             wing(pip, "R", low, 1)
     back, mouth, dots, *words = th["page"]
