@@ -135,7 +135,7 @@ def bread(size=1.0, bites=()):
 def toast():
     """A slice of toast: the holder, the whole slice, the bitten slice."""
     faces = []
-    for bites in ((), ((.120, .225, .052), (.062, .252, .048), (.140, .150, .046))):
+    for bites in ((), ((.118, .206, .060), (.058, .246, .050), (.146, .140, .052))):
         faces.append([plate(bread(k, [(x, z, r - .006 + .010 * (1 - k)) for x, z, r in bites]), d, colour, "matt", r=.004) for k, d, colour in ((1, .024, "#A8622B"), (.86, .031, "#F0BF77"), (.60, .035, "#DB9A4C"))])
     return holder("toast", [q for f in faces for q in f]), faces
 
@@ -449,13 +449,15 @@ def visitor(t, G, show, th, x):
         wardrobe.wear(x, {k: v for k, v in ALL.items() if t < dict(courier=G.CAPS, banker=G.WIG, boss=G.LIP)[k]} or {"boss": ("box",)})
         if t >= G.LIP:
             wardrobe.wear(x, {"boss": ("box",)})
-        for name, start, middle, side, turn, low in (("cap", G.CAPS, (0, .06, 1.06), -.56, -150, -1.00), ("wig", G.WIG, (0, .08, .95), .54, 95, -.70), ("lip", G.LIP + .26, (0, -.27, .61), .10, 100, -.57)):
+        for name, start, middle, side, turn, low in (("cap", G.CAPS, (0, .06, 1.06), -.56, -150, -1.00), ("wig", G.WIG, (0, .08, .95), .54, 95, -.70), ("lip", G.LIP + .26, None, .05, None, -.57)):
             f = t - start
-            if name == "lip" and G.LIP <= t < start:                       # it hangs on by one end
-                drop(show.loose[name], x, (.12, -.26, .615), (0, -.01, 0), (0, -75 * pop(t, G.LIP, .25) + 8 * math.sin(t * 20), 0))
+            if name == "lip":                                              # it hangs on by one end, and falls from there
+                if t >= G.LIP:
+                    k, hang = min(1, max(0, f) / .30), -75 * pop(t, G.LIP, .25) + 8 * math.sin(min(t, start) * 20)
+                    drop(show.loose[name], x, (.12, -.26, .615), (side * k, -.01 - .15 * k, max(low, -5.5 * max(0, f) ** 2)), (0, hang * (1 - k) - 180 * k, 0))
             elif f >= 0:
                 k = min(1, f / .48)
-                drop(show.loose[name], x, middle, (side * k, -.16 * k, max(low, (.9 if name != "lip" else 0) * f - 5.5 * f * f)), (0, turn * k, 0))
+                drop(show.loose[name], x, middle, (side * k, -.16 * k, max(low, .9 * f - 5.5 * f * f)), (0, turn * k, 0))
     if t >= G.TIRED:
         p = (x.tip["arm1"][-1] + x.tip["arm6"][-1]) / 2
         stage.hold(th["pillow"], x, (0, p[1] - .030, p[2] - .10), (0, 5 * math.sin(t * 2), 0))
