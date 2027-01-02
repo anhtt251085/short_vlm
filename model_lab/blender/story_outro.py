@@ -26,6 +26,7 @@ def script(S, E):
         otto=[(0, dict(mood="proud", at=(-.47, .60, .02), to=(14, 10, -4), phone=0, front="floor", side="up", snap=1)), (S("b1", -.10), dict(mood="sweet", to="us", side="wave", tilt=-6, lean=3)), (E("b1", .05), dict(mood="smug", to=(20, 18, 0))),
               (E("c1", .05), dict(to="us", mood="proud", tilt=0))],
         miso=[(0, dict(mood="dry", at=(.50, .46, .285, -6), to=(-20, -10, 0), snap=1)), (S("b1", .25), dict(mood="bored", to=(-30, -14, 0))), (S("c1", -.16), dict(mood="kind", to="us", tilt=-5)), (E("c1", .02), dict(tilt=-9, nod=3))],
+        tips=[],
         cues=[(LAND - .02, "boing"), (LAND, "wub", 1.2), (LAND + .03, "tada", 1.3), (E("c1", .04), "ting", 1.5), (LEAP, "rush")],
         moods=[(0, 2)],
     )
