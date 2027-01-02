@@ -444,7 +444,7 @@ def act(t, c, show):
     cuts, off = show.cuts, show.off["evening cafe"]
     for who, col in zip(show.s.cast["evening cafe"], show.show["evening cafe"][2:]):
         x0 = show.a[who].get("at", t)[0]
-        col.hide_render = x0 > 4 and not (who == "pip" and G.SLIDE <= t < G.DESK)      # who waits outside need not be drawn
+        col.hide_render = bool(x0 > 4) and not (who == "pip" and G.SLIDE <= t < G.DESK)      # who waits outside need not be drawn
     sig = th["signal"]
     if "apron" in th:
         for o in th.pop("apron"):
