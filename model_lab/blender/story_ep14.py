@@ -52,7 +52,7 @@ def script(S, E):
             (G.RAIN, ("garden", (-.10, -4.05, .82), (-.10, -3.82, .84), (-.13, 0, .98), (-.13, 0, .98), 42, 4.5)),
             (G.WHY, ("garden", (.76, -2.95, .80), (.80, -2.62, .80), (.78, 0, .84), (.82, 0, .84), 44, 3.2)),
             (G.HUSH, ("garden", (.14, -4.95, .96), (.14, -4.85, .96), (.14, 0, .92), (.14, 0, .90), 42, 6.0)),              # nobody says a word
-            (G.LOST, ("garden", (-.74, -2.12, 1.00), (-.72, -1.94, 1.00), (-.68, 0, .93), (-.67, 0, .93), 46, 2.6)),
+            (G.LOST, ("garden", (-.74, -2.26, .88), (-.72, -2.08, .88), (-.68, 0, .80), (-.67, 0, .80), 46, 2.6)),
             (G.WARN, ("garden", (1.64, -1.50, 1.02), (1.66, -1.30, 1.02), (1.80, .3, .97), (1.80, .3, .98), 48, 2.6)),
             (G.REAL, ("garden", (2.88, -2.55, .84), (2.86, -2.32, .85), (2.85, 0, .80), (2.85, 0, .81), 46, 2.8)),
             (G.BARE, ("garden", (-.06, -4.25, 1.10), (-.06, -4.10, 1.10), (-.10, 0, .94), (-.10, 0, .92), 42, 5.0)),        # autumn
@@ -85,7 +85,7 @@ def script(S, E):
             (G.WHY, dict(at=WUB, mood="calm", to=(-26, -20, -6), R="down", L="hip", tilt=-5, nod=4)), (S("h1", .02), dict(mood="unsure", to=(-16, -16, 2), R="chest", tilt=6, nod=-2)), (W("h1", .48), dict(mood="calm", to="us", tilt=-6, nod=3)), (E("h1", -.05), dict(mood="happy", tilt=3, nod=-2)),
             (G.HUSH, dict(mood="calm", to=(-28, -18, 2), R="down", tilt=3, nod=0)), (G.LEAF + .35, dict(to=(-26, -18, 0), tilt=-3)), (G.LEAF + .80, dict(to=(-24, -18, -14), nod=7)), (G.LAND + .28, dict(to=(-30, -20, 2), nod=-2, tilt=-5)),
             (G.LOST, dict(at=(1.05, 1.0, 0))),
-            (G.REAL, dict(at=(2.86, -.05, 0), mood="happy", to=(0, 0, -14), R="hug", L="hug", nod=9, tilt=-5)), (S("k1", .02), dict(mood="happy", to="us", nod=-2, tilt=5)), (W("k1", .40), dict(tilt=-4, nod=3)), (W("k1", .66), dict(mood="joy", to=(0, 0, 8), nod=-9, tilt=3)), (E("k1", .05), dict(mood="happy", to=(4, 2, -14), nod=9, tilt=7)),
+            (G.REAL, dict(at=(2.86, -.05, 0), mood="happy", to=(0, 0, -14), R="hug", L="hug", nod=9, tilt=-5)), (S("k1", .02), dict(mood="happy", to="us", nod=-2, tilt=5)), (W("k1", .40), dict(tilt=-4, nod=-3)), (W("k1", .66), dict(mood="joy", to=(0, 0, 8), nod=-9, tilt=3)), (E("k1", .05), dict(mood="happy", to=(4, 2, -14), nod=3, tilt=7)),
             (G.BARE, dict(at=(3.6, -.20, 0))),
         ],
         miso=[
@@ -466,8 +466,8 @@ def sapling():
     for x, z in hearts:
         parts.append(ball((x * .55, -.083, z + .008), (.015, .006, .015), "#FFE2D0", "matt"))
     parts.append(plate([(-.021, .004), (0, -.024), (.021, .004)], .006, "#FFE2D0", "matt", (0, -.083, .054), r=.003))
-    me = holder("loving", [plate([(u * 1.15, w * 1.15) for u, w in shape], .004, "#7BD87A", "leafy", r=.003), tube([(0, -.005, .01), (0, -.005, .10)], .003, d)])
-    parts.append(me); me.location = (.004, -.006, .290)
+    me = holder("loving", [plate([(u * 1.02, w * 1.02) for u, w in shape], .004, "#7BD87A", "leafy", r=.003), tube([(0, -.005, .01), (0, -.005, .10)], .003, d)])
+    parts.append(me); me.location = (.004, -.006, .272)
     return holder("sapling", parts), me
 
 
