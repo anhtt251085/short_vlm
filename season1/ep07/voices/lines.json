@@ -1,0 +1,419 @@
+{
+ "a1": {
+  "who": "otto",
+  "text": "You're hired!",
+  "dur": 0.87,
+  "words": [
+   [
+    0.032,
+    0.297,
+    "jˌɔː",
+    "You're"
+   ],
+   [
+    0.358,
+    0.826,
+    "hˈIəd!",
+    "hired!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "b1": {
+  "who": "pip",
+  "text": "I only said hello.",
+  "dur": 1.45,
+  "words": [
+   [
+    0.132,
+    0.152,
+    "ˌI",
+    "I"
+   ],
+   [
+    0.274,
+    0.456,
+    "ˈOnli",
+    "only"
+   ],
+   [
+    0.537,
+    0.699,
+    "sˈɛd",
+    "said"
+   ],
+   [
+    0.8,
+    1.367,
+    "həlˈO.",
+    "hello."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "c1": {
+  "who": "otto",
+  "text": "Big money! Zero work!",
+  "dur": 1.69,
+  "words": [
+   [
+    0.021,
+    0.183,
+    "bˈɪɡ",
+    "Big"
+   ],
+   [
+    0.284,
+    0.526,
+    "mˈʌni!",
+    "money!"
+   ],
+   [
+    0.93,
+    1.233,
+    "zˈɪəɹQ",
+    "Zero"
+   ],
+   [
+    1.335,
+    1.577,
+    "wˈɜːk!",
+    "work!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "d1": {
+  "who": "pip",
+  "text": "And what is the job?",
+  "dur": 1.08,
+  "words": [
+   [
+    0.042,
+    0.123,
+    "ˌænd",
+    "And"
+   ],
+   [
+    0.184,
+    0.306,
+    "wˌʌt",
+    "what"
+   ],
+   [
+    0.387,
+    0.448,
+    "ɪz",
+    "is"
+   ],
+   [
+    0.529,
+    0.61,
+    "ðə",
+    "the"
+   ],
+   [
+    0.65,
+    0.955,
+    "ʤˈɑb?",
+    "job?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "e1": {
+  "who": "otto",
+  "text": "It's... very job-shaped.",
+  "dur": 2.33,
+  "words": [
+   [
+    0.101,
+    0.222,
+    "ˌɪts...",
+    "It's..."
+   ],
+   [
+    1.291,
+    1.533,
+    "vˈɛɹi",
+    "very"
+   ],
+   [
+    1.694,
+    2.279,
+    "ʤˌɒbʃˈApt.",
+    "job-shaped."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "f1": {
+  "who": "pip",
+  "text": "Who works here?",
+  "dur": 1.05,
+  "words": [
+   [
+    0.042,
+    0.164,
+    "hˌu",
+    "Who"
+   ],
+   [
+    0.326,
+    0.63,
+    "wˈɜɹks",
+    "works"
+   ],
+   [
+    0.691,
+    0.995,
+    "hˈɪɹ?",
+    "here?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "g1": {
+  "who": "otto",
+  "text": "The whole team! It's me.",
+  "dur": 2.36,
+  "words": [
+   [
+    0.031,
+    0.132,
+    "ðə",
+    "The"
+   ],
+   [
+    0.192,
+    0.474,
+    "hˈQl",
+    "whole"
+   ],
+   [
+    0.595,
+    0.857,
+    "tˈiːm!",
+    "team!"
+   ],
+   [
+    1.784,
+    1.926,
+    "ˌɪts",
+    "It's"
+   ],
+   [
+    2.026,
+    2.309,
+    "mˌiː.",
+    "me."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "h1": {
+  "who": "otto",
+  "text": "First, pay the starter fee!",
+  "dur": 1.71,
+  "words": [
+   [
+    0.031,
+    0.335,
+    "fˈɜːst,",
+    "First,"
+   ],
+   [
+    0.496,
+    0.698,
+    "pˈA",
+    "pay"
+   ],
+   [
+    0.799,
+    0.901,
+    "ðə",
+    "the"
+   ],
+   [
+    0.981,
+    1.365,
+    "stˈɑːtə",
+    "starter"
+   ],
+   [
+    1.406,
+    1.567,
+    "fˈiː!",
+    "fee!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "i1": {
+  "who": "pip",
+  "text": "No. A job pays me.",
+  "dur": 2.01,
+  "words": [
+   [
+    0.081,
+    0.223,
+    "nˈO.",
+    "No."
+   ],
+   [
+    0.989,
+    1.01,
+    "ɐ",
+    "A"
+   ],
+   [
+    1.11,
+    1.332,
+    "ʤˈɑb",
+    "job"
+   ],
+   [
+    1.454,
+    1.716,
+    "pˈAz",
+    "pays"
+   ],
+   [
+    1.797,
+    1.877,
+    "mˌi.",
+    "me."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "j1": {
+  "who": "miso",
+  "text": "Nice office. Very clean.",
+  "dur": 2.22,
+  "words": [
+   [
+    0.091,
+    0.333,
+    "nˈIs",
+    "Nice"
+   ],
+   [
+    0.414,
+    0.676,
+    "ˈɒfɪs.",
+    "office."
+   ],
+   [
+    1.503,
+    1.724,
+    "vˈɛɹi",
+    "Very"
+   ],
+   [
+    1.825,
+    2.168,
+    "klˈiːn.",
+    "clean."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "k1": {
+  "who": "pip",
+  "text": "We'll call you. Next!",
+  "dur": 1.93,
+  "words": [
+   [
+    0.051,
+    0.273,
+    "wˌil",
+    "We'll"
+   ],
+   [
+    0.353,
+    0.636,
+    "kˈɔl",
+    "call"
+   ],
+   [
+    0.737,
+    0.858,
+    "ju.",
+    "you."
+   ],
+   [
+    1.404,
+    1.767,
+    "nˈɛkst!",
+    "Next!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "l1": {
+  "who": "otto",
+  "text": "Fine. Broom, you're hired!",
+  "dur": 2.27,
+  "words": [
+   [
+    0.08,
+    0.423,
+    "fˈIn.",
+    "Fine."
+   ],
+   [
+    1.107,
+    1.449,
+    "bɹˈuːm,",
+    "Broom,"
+   ],
+   [
+    1.549,
+    1.791,
+    "jɔː",
+    "you're"
+   ],
+   [
+    1.851,
+    2.213,
+    "hˈIəd!",
+    "hired!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "l2": {
+  "who": "otto",
+  "text": "It quit.",
+  "dur": 0.69,
+  "words": [
+   [
+    0.116,
+    0.177,
+    "ˌɪt",
+    "It"
+   ],
+   [
+    0.358,
+    0.599,
+    "kwˈɪt.",
+    "quit."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ }
+}
