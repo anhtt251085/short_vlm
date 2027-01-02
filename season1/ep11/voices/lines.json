@@ -1,0 +1,467 @@
+{
+ "a1": {
+  "who": "otto",
+  "text": "Oh no! My money!",
+  "dur": 2.06,
+  "words": [
+   [
+    0.181,
+    0.261,
+    "ˈQ",
+    "Oh"
+   ],
+   [
+    0.462,
+    0.703,
+    "nˈQ!",
+    "no!"
+   ],
+   [
+    1.246,
+    1.407,
+    "mˈI",
+    "My"
+   ],
+   [
+    1.648,
+    1.949,
+    "mˈʌni!",
+    "money!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "a2": {
+  "who": "otto",
+  "text": "I sent it to you by mistake!",
+  "dur": 1.93,
+  "words": [
+   [
+    0.121,
+    0.141,
+    "ˌI",
+    "I"
+   ],
+   [
+    0.322,
+    0.523,
+    "sˈɛnt",
+    "sent"
+   ],
+   [
+    0.604,
+    0.664,
+    "ɪt",
+    "it"
+   ],
+   [
+    0.704,
+    0.784,
+    "tuː",
+    "to"
+   ],
+   [
+    0.845,
+    0.945,
+    "juː",
+    "you"
+   ],
+   [
+    1.066,
+    1.186,
+    "bˈI",
+    "by"
+   ],
+   [
+    1.287,
+    1.789,
+    "mɪstˈAk!",
+    "mistake!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "b1": {
+  "who": "pip",
+  "text": "I don't see any money.",
+  "dur": 1.19,
+  "words": [
+   [
+    0.051,
+    0.071,
+    "ˌI",
+    "I"
+   ],
+   [
+    0.153,
+    0.335,
+    "dˈOnt",
+    "don't"
+   ],
+   [
+    0.416,
+    0.558,
+    "sˈi",
+    "see"
+   ],
+   [
+    0.66,
+    0.761,
+    "ˈɛni",
+    "any"
+   ],
+   [
+    0.862,
+    1.146,
+    "mˈʌni.",
+    "money."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "c1": {
+  "who": "otto",
+  "text": "Look! I have a picture!",
+  "dur": 2.0,
+  "words": [
+   [
+    0.081,
+    0.323,
+    "lˈʊk!",
+    "Look!"
+   ],
+   [
+    1.03,
+    1.05,
+    "ˌI",
+    "I"
+   ],
+   [
+    1.131,
+    1.272,
+    "hˈav",
+    "have"
+   ],
+   [
+    1.353,
+    1.373,
+    "ɐ",
+    "a"
+   ],
+   [
+    1.474,
+    1.959,
+    "pˈɪkʧə!",
+    "picture!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "d1": {
+  "who": "pip",
+  "text": "That is a nice picture.",
+  "dur": 1.64,
+  "words": [
+   [
+    0.121,
+    0.324,
+    "ðˌæt",
+    "That"
+   ],
+   [
+    0.526,
+    0.587,
+    "ɪz",
+    "is"
+   ],
+   [
+    0.668,
+    0.688,
+    "ɐ",
+    "a"
+   ],
+   [
+    0.829,
+    1.072,
+    "nˈIs",
+    "nice"
+   ],
+   [
+    1.194,
+    1.598,
+    "pˈɪkʧəɹ.",
+    "picture."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "e1": {
+  "who": "otto",
+  "text": "Send it back! Quickly!",
+  "dur": 1.61,
+  "words": [
+   [
+    0.112,
+    0.314,
+    "sˈɛnd",
+    "Send"
+   ],
+   [
+    0.416,
+    0.456,
+    "ɪt",
+    "it"
+   ],
+   [
+    0.557,
+    0.739,
+    "bˈak!",
+    "back!"
+   ],
+   [
+    1.124,
+    1.569,
+    "kwˈɪkli!",
+    "Quickly!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "f1": {
+  "who": "pip",
+  "text": "Okay! I sent it back.",
+  "dur": 1.93,
+  "words": [
+   [
+    0.061,
+    0.384,
+    "ˌOkˈA!",
+    "Okay!"
+   ],
+   [
+    0.969,
+    0.99,
+    "ˌI",
+    "I"
+   ],
+   [
+    1.111,
+    1.292,
+    "sˈɛnt",
+    "sent"
+   ],
+   [
+    1.373,
+    1.414,
+    "ɪt",
+    "it"
+   ],
+   [
+    1.515,
+    1.777,
+    "bˈæk.",
+    "back."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "g1": {
+  "who": "otto",
+  "text": "Yes! My beautiful money!",
+  "dur": 2.56,
+  "words": [
+   [
+    0.02,
+    0.322,
+    "jˈɛs!",
+    "Yes!"
+   ],
+   [
+    1.286,
+    1.447,
+    "mˈI",
+    "My"
+   ],
+   [
+    1.648,
+    2.11,
+    "bjˈuːtɪfʊl",
+    "beautiful"
+   ],
+   [
+    2.191,
+    2.432,
+    "mˈʌni!",
+    "money!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "g2": {
+  "who": "otto",
+  "text": "This is a picture!",
+  "dur": 1.14,
+  "words": [
+   [
+    0.034,
+    0.195,
+    "ðˈɪs",
+    "This"
+   ],
+   [
+    0.456,
+    0.517,
+    "ɪz",
+    "is"
+   ],
+   [
+    0.617,
+    0.637,
+    "ɐ",
+    "a"
+   ],
+   [
+    0.758,
+    1.079,
+    "pˈɪkʧə!",
+    "picture!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "h1": {
+  "who": "pip",
+  "text": "So was yours.",
+  "dur": 1.05,
+  "words": [
+   [
+    0.103,
+    0.265,
+    "sˌO",
+    "So"
+   ],
+   [
+    0.346,
+    0.468,
+    "wʌz",
+    "was"
+   ],
+   [
+    0.529,
+    0.976,
+    "jˈɔɹz.",
+    "yours."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "i1": {
+  "who": "miso",
+  "text": "Real mistake? Ask your bank.",
+  "dur": 2.76,
+  "words": [
+   [
+    0.142,
+    0.403,
+    "ɹˈɪəl",
+    "Real"
+   ],
+   [
+    0.524,
+    1.008,
+    "mɪstˈAk?",
+    "mistake?"
+   ],
+   [
+    1.994,
+    2.115,
+    "ˈɑːsk",
+    "Ask"
+   ],
+   [
+    2.216,
+    2.337,
+    "jɔː",
+    "your"
+   ],
+   [
+    2.397,
+    2.599,
+    "bˈaŋk.",
+    "bank."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "j1": {
+  "who": "otto",
+  "text": "One bread, please.",
+  "dur": 1.25,
+  "words": [
+   [
+    0.121,
+    0.242,
+    "wˈʌn",
+    "One"
+   ],
+   [
+    0.363,
+    0.584,
+    "bɹˈɛd,",
+    "bread,"
+   ],
+   [
+    0.705,
+    1.067,
+    "plˈiːz.",
+    "please."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "j2": {
+  "who": "otto",
+  "text": "A picture of bread.",
+  "dur": 1.25,
+  "words": [
+   [
+    0.121,
+    0.141,
+    "ɐ",
+    "A"
+   ],
+   [
+    0.222,
+    0.584,
+    "pˈɪkʧə",
+    "picture"
+   ],
+   [
+    0.665,
+    0.705,
+    "ɒv",
+    "of"
+   ],
+   [
+    0.846,
+    1.208,
+    "bɹˈɛd.",
+    "bread."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ }
+}
