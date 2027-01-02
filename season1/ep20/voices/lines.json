@@ -1,0 +1,389 @@
+{
+ "a1": {
+  "who": "miso",
+  "text": "Five-minute nap.",
+  "dur": 1.22,
+  "words": [
+   [
+    0.183,
+    0.832,
+    "fˌIvmˈɪnɪt",
+    "Five-minute"
+   ],
+   [
+    0.953,
+    1.176,
+    "nˈap.",
+    "nap."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "b1": {
+  "who": "otto",
+  "text": "My moment.",
+  "dur": 0.73,
+  "words": [
+   [
+    0.072,
+    0.215,
+    "mˈI",
+    "My"
+   ],
+   [
+    0.378,
+    0.684,
+    "mˈQmᵊnt.",
+    "moment."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "c1": {
+  "who": "otto",
+  "text": "Delivery emergency!",
+  "dur": 1.24,
+  "words": [
+   [
+    0.02,
+    0.488,
+    "dɪlˈɪvəɹi",
+    "Delivery"
+   ],
+   [
+    0.61,
+    1.199,
+    "ɪmˈɜːʤᵊnsi!",
+    "emergency!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "d1": {
+  "who": "pip",
+  "text": "I checked. No parcel.",
+  "dur": 1.44,
+  "words": [
+   [
+    0.051,
+    0.071,
+    "ˌI",
+    "I"
+   ],
+   [
+    0.132,
+    0.395,
+    "ʧˈɛkt.",
+    "checked."
+   ],
+   [
+    0.922,
+    0.982,
+    "nˈO",
+    "No"
+   ],
+   [
+    1.063,
+    1.347,
+    "pˈɑɹsᵊl.",
+    "parcel."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "e1": {
+  "who": "otto",
+  "text": "Bank emergency!",
+  "dur": 1.18,
+  "words": [
+   [
+    0.02,
+    0.264,
+    "bˈaŋk",
+    "Bank"
+   ],
+   [
+    0.467,
+    1.138,
+    "ɪmˈɜːʤᵊnsi!",
+    "emergency!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "f1": {
+  "who": "pip",
+  "text": "I'll call my bank myself.",
+  "dur": 1.59,
+  "words": [
+   [
+    0.081,
+    0.243,
+    "ˌIl",
+    "I'll"
+   ],
+   [
+    0.283,
+    0.445,
+    "kˈɔl",
+    "call"
+   ],
+   [
+    0.526,
+    0.587,
+    "mˈI",
+    "my"
+   ],
+   [
+    0.688,
+    0.83,
+    "bˈæŋk",
+    "bank"
+   ],
+   [
+    0.951,
+    1.396,
+    "mIsˈɛlf.",
+    "myself."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "g1": {
+  "who": "otto",
+  "text": "Boss emergency!",
+  "dur": 1.14,
+  "words": [
+   [
+    0.02,
+    0.343,
+    "bˈɒs",
+    "Boss"
+   ],
+   [
+    0.463,
+    1.028,
+    "ɪmˈɜːʤᵊnsi!",
+    "emergency!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "g2": {
+  "who": "otto",
+  "text": "Tell nobody!",
+  "dur": 1.05,
+  "words": [
+   [
+    0.042,
+    0.283,
+    "tˈɛl",
+    "Tell"
+   ],
+   [
+    0.465,
+    0.969,
+    "nˈQbədi!",
+    "nobody!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "h1": {
+  "who": "pip",
+  "text": "Big hurry. Big secret.",
+  "dur": 1.64,
+  "words": [
+   [
+    0.02,
+    0.202,
+    "bˈɪɡ",
+    "Big"
+   ],
+   [
+    0.282,
+    0.544,
+    "hˈɜɹi.",
+    "hurry."
+   ],
+   [
+    0.987,
+    1.149,
+    "bˈɪɡ",
+    "Big"
+   ],
+   [
+    1.269,
+    1.592,
+    "sˈikɹət.",
+    "secret."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "h2": {
+  "who": "pip",
+  "text": "No proof.",
+  "dur": 0.75,
+  "words": [
+   [
+    0.115,
+    0.215,
+    "nˈO",
+    "No"
+   ],
+   [
+    0.336,
+    0.598,
+    "pɹˈuf.",
+    "proof."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "i1": {
+  "who": "miso",
+  "text": "Need help?",
+  "dur": 0.73,
+  "words": [
+   [
+    0.113,
+    0.337,
+    "nˈiːd",
+    "Need"
+   ],
+   [
+    0.439,
+    0.684,
+    "hˈɛlp?",
+    "help?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "j1": {
+  "who": "pip",
+  "text": "Already handled.",
+  "dur": 1.26,
+  "words": [
+   [
+    0.142,
+    0.588,
+    "ˌɔlɹˈɛdi",
+    "Already"
+   ],
+   [
+    0.71,
+    1.217,
+    "hˈændəld.",
+    "handled."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "k1": {
+  "who": "pip",
+  "text": "Toast? It's only toast.",
+  "dur": 1.83,
+  "words": [
+   [
+    0.04,
+    0.343,
+    "tˈOst?",
+    "Toast?"
+   ],
+   [
+    0.969,
+    1.09,
+    "ˌɪts",
+    "It's"
+   ],
+   [
+    1.212,
+    1.414,
+    "ˈOnli",
+    "only"
+   ],
+   [
+    1.494,
+    1.777,
+    "tˈOst.",
+    "toast."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "l1": {
+  "who": "otto",
+  "text": "Can I have a nap now?",
+  "dur": 1.85,
+  "words": [
+   [
+    0.03,
+    0.172,
+    "kˈan",
+    "Can"
+   ],
+   [
+    0.334,
+    0.354,
+    "ˌI",
+    "I"
+   ],
+   [
+    0.515,
+    0.637,
+    "hˈav",
+    "have"
+   ],
+   [
+    0.718,
+    0.738,
+    "ɐ",
+    "a"
+   ],
+   [
+    0.839,
+    1.021,
+    "nˈap",
+    "nap"
+   ],
+   [
+    1.748,
+    1.809,
+    "nˈW?",
+    "now?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "m1": {
+  "who": "miso",
+  "text": "Absolutely.",
+  "dur": 0.92,
+  "words": [
+   [
+    0.082,
+    0.858,
+    "ˈabsəluːtli.",
+    "Absolutely."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ }
+}
