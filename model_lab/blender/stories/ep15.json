@@ -10,7 +10,7 @@
     {"who": "pip", "how": "reading, not understanding", "pace": 1.9, "lines": [["f1", "Hugs... ten coins each?"]]},
     {"who": "pip", "how": "heartbroken, speaking slowly and very softly, in a small voice", "pace": 1.5, "lines": [["g1", "So it wasn't real."]]},
     {"who": "miso", "how": "gentle and warm, very calm", "pace": 1.5, "lines": [["h1", "Your part was real."], ["h2", "Love doesn't send invoices."]]},
-    {"who": "pip", "how": "tired but warm, asking softly and slowly, with a small smile", "pace": 1.9, "lines": [["i1", "Can we just sit here?"]]},
+    {"who": "pip", "how": "tired but warm, asking softly and slowly, with a small smile", "pace": 1.9, "lines": [["i1", "Can we just... sit here?"]]},
     {"who": "miso", "how": "warm, pretending to be bored", "pace": 1.5, "lines": [["j1", "Free of charge."]]},
     {"who": "otto", "how": "alone, sighing, making the best of it", "pace": 1.7, "lines": [["k1", "At least the fan loves me."]]}
   ]
