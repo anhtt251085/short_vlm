@@ -120,26 +120,26 @@ DOOR_ = (1.80, 3.10)                                                       # the
 
 
 def wall(x0, x1, y0, y1, z0, z1, colour, finish="matt"):
-    return box(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, y1 - y0, z1 - z0), colour, finish, r=.01)
+    return box(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, y1 - y0, z1 - z0), colour, finish, r=0)                # no rounded edges, so no seams
 
 
 def flat():
     """Real small furniture in a house as big as a shoebox. Returns the house and the parts that change."""
     cream, pink, trim, teal, brass = "#F6EBDD", "#FF8FA6", "#FFFFFF", "#1F9E8F", "#C99A3B"
-    shell, room, tidy = [], [], []
+    shell, room = [], []
     # walls: cream inside, pink outside, with the two openings
     l, rr, b, t = WIN
     for y0, y1, colour, f in ((2.30, 2.34, cream, "plaster"), (2.34, 2.40, pink, "matt")):
-        shell += [wall(-2.6, l, y0, y1, 0, 3.9, colour, f), wall(rr, 2.6, y0, y1, 0, 3.9, colour, f), wall(l, rr, y0, y1, t, 3.9, colour, f), wall(l, rr, y0, y1, 0, b, colour, f)]
+        shell += [wall(-2.6, l, y0, y1, 0, t, colour, f), wall(rr, 2.6, y0, y1, 0, t, colour, f), wall(-2.6, 2.6, y0, y1, t, 3.9, colour, f), wall(l, rr, y0, y1, 0, b, colour, f)]
     w, h = DOOR_
     for y0, y1, colour, f in ((-2.34, -2.30, cream, "plaster"), (-2.40, -2.34, pink, "matt")):
-        shell += [wall(-2.6, -w, y0, y1, 0, 3.9, colour, f), wall(w, 2.6, y0, y1, 0, 3.9, colour, f), wall(-w, w, y0, y1, h, 3.9, colour, f)]
+        shell += [wall(-2.6, -w, y0, y1, 0, h, colour, f), wall(w, 2.6, y0, y1, 0, h, colour, f), wall(-2.6, 2.6, y0, y1, h, 3.9, colour, f)]
     for s in (-1, 1):
         shell += [box((s * 2.58, 0, 1.95), (.04, 4.68, 3.9), cream, "plaster", r=.005), box((s * 2.63, 0, 1.95), (.06, 4.80, 3.9), pink, r=.01)]
     shell += [box((0, 0, 3.93), (5.2, 4.7, .05), "#FFFFFF", r=.005), box((0, 0, -.10), (5.30, 4.80, .10), "#8A5A2B", r=.01), box((0, -.10, -.22), (6.0, 5.5, .16), "#62B84F", "fabric", r=.06)]
     # frames round both openings
     for x0, x1, z0, z1, y in ((l, rr, b, t, 2.28), (-w, w, .04, h, -2.42)):
-        shell += [box((x, y, (z0 + z1) / 2), (.11, .16, z1 - z0 + .2), trim, r=.02) for x in (x0, x1)] + [box(((x0 + x1) / 2, y, z), (x1 - x0 + .11, .16, .11), trim, r=.02) for z in ((z0, z1) if y > 0 else (z1,))]
+        shell += [box((x, y, (z0 + z1) / 2), (.11, .16, z1 - z0 + .2), trim, r=.02) for x in (x0, x1)] + [box(((x0 + x1) / 2, y, z), (x1 - x0 + .13, .18, .12), trim, r=.02) for z in ((z0, z1) if y > 0 else (z1,))]
     # in front: shutters, flowers, a roof, a chimney, and the sticker that nobody took off
     for s in (-1, 1):
         shell += [box((s * 2.22, -2.46, 1.72), (.56, .07, 2.55), teal, r=.02), *[box((s * 2.22, -2.51, .66 + i * .235), (.44, .05, .12), "#27B8A6", r=.02, rot=(28, 0, 0)) for i in range(10)]]
@@ -184,13 +184,12 @@ def flat():
     room += [cyl((-.45, .55, 3.60), .010, .70, brass, "brass"), cyl((-.45, .55, 3.89), .14, .04, brass, "brass"), tube([(-.45 + .34 * math.cos(q), .55 + .34 * math.sin(q), 3.26) for q in np.linspace(0, 2 * math.pi, 30, endpoint=False)], .018, brass, "brass", closed=True),
              *[ball((-.45 + .34 * math.cos(q), .55 + .34 * math.sin(q), 3.15), .10, "#FFF3D6", "lamp") for q in np.arange(5) * 2 * math.pi / 5], *[tube([(-.45, .55, 3.27), (-.45 + .34 * math.cos(q), .55 + .34 * math.sin(q), 3.26)], .012, brass, "brass") for q in np.arange(5) * 2 * math.pi / 5]]
     # what makes an arm a sofa
-    tidy += [cyl((x, y, .07), .035, .14, brass, "brass") for x in (1.15, 2.35) for y in (1.25, 1.72)]
     cushions = []
     for x, a_, colour in ((2.10, 10, "#FFC21F"), (1.62, -14, "#FF7A5C")):
         o = holder("cushion", [box((0, 0, 0), (.50, .17, .46), colour, "velvet", r=.075)])
-        o.location, o.rotation_euler = (x, 1.76, .88), (math.radians(-14), math.radians(a_), 0)
+        o.location, o.rotation_euler = (x, 1.74, .76), (math.radians(-14), math.radians(a_), 0)
         cushions.append(o)
-    inside = holder("inside", room + tidy + cushions)
+    inside = holder("inside", room + cushions)
     e = holder("flat", shell + [inside])
     hole = [tube([(2.68, 1.45 + .50 * math.cos(q) * (1 + .09 * math.sin(7 * q)), .46 + .48 * math.sin(q) * (1 + .09 * math.cos(5 * q))) for q in np.linspace(0, 2 * math.pi, 40, endpoint=False)], .05, "#C98F58", closed=True)]
     for o in hole:
@@ -318,7 +317,7 @@ def act(t, c, show):
         ins = [own(H @ Vector(p)) for p in room]
         x.reach("arm1", spline([(.12, -.05, .44), (.34, -.10, at.z - .08), own(H @ Vector((4.4, 2.2, .1))), own(H @ Vector((3.9, 1.5, .42))), own(H @ Vector((2.8, 1.47, .44))), *ins]), under=((0, 0, -1), (0, 0, -1)))
         for i, o in enumerate(th["cushions"]):
-            o.location.z = .88 + .05 * up * abs(math.sin(t * 9.5)) - .1 * up
+            o.location.z = .76 + .05 * up * abs(math.sin(t * 9.5)) - .1 * up
         z = at.z - .030 - .045
         free = np.asarray(rig.resample(show.a["otto"].get("side", t), 23))                                      # and when it stands on the floor, this arm is free
         x.reach("arm6", free * low_ + (1 - low_) * np.asarray(rig.resample(spline([(-.12, -.05, .44), (-.38, -.14, max(.12, z - .10)), own((at.x - .44, at.y + .12, z - .02)), own((at.x - .22, at.y - .02, z)), own((at.x + .02, at.y - .04, z)), own((at.x + .20, at.y, z + .005))]), 23)), under=((0, 0, -1), (-.5 * low_, -.5 * low_, 1 - low_)))
