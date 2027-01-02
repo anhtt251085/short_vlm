@@ -21,7 +21,7 @@ from kit import circle, gradient, lin
 from mathutils import Matrix, Vector
 from stage import ball, box, cyl, holder, lathe, light, plate, pop, tube
 
-PAUSES = {"a1": .70, "b1": .25, "c1": 1.55, "d1": .55, "e1": .55, "e2": .60, "f1": .70, "g1": .75, "h1": .40, "h2": .20, "i1": .45, "j1": 2.55, "j2": 2.60, "k1": .35}
+PAUSES = {"a1": .55, "b1": .25, "c1": 1.20, "d1": .45, "e1": .40, "e2": .50, "f1": .60, "g1": .60, "h1": .35, "h2": .15, "i1": .40, "j1": 2.25, "j2": 2.35, "k1": .28}
 MOVES = ("otto_phone", "pip_phone")                                        # Pip only needs his phone once
 GATE, HALL, MAZE = 300.0, 330.0, 400.0
 CUT = {}
@@ -36,9 +36,9 @@ GONE = (0, -40.0, 0)                                                       # whe
 def script(S, E):
     c = CUT
     W = lambda k, f: S(k) + (E(k) - S(k)) * f  # noqa: E731
-    c |= dict(FREE=S("b1", -.20), SLURP=E("b1", .02), SLAM=E("b1", .52), IN=E("b1", .80), LEAVE=S("c1", -.10), UP=E("c1", .12), HORN=S("d1", -.18), D1=S("e1", -.42), D2=S("e2", -.46), D3=S("f1", -.52), LIVE=S("g1", -.55), CAT=S("h1", -.24), CLUE=S("h2", -.10),
-              CALL=S("i1", -.30), VALVE=E("i1", .08), FALL=E("i1", 1.12), NOTWALLS=S("j1", -.16), WAVE=E("j1", .08), BOX=S("j2", -.34), DRY=S("k1", -.22), LAST=E("k1", .08), END=E("k1", 2.25))
-    c |= dict(OPEN1=c["D1"] + .10, OPEN2=c["D2"] + .12, OPEN3=c["D3"] + .10, SHUT=c["VALVE"] + .36)
+    c |= dict(FREE=S("b1", -.20), SLURP=E("b1", .02), SLAM=E("b1", .52), IN=E("b1", .74), LEAVE=S("c1", -.10), UP=E("c1", .12), HORN=S("d1", -.18), D1=S("e1", -.42), D2=S("e2", -.46), D3=S("f1", -.52), LIVE=S("g1", -.55), CAT=S("h1", -.24), CLUE=S("h2", -.10),
+              CALL=S("i1", -.30), VALVE=E("i1", .08), FALL=E("i1", 1.02), NOTWALLS=S("j1", -.16), WAVE=E("j1", .08), BOX=S("j2", -.34), DRY=S("k1", -.22), LAST=E("k1", .06), END=E("k1", 2.10))
+    c |= dict(OPEN1=c["D1"] + .10, OPEN2=c["D2"] + .12, OPEN3=c["D3"] + .10, SHUT=c["VALVE"] + .32)
     G = type("G", (), c)
     at = lambda s, x, y, h=0: (s + x, y, h)  # noqa: E731
     return dict(
@@ -56,7 +56,7 @@ def script(S, E):
             (G.CLUE, ("hall", (LIVING - .45, -3.35, .66), (LIVING - .35, -3.10, .70), (LIVING + .16, 0, 1.28), (LIVING + .18, 0, 1.29), 42, 4.0)),
             (G.CALL, ("hall", (LIVING - .10, -2.45, 1.22), (LIVING - .08, -2.20, 1.20), (LIVING - .01, 0, .78), (LIVING - .01, 0, .79), 46, 2.8)),
             (G.VALVE, ("maze", (-.90, -9.0, 2.45), (-.60, -8.6, 2.35), (2.20, -4.95, 1.42), (2.28, -4.90, 1.48), 42, 6.0)),     # the bank shuts the pipe
-            (G.FALL, ("maze", (-.75, -6.55, 1.35), (-.65, -6.25, 1.62), (-.10, -2.2, .84), (-.08, -2.0, .76), 36, 8.0)),      # away from Pip
+            (G.FALL, ("maze", (-.95, -6.50, 2.75), (-.75, -6.10, 3.05), (-.12, -2.3, .62), (-.10, -2.0, .52), 36, 8.0)),      # away from Pip
             (G.NOTWALLS, ("maze", (.20, .20, 1.30), (.12, .50, 1.28), (.02, 3.0, .88), (.02, 3.0, .89), 46, 3.0)),
             (G.WAVE, ("maze", (.30, -7.6, 10.2), (.18, -5.2, 9.0), (.05, .2, .2), (.02, 1.5, .4), 42, 9.0)),
             (G.BOX, ("maze", (.25, .55, 5.00), (.15, .85, 4.70), (0, 2.90, .55), (0, 2.90, .60), 46, 5.0)),
@@ -66,13 +66,13 @@ def script(S, E):
         pip=[
             (0, dict(at=(.46, -.45, -8), phone=0, L="down", R="down", mood="happy", to=(-20, -16, 6), nod=-3, tilt=-5)), (.45, dict(tilt=5, mood="joy", to=(-10, -14, 12))), (S("a1", .3), dict(to=(-24, -18, 2), tilt=-5, L="chest")), (W("a1", .6), dict(mood="joy", to="us", hop=True, tilt=5)),
             (G.FREE, dict(mood="joy", to="us", L="up", R="up", nod=-4, tilt=-5, hop=True, at=(.20, -.55, 0))), (S("b1", .45), dict(tilt=6, nod=2)), (G.SLURP, dict(mood="shock", L="up", R="up", nod=-6, tilt=0, to="us", speed=1.8)),
-            (G.IN, dict(at=at(PAINTED, .40, -.10, 150), mood="calm", to=(0, 0, 0), L="down", R="up", nod=0, tilt=0)), (G.LEAVE - .25, dict(at=at(PAINTED, .42, -.16, 6), mood="unsure", to="us", R="down", L="chest", speed=1.3)), (S("c1", .25), dict(tilt=-6, L="talk")), (S("c1", .8), dict(tilt=5, mood="worried", nod=3)),
+            (G.IN, dict(at=at(PAINTED, .44, -.10, -128), mood="calm", to=(0, 0, 0), L="down", R="up", nod=0, tilt=0)), (G.LEAVE - .25, dict(at=at(PAINTED, .42, -.16, 6), mood="unsure", to="us", R="down", L="chest", speed=1.3)), (S("c1", .25), dict(tilt=-6, L="talk")), (S("c1", .8), dict(tilt=5, mood="worried", nod=3)),
             (G.UP, dict(at=(-.60, -2.95, 0), mood="worried", to="us", nod=-34, tilt=0, L="out", R="out")), (G.HORN + .15, dict(to=(24, 16, 10), nod=-26)), (S("d1", .9), dict(to=(-24, -16, 10), nod=-22)),
             (G.D1, dict(at=at(FIRST, .52, -.20, -6), mood="happy", to=(-24, -18, 0), nod=0, tilt=-4, L="down", R="out")), (G.OPEN1 + .25, dict(mood="calm", tilt=0, nod=3)), (S("e1", -.05), dict(mood="doubt", to="us", tilt=4, nod=5)),
             (G.D2, dict(at=at(SMALL, .50, -.12, -10), mood="unsure", to=(-20, -14, -14), nod=14, tilt=-6, L="down", R="low")), (G.OPEN2 + .25, dict(mood="calm", nod=20)), (S("e2", .05), dict(mood="doubt", to="us", nod=4, tilt=5)), (E("e2"), dict(nod=8)),
             (G.D3, dict(at=at(LOUD, .62, -.10, -14), mood="doubt", to=(-22, -16, 2), nod=0, tilt=-3, L="down", R="out")), (G.OPEN3 + .16, dict(mood="shock", nod=-14, tilt=9, L="up", R="up", lean=-9, speed=1.9)), (S("f1", .6), dict(mood="scared", to=(-10, -14, 0), tilt=6, L="ear", R="ear")), (E("f1", -.2), dict(mood="sad", to="us", nod=3)),
             (G.LIVE, dict(at=at(LIVING, .02, -.22, 6), lean=0, mood="sad", to="us", L="hug", R="hug", nod=8, tilt=-7)), (S("g1", .1), dict(nod=3, tilt=5)), (E("g1", -.1), dict(nod=12, tilt=-4)),
-            (G.CLUE, dict(to=(24, 18, 14), mood="unsure", nod=-16, tilt=6, L="down", R="down")), (E("h2", -.3), dict(mood="happy", nod=-12, tilt=-4)),
+            (G.CAT, dict(at=GONE)), (G.CLUE, dict(at=at(LIVING, .02, -.22, 6), to=(24, 18, 14), mood="unsure", nod=-16, tilt=6, L="down", R="down")), (E("h2", -.3), dict(mood="happy", nod=-12, tilt=-4)),
             (G.CALL, dict(at=at(LIVING, .02, -.22, 0), phone=1, R="ear", L="chest", mood="brave", to="us", nod=4, tilt=6)), (S("i1", .5), dict(tilt=-5, nod=0, L="up")), (S("i1", 1.0), dict(nod=-6, L="talk", tilt=4, hop=True)), (E("i1", -.1), dict(mood="brave", nod=4)),
             (G.VALVE, dict(at=GONE)),
             (G.FALL, dict(at=(-.55, -3.05, 0), phone=1, R="ear", L="hip", mood="brave", to="us", nod=0, tilt=-4)), (G.FALL + .45, dict(mood="calm", to=(24, 18, 4), tilt=5)), (G.FALL + .85, dict(at=(-.55, -3.05, 24), mood="shock", to=(34, 18, 4), L="up", nod=-4, hop=True, speed=1.2)),
@@ -85,8 +85,8 @@ def script(S, E):
             (G.UP, dict(at=(0, 3.0, 0), back=0, front="mic", side="floor", mood="sweet", to="us", nod=-22, tilt=0)), (S("d1", .6), dict(tilt=7)), (S("d1", 1.2), dict(tilt=-6)),
             (G.NOTWALLS, dict(front="up", side="up", back=0, mood="panic", to="us", nod=-3, tilt=-6, shake=.9)), (S("j1", .45), dict(mood="shock", tilt=7, nod=3, hop=True)), (S("j1", .95), dict(mood="panic", tilt=-5, nod=-5)),
             (G.WAVE, dict(nod=-16, front="up", side="up", mood="panic")), (G.WAVE + 1.1, dict(front="hug", side="hug", small=.8, nod=6, mood="shock", hop=True)),
-            (G.BOX, dict(small=.25, front="chin", side="floor", mood="think", to=(-20, -18, 8), nod=-10, tilt=5)), (S("j2", .55), dict(mood="sad", to=(20, 18, 12), nod=-30, tilt=-6, lean=-8)), (S("j2", 1.1), dict(mood="plead", to=(0, 0, 14), nod=-34, tilt=5, front="up")), (E("j2"), dict(tilt=-4)),
-            (G.LAST, dict(at=(-.16, 2.95, 0), small=.1, front="give", side="floor", mood="plead", to=(10, 8, 12), nod=-30, tilt=4)), (G.LAST + .55, dict(mood="sulk", to=(20, 16, 2), nod=-22, tilt=-6)), (G.LAST + 1.25, dict(mood="sad", to="us", nod=-38, tilt=6)), (G.LAST + 1.75, dict(tilt=-4)),
+            (G.BOX, dict(at=(-.20, 2.98, 0), small=.25, front="chin", side="floor", mood="think", to=(-20, -18, 8), nod=-10, tilt=5)), (S("j2", .55), dict(mood="sad", to=(20, 18, 12), nod=-30, tilt=-6, lean=-8)), (S("j2", 1.1), dict(mood="plead", to=(0, 0, 14), nod=-34, tilt=5, front="up")), (E("j2"), dict(tilt=-4)),
+            (G.LAST, dict(at=(-.20, 2.95, 0), small=.1, front="give", side="floor", mood="plead", to=(10, 8, 12), nod=-30, tilt=4)), (G.LAST + .55, dict(mood="sulk", to=(20, 16, 2), nod=-22, tilt=-6)), (G.LAST + 1.25, dict(mood="sad", to="us", nod=-38, tilt=6)), (G.LAST + 1.75, dict(tilt=-4)),
         ],
         miso=[
             (0, dict(mood="bored", to=(0, 0, 0), at=(FIRST + .10, 1.95, 1.98, 0))), (G.UP, dict(at=(.60, -2.40, H, -66), mood="bored", to="us", nod=-24)), (G.D1, dict(at=(FIRST + .62, .55, TALL, -62), nod=0)), (G.D3, dict(at=(LOUD - .50, .55, TALL, 62), mood="bored")),
@@ -101,7 +101,7 @@ def script(S, E):
         tips=[(S("h1", .15), E("h2", .30), "Clue: easy to join, hard to leave"), (E("k1", .45), G.END, "Look for the exit before you join")],
         cues=[(.05, "tada", .6), (.48, "chomp", .5), (W("a1", .58), "coin", .7), (G.FREE, "cut"), (G.SLURP, "rush"), (G.SLAM, "open", .9), (G.SLAM + .05, "lock", .7), (G.IN + .12, "knock", .9), (G.UP, "rush", .7), (G.HORN - .05, "pop", .6), (G.D1, "cut"), (G.OPEN1, "creak", .5), (G.OPEN1 + .22, "splat", .6),
               (G.D2, "cut"), (G.OPEN2, "squeak", .5), (G.D3, "cut"), (G.OPEN3 + .10, "boing"), (G.LIVE, "cut"), (G.CAT, "cut"), (G.CLUE, "cut"), (G.CALL, "cut"), (G.CALL + .10, "ting", .5), (G.VALVE, "cut"), (G.SHUT, "lock", 1.1), (G.SHUT + .02, "splat", .8), (G.SHUT + .45, "coin", .5), (G.FALL, "creak"),
-              (G.FALL + .72, "open", .8), (G.FALL + 1.00, "open", .9), (G.NOTWALLS, "cut"), (G.WAVE, "open", .9), (G.WAVE + .28, "open", .9), (G.WAVE + .56, "open"), (G.WAVE + .84, "open"), (G.WAVE + 1.25, "knock", 1.2), (G.WAVE + 1.50, "knock", 1.2), (G.WAVE + 1.78, "open", 1.1),
+              (G.FALL + LANDS[0] - .30, "open", .9), (G.NOTWALLS, "cut"), (G.WAVE + LANDS[0] - START_S, "open", .9), (G.WAVE + LANDS[1] - START_S, "open", .9), (G.WAVE + LANDS[2] - START_S, "open"), (G.WAVE + HITS[0] + .46 - START_S, "knock", 1.3), (G.WAVE + HITS[1] + .46 - START_S, "knock", 1.3), (G.WAVE + HITS[2] + .46 - START_S, "open", 1.2),
               (G.BOX, "cut"), (G.DRY, "cut"), (G.LAST, "cut", .7), (G.LAST + .62, "squeak", .5), (E("k1", .35), "sad", .7)],
         moods=[(0, 2), (G.IN, 0), (G.HORN, 1), (G.D1, 0), (G.LIVE, 0), (G.CALL, 2), (G.FALL, 2), (G.BOX, 0)],
         silent=[(G.SLAM + .1, G.LEAVE), (G.D2, S("e2")), (G.LIVE, S("g1")), (G.VALVE, G.FALL), (G.DRY, S("k1"))],
@@ -327,7 +327,7 @@ locations.LIGHT["day"]["sky"] |= {"gate": ("#B9A4E8", .26), "hall": ("#C4BCE8", 
 
 # ------------------------------------------------------------------ the walls of the maze and how they fall
 
-def topple(n=5, pull=9.0, dt=.004, seconds=4.0):
+def topple(n=5, pull=11.0, dt=.004, seconds=4.0):
     """n walls one behind the other: the first is pushed, and each knocks over the next. Returns the time step and their angles, 0 is upright."""
     a, w, low, rows = np.zeros(n), np.zeros(n), math.radians(84), []
     a[0], w[0] = .03, .30
@@ -349,6 +349,8 @@ def topple(n=5, pull=9.0, dt=.004, seconds=4.0):
 
 TICK, ROWS = topple()
 LANDS = [float(np.argmax(ROWS[:, i] > math.radians(83)) * TICK) for i in range(ROWS.shape[1])]                 # when each row hits the floor
+START_S = LANDS[0] * .90                                                   # the view from above begins just before the first row lands
+HITS = [LANDS[3] - .62, LANDS[3] - .44, LANDS[3] - .26]                     # when the last three walls are thrown round Otto
 
 
 def angle(row, s):
@@ -473,7 +475,7 @@ def things():
         d1, l1 = doorway(.74, 1.20, bricks(.74, 1.20)); d1.location = (X + FIRST - .18, .55, 0)
         d2, l2 = doorway(.74, 1.20, bricks(.74, 1.20)); d2.location, d2.scale = (X + SMALL - .08, .55, 0), (.42,) * 3
         plank = [box((0, .0, .60), (.74, .02, 1.20), "#FFE08A", "matt", r=0)]
-        pic = holder("portrait", face_plate(.24)); pic.location = (0, -.01, .66)
+        pic = holder("portrait", face_plate(.24)); pic.location = (0, .020, .66)
         d3, l3 = doorway(.74, 1.20, holder("inside", [*plank, pic])); d3.location = (X + LOUD - .18, .55, 0)
         th |= dict(leaf1=l1, leaf2=l2, leaf3=l3, horn=horn(.17), rings=waves(), spring=bits.Cable(.014, "#C8CED8", 60))
         # the door he came through, from the inside
@@ -513,7 +515,7 @@ def things():
         th["entrance"] = [sign, arrow, rug, box((X - .6, FRONT - .045, .50), (.78, .04, 1.0), GOLD, "metal", r=.01)]
         th["seat"] = sheet(1.2); th["seat"].location = (X + SEAT[0], SEAT[1], 0)
         th["box"] = [sheet(SIDE * 2) for _ in range(4)]                       # back, left, right, front
-        th["paint"] = knob_door(); th["paint"].parent, th["paint"].location = th["box"][0], (0, -.034, 0)
+        th["paint"] = knob_door(); th["paint"].parent, th["paint"].location = th["box"][0], (.32, -.034, 0)
         th["bank"] = bank(); th["bank"].location = (X + 2.40, -5.45, 0)
         th["pipe"] = pipe(); th["pipe"].location = (X, 0, 0)
         c = stage.coin(); c.scale = (2.3,) * 3
@@ -569,7 +571,7 @@ def lie(show, t, face=1.0):
     breath = .012 * math.sin(t * 1.9)
     x.turn("body", 58, 0, 0, scale=(1, 1, 1 + breath), shift=(0, .06, -.045))
     x.turn("chest", 12, 0, s * 8)
-    x.turn("head", -60 + nod, tilt + s * 4 * face, yaw + s * 62 * face)
+    x.turn("head", -40 + nod, tilt + s * 60 * face, yaw + s * 40 * face)
     x.tip = {}
     sway = math.sin(t * 1.7)
     for leg, q in (("leg.L", 1), ("leg.R", -1)):
@@ -654,9 +656,10 @@ def hall_(t, show, G, th, S, E):
     root = Vector((X + LOUD - .18, .50, .50))
     at = root + Vector((.05 * k, -.34 * k - .03, -.06 * k + .015 * math.sin(t * 31) * loud))
     turn = (-4, 6 * math.sin(t * 9) * loud, 24 * k)
-    put(th["horn"], at, turn, 1 + .05 * loud * math.sin(t * 38))
+    put(th["horn"], at if k > 0 else (0, 0, -9), turn, 1 + .05 * loud * math.sin(t * 38))
     n = np.linspace(0, 1, 30)
     q = np.array(at + Matrix.Rotation(math.radians(turn[2]), 3, "Z") @ Vector((0, .06, 0))) - np.array(root)
+    th["spring"].o.hide_render = k <= 0
     th["spring"].lay([tuple(np.array(root) + q * s + np.array((.055 * math.cos(s * 31), 0, .055 * math.sin(s * 31)))) for s in n])
     sound(th["rings"], at, turn, t, loud if t > G.D3 else 0, .17, .30, .35)
     if G.D3 <= t < G.LIVE:                                                 # so loud that it blows him backwards
@@ -674,11 +677,11 @@ def maze_(t, show, G, th, S, E):
     if t < G.FALL:
         s = -1.0
     elif t < G.NOTWALLS:
-        s = t - G.FALL - .18
+        s = t - G.FALL + .30
     elif t < G.WAVE:
         s = -1.0                                                           # he sees it before it gets to him
     elif t < G.BOX:
-        s = t - G.WAVE + LANDS[0] * .55
+        s = t - G.WAVE + START_S
     else:
         s = 9.0
     for o, (x, y, turn, w, kind, row, late, way) in zip(th["walls"], WALLS):
@@ -696,14 +699,14 @@ def maze_(t, show, G, th, S, E):
     # ---- four walls for Otto
     back, left, right, front = th["box"]
     put(back, at(0, BACK, 0))
-    hit = [LANDS[3] - .30, LANDS[3] - .05, LANDS[3] + .23]
+    hit = HITS
     for o, (p, h0), (q, h1), a in zip((left, right, front), (((-1.51, 2.4), 0), ((1.51, 2.4), 0), ((0, 2.36), 0)), (((-SIDE, 3.0), 90), ((SIDE, 3.0), -90), ((0, 2.38), 0)), hit):
-        k = min(1, max(0, (s - a) / .42))
+        k = min(1, max(0, (s - a) / .46))
         u = k * k * (3 - 2 * k)
-        land = s - a - .42
+        land = s - a - .46
         wob = 7 * math.exp(-6 * land) * math.sin(land * 24) if land > 0 else 0
-        place = at(p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u, (.006 if o is not front else 0) + 1.15 * 4 * k * (1 - k) * (.9 if o is not front else 1.1))
-        put(o, place, (-28 * math.sin(math.pi * k) + wob, 0, h0 + (h1 - h0 + (360 if o is front else 0)) * u))
+        place = at(p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u, (.006 if o is not front else 0) + .75 * 4 * k * (1 - k))
+        put(o, place, (-16 * math.sin(math.pi * k) + wob, 0, h0 + (h1 - h0) * u))
     if G.NOTWALLS <= t < G.WAVE:
         away(front, *[o for o, w in zip(th["walls"], WALLS) if w[1] >= 1.0 and w[1] < 2.0 and abs(w[0]) < 2])
     front.scale.z = .62                                                    # torn in half, so we can look in
@@ -712,7 +715,7 @@ def maze_(t, show, G, th, S, E):
 
     # ---- the ground shakes, and dust
     if G.FALL <= t < G.BOX:
-        for j, a in enumerate([*LANDS[:5], hit[0] + .42, hit[1] + .42, hit[2] + .42]):
+        for j, a in enumerate([*LANDS[:5], hit[0] + .46, hit[1] + .46, hit[2] + .46]):
             q = s - a
             if 0 <= q < .35:
                 show.cam.location.z += .05 * math.exp(-11 * q) * math.cos(q * 42)
@@ -774,6 +777,6 @@ def maze_(t, show, G, th, S, E):
     # ---- a painted knob
     if t >= G.LAST:
         k = smooth(t, G.LAST + .25, G.LAST + .55)
-        knob = at(.21, BACK - .07, .48)
+        knob = at(.53, BACK - .07, .48)
         slip = .05 * math.sin((t - G.LAST) * 16) * (G.LAST + .55 < t < G.LAST + 1.3)
         grab(oz, "arm1", knob + Vector((slip, -.02, .03)), k, .10, .10)
