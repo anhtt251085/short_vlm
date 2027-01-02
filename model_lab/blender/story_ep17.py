@@ -60,7 +60,7 @@ def script(S, E):
         (G.SLIDE, dict(yaw=58, pitch=18, L=reach, R=reach, look=(.6, 0), size=.92, tilt=0, run=1)), (G.FINS, dict(yaw=-50, look=(-.6, 0))),
         (G.DESK, dict(at=(-2.3, .62, 0), yaw=46, pitch=14, L=reach, R=reach, look=(.6, .1), run=1, size=1.0, grin=1.0)),
         (G.STOP, dict(at=(-1.40, .50, .05), yaw=30, pitch=5, L="grab", R="grab", look=(.6, .2), run=0, grin=1.15)),
-        (S("h1", -.40), dict(look=(.1, .3))), (S("h1", .05), dict(pitch=0, at=(-1.42, .50, 0), yaw=18, L="shy", R="shy", grin=.45, look=(.5, .3), lids=.1)), (S("h1", .75), dict(L="hello", look=(0, .1), tilt=7)), (G.TURN, dict(R="there", L="shy", look=(-.9, .1), yaw=-14, tilt=-5, grin=.8)),
+        (S("h1", -.40), dict(look=(.1, .3))), (S("h1", .05), dict(pitch=0, at=(-1.36, .50, 0), yaw=18, L="shy", R="shy", grin=.45, look=(.5, .3), lids=.1)), (S("h1", .75), dict(L="hello", look=(0, .1), tilt=7)), (G.TURN, dict(R="there", L="shy", look=(-.9, .1), yaw=-14, tilt=-5, grin=.8)),
         (G.LAMP, dict(at=(-.9, .80, 0), size=.80, yaw=-50, pitch=10, L=reach, R=reach, look=(-.7, .3), grin=1.2, tilt=0, run=0, lids=0)),
         (G.TIP, dict(at=(0, 0, -9))),
         (G.HUG, dict(at=(-.03, .12, .36), size=.80, yaw=-16, pitch=0, tilt=-15, look=(-.5, 0), lids=1, grin=1.0, legs=0)), (S("l1", .55), dict(tilt=-19)), (E("l1", -.1), dict(tilt=-13)), (G.SHUT + .5, dict(tilt=-18)), (G.SHUT + 1.2, dict(tilt=-14, lids=.5, look=(.3, 0))), (G.SHUT + 1.55, dict(lids=1)),
@@ -141,8 +141,8 @@ def evening():
             elif s.material and s.material.name in dusk:
                 n = dusk[s.material.name]
                 s.material = paint(n, "matt") if n else paint("#FFC65A", "glow")
-    ball((X - .72, wall - .060, 2.12), (.075, .006, .075), "#FFF4D0", "glow")
-    for x, z in ((-1.42, 2.20), (-1.28, 1.98), (-.95, 2.24), (-.50, 2.18), (-.42, 1.98)):
+    ball((X - 1.36, wall - .060, 2.13), (.075, .006, .075), "#FFF4D0", "glow")
+    for x, z in ((-1.56, 1.96), (-1.18, 1.98), (-1.10, 2.26), (-.86, 2.06), (-.50, 2.22)):
         ball((X + x, wall - .060, z), (.012, .004, .012), "#FFFFFF", "glow")
     for s in (-1, 1):                                                      # side walls, so the camera may turn
         box((X + s * 3.5, .4, 1.75), (.1, 4.2, 3.7), "#F3DDB4", "plaster", r=0); box((X + s * 3.44, .4, .46), (.03, 4.2, .92), "#3E7F6B", "matt", r=.006); box((X + s * 3.42, .4, .94), (.07, 4.2, .05), "#2F6555", "matt", r=.01)
@@ -442,6 +442,9 @@ def act(t, c, show):
     x, pip, miso = show.x["otto"], show.x["pip"], show.x["miso"]
     S, E = show.S, show.E
     cuts, off = show.cuts, show.off["evening cafe"]
+    for who, col in zip(show.s.cast["evening cafe"], show.show["evening cafe"][2:]):
+        x0 = show.a[who].get("at", t)[0]
+        col.hide_render = x0 > 4 and not (who == "pip" and G.SLIDE <= t < G.DESK)      # who waits outside need not be drawn
     sig = th["signal"]
     if "apron" in th:
         for o in th.pop("apron"):
@@ -606,7 +609,7 @@ def act(t, c, show):
     # ---------------------------------------- ask first
     if t < G.CAKE:
         sig.lay(t, cuts)
-        k = pop(t, G.TIP + .15, .45)
+        k = .25 * pop(t, G.TIP + .15, .45) + 1.25 * ease(t, S("j1", 1.45), S("j1", 1.85))      # "then connect": here, have cake
         bits.put(th["plate"], (CAFE + .10 - .0 * k, 1.34 - .10 * k, .712), (0, 0, 0), 1.0)
         bits.put(th["cake"][0], (CAFE + .10, 1.34 - .10 * k, .724), (0, 0, -12), 1.0)
         miso.tip["paw"] = miso.reach("leg.L", np.array([(.090, -.115, .42), (.15, -.24, .40), (.13, -.34, .40), (.09, -.36 - .08 * k, .34)]), under=((0, 1, 0), (0, 0, -1)))
