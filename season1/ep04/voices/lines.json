@@ -1,0 +1,392 @@
+{
+ "a1": {
+  "who": "pip",
+  "text": "One sandwich, please!",
+  "dur": 1.12,
+  "words": [
+   [
+    0.071,
+    0.173,
+    "wˈʌn",
+    "One"
+   ],
+   [
+    0.234,
+    0.6,
+    "sˈændwˌɪʧ,",
+    "sandwich,"
+   ],
+   [
+    0.681,
+    0.965,
+    "plˈiz!",
+    "please!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "b1": {
+  "who": "otto",
+  "text": "Just scan our new menu!",
+  "dur": 2.0,
+  "words": [
+   [
+    0.091,
+    0.253,
+    "ʤˈʌst",
+    "Just"
+   ],
+   [
+    0.353,
+    0.798,
+    "skˈan",
+    "scan"
+   ],
+   [
+    1.04,
+    1.121,
+    "ˌWə",
+    "our"
+   ],
+   [
+    1.262,
+    1.404,
+    "njˈuː",
+    "new"
+   ],
+   [
+    1.585,
+    1.908,
+    "mˈɛnjuː!",
+    "menu!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "c1": {
+  "who": "pip",
+  "text": "It wants my bank password?",
+  "dur": 1.88,
+  "words": [
+   [
+    0.071,
+    0.132,
+    "ˌɪt",
+    "It"
+   ],
+   [
+    0.192,
+    0.414,
+    "wˈɑnts",
+    "wants"
+   ],
+   [
+    0.515,
+    0.616,
+    "mˈI",
+    "my"
+   ],
+   [
+    0.798,
+    1.0,
+    "bˈæŋk",
+    "bank"
+   ],
+   [
+    1.182,
+    1.828,
+    "pˈæswˌɜɹd?",
+    "password?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "d1": {
+  "who": "otto",
+  "text": "For extra cheese!",
+  "dur": 1.24,
+  "words": [
+   [
+    0.0,
+    0.142,
+    "fˌɔː",
+    "For"
+   ],
+   [
+    0.284,
+    0.589,
+    "ˈɛkstɹə",
+    "extra"
+   ],
+   [
+    0.711,
+    1.077,
+    "ʧˈiːz!",
+    "cheese!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "e1": {
+  "who": "pip",
+  "text": "Let me read the address.",
+  "dur": 1.3,
+  "words": [
+   [
+    0.07,
+    0.211,
+    "lˈɛt",
+    "Let"
+   ],
+   [
+    0.271,
+    0.331,
+    "mˌi",
+    "me"
+   ],
+   [
+    0.432,
+    0.593,
+    "ɹˈid",
+    "read"
+   ],
+   [
+    0.653,
+    0.713,
+    "ðə",
+    "the"
+   ],
+   [
+    0.793,
+    1.155,
+    "ədɹˈɛs.",
+    "address."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "e2": {
+  "who": "pip",
+  "text": "Oz... eats... money?",
+  "dur": 2.98,
+  "words": [
+   [
+    0.168,
+    0.328,
+    "ˈɑz...",
+    "Oz..."
+   ],
+   [
+    1.011,
+    1.252,
+    "ˈits...",
+    "eats..."
+   ],
+   [
+    2.497,
+    2.899,
+    "mˈʌni?",
+    "money?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "f1": {
+  "who": "otto",
+  "text": "It's French.",
+  "dur": 0.81,
+  "words": [
+   [
+    0.092,
+    0.215,
+    "ˌɪts",
+    "It's"
+   ],
+   [
+    0.276,
+    0.582,
+    "fɹˈɛnʧ.",
+    "French."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "g1": {
+  "who": "miso",
+  "text": "The code is just a sticker.",
+  "dur": 2.01,
+  "words": [
+   [
+    0.072,
+    0.153,
+    "ðə",
+    "The"
+   ],
+   [
+    0.274,
+    0.677,
+    "kˈQd",
+    "code"
+   ],
+   [
+    0.879,
+    0.919,
+    "ɪz",
+    "is"
+   ],
+   [
+    1.04,
+    1.302,
+    "ʤˈʌst",
+    "just"
+   ],
+   [
+    1.403,
+    1.423,
+    "ɐ",
+    "a"
+   ],
+   [
+    1.503,
+    1.927,
+    "stˈɪkə.",
+    "sticker."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "h1": {
+  "who": "otto",
+  "text": "Nice menu... good menu...",
+  "dur": 2.18,
+  "words": [
+   [
+    0.151,
+    0.452,
+    "nˈIs",
+    "Nice"
+   ],
+   [
+    0.552,
+    0.874,
+    "mˈɛnjuː...",
+    "menu..."
+   ],
+   [
+    1.436,
+    1.637,
+    "ɡˈʊd",
+    "good"
+   ],
+   [
+    1.717,
+    2.038,
+    "mˈɛnjuː...",
+    "menu..."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "h2": {
+  "who": "otto",
+  "text": "Ow! Not my tips!",
+  "dur": 2.13,
+  "words": [
+   [
+    0.262,
+    0.302,
+    "ˈW!",
+    "Ow!"
+   ],
+   [
+    1.085,
+    1.286,
+    "nˌɒt",
+    "Not"
+   ],
+   [
+    1.386,
+    1.547,
+    "mˈI",
+    "my"
+   ],
+   [
+    1.667,
+    1.969,
+    "tˈɪps!",
+    "tips!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "i1": {
+  "who": "pip",
+  "text": "A paper menu, please.",
+  "dur": 1.25,
+  "words": [
+   [
+    0.071,
+    0.092,
+    "ɐ",
+    "A"
+   ],
+   [
+    0.173,
+    0.477,
+    "pˈApəɹ",
+    "paper"
+   ],
+   [
+    0.518,
+    0.781,
+    "mˈɛnju,",
+    "menu,"
+   ],
+   [
+    0.842,
+    1.187,
+    "plˈiz.",
+    "please."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "j1": {
+  "who": "miso",
+  "text": "Now it's full.",
+  "dur": 1.11,
+  "words": [
+   [
+    0.074,
+    0.256,
+    "nˈW",
+    "Now"
+   ],
+   [
+    0.358,
+    0.48,
+    "ɪts",
+    "it's"
+   ],
+   [
+    0.662,
+    1.047,
+    "fˈʊl.",
+    "full."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ }
+}
