@@ -42,15 +42,16 @@ def blink(t, times):
     return max([0.0] + [1 - abs(t - b) / .11 for b in times if abs(t - b) < .11])
 
 
-def planned(name, pauses):
+def planned(name, pauses, letters=None):
     """A timetable from a story's text: {line id: pause before it} -> {line id: (planned start, planned length)}.
 
     Everything in the story can then hang on the lines ("when b1 starts") and moves along when the text or a voice changes.
+    `letters` keeps the length of a line whose words changed after the pictures were drawn.
     """
     story = json.loads((Path(__file__).resolve().parent / f"stories/{name}.json").read_text())
     text, t, out = {k: w for turn in story["turns"] for k, w in turn["lines"]}, 0.0, {}
     for k, pause in pauses.items():
-        length = .30 + .058 * len(text[k])
+        length = .30 + .058 * (letters or {}).get(k, len(text[k]))
         out[k] = (round(t + pause, 3), round(length, 3))
         t += pause + length
     return out

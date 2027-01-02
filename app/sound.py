@@ -215,6 +215,21 @@ def cue(kind):
         return ((np.sin(2 * np.pi * 100 * t) + .5 * np.sin(2 * np.pi * 200 * t) + .25 * np.sin(2 * np.pi * 400 * t)) * np.clip(t / .05, 0, 1) * np.clip((1.15 - t) / .6, 0, 1) * .14 + band(noise(len(t), 16), 900, 6000) * np.exp(-t * 60) * .45).astype(np.float32)
     if kind == "knock":                                         # a knuckle on cardboard: not gold at all
         return (sum(np.pad((np.sin(2 * np.pi * 165 * np.arange(3000) / SR) * .6 + band(noise(3000, 87 + i), 120, 1100)) * np.exp(-np.arange(3000) / 380), (int(i * .15 * SR), len(t)))[: len(t)] for i in range(2)) * .50).astype(np.float32)
+    if kind == "wub":                                           # the name as a sound: a fat bass that opens and closes its mouth twice
+        u = t / .25
+        body = sum(np.sin(2 * np.pi * np.cumsum(k * (58 + 30 * np.exp(-t * 26))) / SR + k) / k ** (1.9 - 1.5 * np.sin(np.pi * np.clip(u % 1, 0, 1)) ** 2 * (u < 2)) for k in range(1, 15))
+        return (np.tanh(body * .9) * np.clip((.50 - t) / .10, 0, 1) * (.55 + .45 * np.sin(np.pi * np.clip(u % 1, 0, 1))) * .52 + sweep(150, 46, .12) * np.exp(-t * 11) * .7).astype(np.float32)
+    if kind == "ting":                                          # a wink: one clear high bell with a shimmer
+        return (sum(np.sin(2 * np.pi * f * t) * np.exp(-t * d) * a for f, d, a in ((2637, 5, .5), (5274, 8, .22), (7902, 12, .12), (3951, 7, .22))) * np.clip(t / .002, 0, 1) * (1 + .25 * np.sin(2 * np.pi * 11 * t)) * .42).astype(np.float32)
+    if kind == "rush":                                          # something big flies past
+        a = noise(len(t), 21)
+        return ((band(a, 250, 1400) * np.exp(-((t - .17) / .09) ** 2) + band(a, 1400, 6000) * np.exp(-((t - .20) / .06) ** 2) * .6) * .62).astype(np.float32)
+    if kind == "splat":                                         # a soft body meets a window
+        return (band(noise(len(t), 22), 180, 2600) * np.exp(-t * 34) * .85 + sweep(300, 90, .07) * np.exp(-t * 24) * .6).astype(np.float32)
+    if kind == "slide":                                         # and slips down the glass
+        return (np.sin(2 * np.pi * np.cumsum(1250 - 1500 * t + 90 * np.sin(2 * np.pi * 27 * t)) / SR) * np.sin(np.pi * np.clip(t / .34, 0, 1)) ** 1.5 * .13).astype(np.float32)
+    if kind == "tada":                                          # a button that was worth pressing
+        return (chime((69, 73, 76, 81, 85), .045, "keys") * .75 + chime((57, 64), .0, "bell") * .3 + band(noise(len(t), 23), 3000, 9000) * np.exp(-t * 6) * .07).astype(np.float32)
     if kind == "end":
         return (chime((69, 73, 76, 81), .06, "keys") * .8).astype(np.float32)
     return np.zeros(1, np.float32)

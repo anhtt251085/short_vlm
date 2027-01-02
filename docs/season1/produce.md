@@ -13,6 +13,7 @@ Everything below runs in `model_lab/blender`. `W` is a work folder outside the r
 | 5. The real pictures | `$draw show.py epNN clip --voices $W/voices --out $W/full --fps 12 --size 720 1280 --samples 8` | 1.5 to 2 hours |
 | 6. Cut | `$draw cut.py story_epNN --voices $W/voices --frames $W/full/frames --fps 12 --out $W/epNN.mp4` | 2 minutes |
 | 7. Check the video | `$speak check.py sound $W/epNN.mp4`, `$draw check.py jumps`, `$draw check.py sheet`, and single frames of the video | 2 minutes |
+| 8. Opening and ending | `$draw brand.py join $W/epNN.mp4 $W/epNN-final.mp4` adds the opening, the small name in the corner, and "Subscribe for more!" from `season1/brand/`. This is the file to post | 1 minute |
 
 Step 5 can be stopped and started again; finished pictures are kept. So delete the pictures of a shot after changing that shot, and never mix pictures from before and after a change. Do nothing else that needs the processor while it runs, and do not start step 2 and step 5 together.
 

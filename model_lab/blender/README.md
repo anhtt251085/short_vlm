@@ -27,6 +27,7 @@ python render_fox.py render --blend out/fox.blend --out out --poses idle happy -
 | `trio.py` | The WUBWINK cast: Wub the penguin (`pip` in the code), Oz the octopus (`otto`, with costumes), and Wink the cat (`miso`); three looks each. Why the code has other names: [`docs/brand.md`](../../docs/brand.md) |
 | `rig.py` | Turns that cast into reusable actors with a skeleton and face controls, and moves them |
 | `stage.py`, `story_boss.py` | What every story with that cast shares (timing, English lip-sync, two sets, shots), and the first story |
+| `brand.py`, `brand_art.py` | WUBWINK: the studio, the fat letters, the one-eyed wink, and Oz running past; joining opening, story, and ending; the channel's profile picture, banner, and watermarks. `story_intro.py` and `story_outro.py` are the two scenes. See [docs/brand.md](../../docs/brand.md) |
 | `voices.py`, `cut.py` | English voices for a story; joining pictures, sound, and captions into a video |
 | `talk.py` | Talking: 8 mouth shapes that blend, eyelids, lip-sync, head and hand movement |
 

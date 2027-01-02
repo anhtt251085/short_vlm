@@ -1,0 +1,9 @@
+{
+  "title": "WUBWINK ending",
+  "season": "every video",
+  "turns": [
+    {"who": "pip", "how": "overjoyed, shouting happily", "pace": 2.6, "lines": [["a1", "Subscribe for more!"]]},
+    {"who": "otto", "how": "charming salesman, a little too sweet", "pace": 2.8, "lines": [["b1", "It's free. No tricks!"]]},
+    {"who": "miso", "how": "deadpan, quiet, completely sure", "pace": 1.9, "lines": [["c1", "I checked."]]}
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "title": "WUBWINK opening",
+  "season": "every video",
+  "turns": [
+    {"who": "pip", "how": "a happy, surprised shout", "pace": 2.0, "before": "Hello everybody, my name is...", "lines": [["a1", "Wub!"]]},
+    {"who": "miso", "how": "dry, amused, unhurried", "pace": 1.6, "before": "And my name, of course, is...", "lines": [["b1", "Wink."]]}
+  ]
+}

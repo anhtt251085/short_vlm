@@ -12,7 +12,7 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(ROOT)]
@@ -93,9 +93,9 @@ def main():
         s = show.timetable(a.story.removeprefix("story_"), a.voices)
     speech = getattr(s, "speech", None) or Speech(a.voices, s.LINES)
     shots = getattr(s, "SHOTS", [])
-    lines, end = captions(speech, [speech.real(x[0]) for x in shots]), speech.real(s.END)
+    lines, end = captions(speech, [speech.real(x[0]) for x in shots]) if getattr(s, "CAPTIONS", True) else [], speech.real(s.END)
     font, small = ImageFont.truetype(FONT, 74), ImageFont.truetype(FONT, 50)
-    frames = sorted(a.frames.glob("*.png"))
+    frames, fresh = sorted(a.frames.glob("*.png")), getattr(s, "FRESH", None)
     if len(frames) < int(end * a.fps):
         sys.exit(f"Only {len(frames)} of {int(end * a.fps)} pictures are ready.")
     r = speech.real                                                        # the story's own times are planned times
@@ -112,6 +112,8 @@ def main():
                               "-pix_fmt", "yuv420p", "-r", "24", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", str(end), str(a.out)], stdin=subprocess.PIPE)
         for i in range(int(end * a.fps)):
             im = Image.open(frames[i]).convert("RGB").resize((1080, 1920), Image.LANCZOS)
+            if fresh:                                                      # stronger colour and light, for the opening and the ending
+                im = ImageEnhance.Brightness(ImageEnhance.Color(im).enhance(fresh[0])).enhance(fresh[1])
             draw(im, i / a.fps, lines, tips, font, small, next((z for x, y, z in split if x <= i / a.fps + 1e-6 < y), 1510))
             p.stdin.write(im.tobytes())
         p.stdin.close()

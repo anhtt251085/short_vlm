@@ -23,7 +23,7 @@ from stage import DEN, Speech, blink, group, hold, key, pop  # noqa: E402
 PAUSES = {"a1": .30, "a2": .22, "b1": .28, "b2": .20, "c1": .22, "c2": .18, "c3": .15, "d1": .25, "d2": .22, "d3": .12, "e1": .50, "f1": .15, "f2": .12, "f3": 1.05, "g1": 1.35, "g2": .28,
           "h1": .50, "h2": .20, "i1": .75, "i2": .25, "j1": .50, "j2": .35, "k1": .45, "k2": .22, "l1": .40, "m1": .65, "n1": .25, "m2": .25, "n2": .20, "m3": .40, "o1": .55, "p1": .45, "p2": .20,
           "q1": .65, "r1": 1.85, "s1": .30, "u1": .75, "v1": .30, "v2": .35, "v3": .22, "w1": .35, "x1": .55, "y1": .45, "y2": .12, "aa1": .40, "z1": .65}
-LINES = stage.planned("voice", PAUSES)
+LINES = stage.planned("voice", PAUSES, {"s1": 26, "x1": 29})                # the film was drawn when Oz was called Otto
 S = lambda k, d=0.0: LINES[k][0] + d  # noqa: E731
 E = lambda k, d=0.0: sum(LINES[k]) + d  # noqa: E731
 END = E("z1", 2.3)

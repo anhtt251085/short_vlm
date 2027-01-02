@@ -4,6 +4,7 @@ import math
 
 import numpy as np
 
+import brand
 import stage
 from kit import box, circle, cyl, lathe, light, plate, tube
 from stage import ball
@@ -58,7 +59,7 @@ def door():
             "spot": light((X + .6, -1.8, 2.8), 0, "#FFE2B8", .35, aim=(X + .08, .5, .85))}
 
 
-SETS = {"home": (0.0, stage.home), "den": (stage.DEN, stage.den), "door": (DOOR, door)}
+SETS = {"home": (0.0, stage.home), "den": (stage.DEN, stage.den), "door": (DOOR, door), "studio": (brand.STUDIO, brand.studio)}
 # key, fill, and two rims: power and colour, in the order the sets make them
 LIGHT = {
     "day": {"home": [(92, "#FFE6C8"), (24, "#BFD8FF"), (62, "#FFC27E"), (40, "#9DB8FF")], "door": [(84, "#FFE6C8"), (24, "#BFD8FF"), (62, "#FFC27E"), (44, "#9DB8FF")],

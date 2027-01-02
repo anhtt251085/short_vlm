@@ -36,7 +36,7 @@ from stage import Speech, blink, group, hold, pop  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 EMPTY = dict(end=0.0, shots=[], pip=[], otto=[], miso=[], tips=[], cues=[], moods=[(0, 1)], silent=[], places=[], freeze=[], wear=None, light="day",
-             cast={"home": ("pip", "miso"), "den": ("otto",)}, watch=False, more={})
+             cast={"home": ("pip", "miso"), "den": ("otto",)}, watch=False, more={}, captions=True, fresh=None)
 
 # ------------------------------------------------------------------ feelings: lids (up is wide open), worry, brow, smile, shut
 MOOD = {
@@ -374,7 +374,7 @@ class Show:
 def timetable(name, voices):
     """What cut.py needs to know: all times are real times, so LINES and the voices agree."""
     s = Show(name, voices, draw=False)
-    return SimpleNamespace(speech=s.sp, END=s.s.end, CUES=s.s.cues, MOODS=s.s.moods, SILENT=s.s.silent, PLACES=s.s.places, TIPS=s.s.tips, WATCH=s.s.watch, SHOTS=s.s.shots)
+    return SimpleNamespace(speech=s.sp, END=s.s.end, CUES=s.s.cues, MOODS=s.s.moods, SILENT=s.s.silent, PLACES=s.s.places, TIPS=s.s.tips, WATCH=s.s.watch, SHOTS=s.s.shots, CAPTIONS=s.s.captions, FRESH=s.s.fresh)
 
 
 def fake(name, out):

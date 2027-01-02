@@ -34,7 +34,7 @@ def test_every_line_has_a_speaker_and_a_time(file):
     assert all(l[1].strip() and len(l[1]) <= 30 for l in lines), "short enough for one caption line"
 
 
-@pytest.mark.parametrize("file", [f for f in STORIES if f.stem.startswith("ep")], ids=lambda f: f.stem)
+@pytest.mark.parametrize("file", [f for f in STORIES if f.stem.startswith("ep") or f.stem in ("intro", "outro")], ids=lambda f: f.stem)
 def test_an_episode_uses_only_sounds_and_lines_that_exist(file):
     """A wrong name would only show after hours of drawing."""
     source, sound = (FOLDER / f"story_{file.stem}.py").read_text(), (FOLDER.parents[1] / "app/sound.py").read_text()
