@@ -44,29 +44,29 @@ def script(S, E):
     return dict(
         end=END, wear="boss",
         shots=[
-            (0, ("home", (.10, -3.05, .70), (.03, -2.78, .72), (.06, 0, .69), (.01, 0, .70), 46, 3.0)),              # a bill goes for a walk
+            (0, ("home", (.10, -3.10, .70), (.03, -2.88, .72), (.01, 0, .69), (-.02, 0, .70), 41, 3.0)),              # a bill goes for a walk
             (G.OTTO, ("den", (-.06, -2.85, .96), (-.08, -2.55, .96), (-.11, 0, .74), (-.11, 0, .76), 50, 2.2)),
-            (G.NEW, ("home", (.10, -2.98, .60), (.09, -2.82, .62), (.05, 0, .76), (.05, 0, .78), 46, 2.8)),          # the new one, please
-            (G.PAYING, ("home", (.98, -2.25, .96), (.90, -2.08, .94), (-.10, 0, .76), (-.07, 0, .74), 50, 2.8)),
+            (G.NEW, ("home", (.10, -3.02, .60), (.09, -2.88, .62), (.01, 0, .76), (.01, 0, .78), 41, 2.8)),          # the new one, please
+            (G.PAYING, ("home", (.98, -2.25, .96), (.90, -2.10, .94), (-.20, 0, .76), (-.17, 0, .74), 46, 2.8)),
             (G.TODAY, ("den", (.20, -2.05, .62), (.14, -1.80, .66), (.02, 0, .70), (.02, 0, .72), 46, 2.0)),
             (G.HOVER, ("home", (-.80, -1.62, .78), (-.72, -1.48, .76), (.15, -.45, .58), (.14, -.45, .57), 50, 3.4)),     # so close
-            (G.SWEAT, ("home", (.08, -3.02, .78), (.07, -2.80, .78), (.03, 0, .72), (.03, 0, .72), 50, 2.8)),
+            (G.SWEAT, ("home", (.06, -3.36, .78), (.05, -3.24, .78), (.04, 0, .72), (.045, 0, .72), 44, 2.8)),
             (G.CALL, ("home", (.58, -1.52, .98), (.60, -1.36, .98), (.72, .2, .93), (.72, .2, .94), 50, 2.4)),
             (G.NOTE, ("home", (-.06, -2.00, 1.02), (-.08, -1.80, 1.02), (-.13, 0, .88), (-.12, 0, .88), 50, 2.4)),          # it was there all the time
             (G.HELLO, ("home", (.00, -3.00, .82), (.00, -2.85, .82), (-.02, 0, .71), (-.02, 0, .72), 46, 2.8)),
-            (G.SNEAK, ("home", (.03, -3.05, .52), (.15, -2.98, .54), (.00, 0, .69), (.11, 0, .69), 46, 3.4)),
+            (G.SNEAK, ("home", (.03, -3.05, .52), (.10, -2.98, .54), (-.02, 0, .69), (.04, 0, .69), 42, 3.4)),
             (G.NO, ("home", (-.24, -2.25, .86), (-.22, -2.05, .88), (-.21, 0, .84), (-.20, 0, .85), 50, 2.2)),
             (G.CAUGHT, ("home", (.60, -2.10, 1.06), (.60, -1.92, 1.04), (.60, 0, .66), (.60, 0, .67), 50, 3.4)),          # what is on its back
             (G.ALMOST, ("home", (.00, -2.50, .84), (.00, -2.25, .84), (-.03, 0, .76), (-.03, 0, .76), 50, 2.6)),
             (G.HOME, ("den", (.13, -3.25, .92), (.13, -3.08, .92), (.11, 0, .64), (.11, 0, .65), 46, 3.4)),
-            (G.PROUD, ("den", (-.48, -2.20, .84), (-.46, -1.98, .86), (-.31, 0, .76), (-.31, 0, .78), 50, 2.2)),         # a proud father
+            (G.PROUD, ("den", (-.44, -2.25, .84), (-.42, -2.05, .86), (-.17, 0, .76), (-.17, 0, .78), 46, 2.2)),         # a proud father
             (G.TRICK, ("den", (.11, -3.10, .94), (.11, -2.95, .96), (.09, 0, .68), (.09, 0, .70), 46, 3.4)),           # and what he trained it to do
         ],
         pip=[
             (0, dict(at=(*PIP, 0), R="ear", L="low", mood="sad", to=(-10, -12, -14), nod=9, tilt=-5)), (.9, dict(tilt=3, nod=12)), (G.NEW, dict(mood="sad", to=(0, -6, -12), nod=8, tilt=-7)), (S("a2", .8), dict(tilt=-2, nod=14)),
             (G.PAYING, dict(mood="sad", to=(6, 8, 0), nod=4, tilt=-6, at=(*PIP, 14))), (S("b1", .5), dict(tilt=6, nod=8, to=(6, 4, -14))), (E("b1"), dict(nod=11, tilt=3)), (G.TODAY, dict(at=(*PIP, 0))),
             (G.HOVER, dict(mood="sad", to=(10, 10, -14), nod=8, tilt=-4, at=(-.27, .13, 0))), (G.WET, dict(mood="shock", nod=2, hop=True)),
-            (G.SWEAT, dict(mood="doubt", to=(28, 16, -10), nod=10, tilt=8, L="chest", lean=9, at=(-.13, .10, 10))), (S("d1", .5), dict(tilt=14, nod=14)), (E("d1", .05), dict(mood="unsure", tilt=6, nod=8)),
+            (G.SWEAT, dict(mood="doubt", to=(28, 16, -10), nod=10, tilt=8, L="chest", lean=6, at=(-.21, .10, 10))), (S("d1", .5), dict(tilt=14, nod=14)), (E("d1", .05), dict(mood="unsure", tilt=6, nod=8)),
             (G.NOTE, dict(mood="unsure", to=(0, 0, 0), nod=2, tilt=-4, L="down", R="down", phone=0, lean=0, at=(*PIP, 0))), (M("e1", .78), dict(mood="shock", to=(5, 9, 24), nod=-5, tilt=3)), (G.PEEL - .06, dict(L="look")), (G.PEEL, dict(nod=3, to=(6, 6, 8))), (G.PEEL + .30, dict(mood="happy", to=(4, 4, -10), nod=6)),
             (G.HELLO, dict(mood="calm", to=(-4, -6, -8), nod=5, L="look", R="ear", phone=1, tilt=-6)), (S("f1", -.05), dict(mood="happy", to="us", nod=0, tilt=-4)), (M("f1", .5), dict(tilt=5, nod=4)), (E("f1"), dict(mood="unsure", tilt=-5)),
             (G.SNEAK, dict(mood="calm", to=(-14, -12, 6), nod=3, tilt=-6, L="chest")), (G.SNEAK + .6, dict(nod=8)), (G.LOOK - .12, dict(mood="doubt", to=(26, 16, -12), nod=4, tilt=5)), (G.AWAY, dict(mood="calm", to=(-14, -12, 6), tilt=-5, nod=2)), (G.AWAY + .5, dict(nod=7, mood="unsure")),
@@ -120,6 +120,7 @@ SHOTS = ("OTTO", "NEW", "PAYING", "TODAY", "HOVER", "SWEAT", "CALL", "NOTE", "HE
 class Bill:
     """A sheet of paper that can bow, with a face, purple arms like somebody we know, and brown shoes. Its secret is on the back."""
     W, H, HIP, N = .290, .350, .100, 30
+    neat = False
 
     def __init__(self):
         n, m = 13, self.N + 1
@@ -232,7 +233,7 @@ class Bill:
                 big = min(1, 2.2 * f["sweat"] - .3 * i) * min(1, k * 6, (1 - k) * 6) * 1.05
             else:
                 n, k = divmod(t * 1.5 + i * .2, 1)
-                s = (-1, 1)[int(n + i) % 2]
+                s = 1 if self.neat else (-1, 1)[int(n + i) % 2]
                 p, _ = self.at(s * .9, .96, 0)
                 p = p + Vector((s * (.03 + (.14 if s > 0 else .03) * k), -.03, .22 * k - .46 * k * k))
                 big = (f["sweat"] > .9) * min(1, k * 8, (1 - k) * 5) * .9
@@ -305,10 +306,11 @@ def act(t, c, show):
     says = show.sp.mouth("otto", t)[0]
     # where the bill stands: it walks in, sneaks away in two runs, and jumps off the table
     edge = (.60, -.50, TOP)
-    road = [(0, (.45, -.50, TOP)), (G.BOW, (*STAND, TOP)), (G.SNEAK, (*STAND, TOP)), (G.LOOK, (.375, -.49, TOP)), (G.AWAY, (.375, -.49, TOP)), (G.NO, (.445, -.50, TOP)), (G.NO + .01, edge)]
+    road = [(0, (.53, -.50, TOP)), (G.BOW, (*STAND, TOP)), (G.SWEAT - .02, (*STAND, TOP)), (G.SWEAT - .01, (.385, -.47, TOP)), (G.CALL, (.385, -.47, TOP)), (G.CALL + .01, (*STAND, TOP)), (G.SNEAK, (*STAND, TOP)), (G.LOOK, (.375, -.49, TOP)), (G.AWAY, (.375, -.49, TOP)), (G.NO, (.445, -.50, TOP)), (G.NO + .01, edge)]
     at = lambda q: Vector(key(road, q)) if q < G.CAUGHT else arc(q, G.JUMP, .42, edge, (1.15, -.35, -.10), .16)  # noqa: E731
     speed = (at(t + .04) - at(t - .04)).length / .08 if t < G.JUMP else .5
-    if G.LOOK <= t < G.AWAY:
+    b.neat = G.SWEAT <= t < G.CALL                                         # its drops fly away from Pip, so nobody takes them for Pip's
+    if G.LOOK <= t < G.AWAY or abs(t - G.SWEAT) < .06:
         speed = 0
     if t > G.ALMOST or G.CALL <= t < G.HELLO or G.PAYING <= t < G.TODAY:                              # out of the way when others have the word
         b.hide()
