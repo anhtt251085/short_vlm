@@ -485,6 +485,7 @@ DAB = [(-.12, -.05, .44), (-.38, -.20, .34), (-.46, -.42, .44), (-.36, -.48, .62
 SHOWS = [SHOULDER, (.26, -.24, .32), (.40, -.42, .38), (.50, -.52, .52), (.46, -.50, .66)]
 WHISPER = [SHOULDER, (.34, -.22, .32), (.44, -.44, .42), (.36, -.52, .58), (.24, -.48, .68)]
 COVER = [SHOULDER, (.34, -.26, .30), (.66, -.50, .25), (.90, -.585, .235), (1.13, -.575, .225)]           # across the empty plate
+HEART = [SHOULDER, (.33, -.17, .32), (.34, -.37, .38), (.17, -.43, .43), (.04, -.41, .43)]                      # on his own heart, clear of the stage and of Pip
 SQUEEZE = [SHOULDER, (.30, -.20, .36), (.36, -.38, .48), (.30, -.44, .66), (.24, -.42, .78)]
 LOOKOUT = Vector((-.01, .17, .795))
 
@@ -592,6 +593,8 @@ def act(t, c, show):
         steer(x, "arm1", WHISPER, 1, wave=(.01 * math.sin(t * 5), 0, .015 * math.sin(t * 7)))
     elif G.SOB <= t < G.GO:
         steer(x, "arm1", COVER, pop(c, G.SOB + .08, .35), ((0, 0, -1), (0, 1, 0)), wave=(.02 * math.sin(c * 6), 0, .015 * math.sin(c * 5)))
+    elif t >= G.LAST:
+        steer(x, "arm1", HEART, 1, wave=(0, 0, .010 * math.sin(t * 4)))
     bot = th["bottle"]
     if G.SHOW <= t < G.WHY or G.SOB <= t < G.GO:
         pump = .012 * max(0, math.sin(c * 15)) * (c > W("g1", .30))
