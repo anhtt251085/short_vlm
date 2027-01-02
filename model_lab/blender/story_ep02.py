@@ -46,15 +46,15 @@ def script(S, E):
         shots=[
             (0, ("bank", (.03, -3.20, .96), (.03, -2.90, .96), (.00, 0, .84), (.00, 0, .86), 42, 3.4)),            # a one-man emergency
             (G.SLAM, ("bank", (.52, -2.10, 1.18), (.44, -1.92, 1.14), (.02, -.1, .80), (.02, -.1, .80), 38, 3.0)),
-            (G.OH, ("home", (-.16, -2.46, .86), (-.15, -2.26, .87), (-.10, 0, .84), (-.10, 0, .85), 50, 2.4)),
+            (G.OH, ("home", (-.20, -2.56, .86), (-.20, -2.38, .87), (-.17, 0, .84), (-.17, 0, .85), 50, 2.4)),
             (G.MONEY, ("bank", (.16, -2.20, .96), (.10, -1.92, .94), (.00, 0, .84), (.00, 0, .83), 48, 2.4)),
             (G.MOVE, ("bank", (.20, -2.85, 1.10), (.18, -2.72, 1.08), (.16, 0, .84), (.14, 0, .82), 42, 3.2)),        # my safe place, and then the dark
-            (G.LOOK, ("home", (-.22, -2.20, .84), (-.20, -2.06, .86), (-.16, 0, .84), (-.15, 0, .86), 50, 2.4)),
+            (G.LOOK, ("home", (-.24, -2.28, .84), (-.22, -2.12, .86), (-.19, 0, .84), (-.18, 0, .86), 50, 2.4)),
             (G.CAUGHT, ("bank", (-.12, -2.02, .92), (-.08, -1.80, .92), (.00, 0, .83), (.00, 0, .84), 46, 2.4)),
             (G.SLY, ("home", (.33, -3.10, .98), (.31, -2.90, .98), (.26, .1, .83), (.25, .1, .84), 42, 4.5)),
             (G.EAR, ("home", (.56, -1.56, .98), (.58, -1.36, .98), (.72, .2, .97), (.72, .2, .98), 48, 2.4)),
-            (G.HANG, ("home", (-.10, -2.50, .84), (-.11, -2.34, .85), (-.12, 0, .82), (-.12, 0, .82), 50, 2.6)),
-            (G.CARD, ("home", (.13, -2.34, .88), (.12, -2.18, .88), (.10, 0, .83), (.10, 0, .83), 46, 2.6)),
+            (G.HANG, ("home", (-.18, -2.58, .84), (-.18, -2.42, .85), (-.19, 0, .82), (-.19, 0, .82), 50, 2.6)),
+            (G.CARD, ("home", (.14, -2.46, .88), (.13, -2.30, .88), (.12, 0, .83), (.12, 0, .83), 46, 2.6)),
             (G.TRY, ("bank", (-.12, -2.66, 1.14), (-.14, -2.46, 1.14), (-.11, -.1, .78), (-.12, -.1, .78), 42, 3.2)),         # nobody is there any more
             (G.WEE, ("bank", (.00, -2.24, 1.16), (-.02, -2.62, 1.16), (.00, 0, .74), (-.02, 0, .74), 46, 3.0)),
         ],
@@ -244,6 +244,8 @@ def lung(sp, t):
             light_ += on * full; size += on * full
         g = lambda s: (lambda q: q / q.sum())(np.exp(-.5 * (np.arange(-60, 61) / 100 / s) ** 2))  # noqa: E731
         loud = np.convolve(m, g(.10), "same"); loud /= max(loud.max(), 1e-6)
+        voiced = np.convolve(np.clip(m / .12, 0, 1), g(.07), "same")          # "Wee... oh no": between the words there is no light
+        light_, size = light_ * voiced, size * voiced
         AIR["light"] = np.clip(light_ * (.42 + .62 * loud), 0, 1)
         AIR["size"] = np.convolve(size * (.55 + .5 * loud), g(.07), "same")
     i = min(int(t * 100), len(AIR["light"]) - 1)
@@ -251,7 +253,7 @@ def lung(sp, t):
     if t < AIR["ends"]["a1"][0] + .1:                                      # the first picture is red already
         f, s = max(f, .75), max(s, .6)
     last = max(0.0, 1 - abs(t - CUT["LAST"] - .14) / .17)                   # one small blink, all that is left
-    return max(f, .50 * last), max(s, .25 * last)
+    return max(f, .36 * last), max(s, .25 * last)
 
 
 def act(t, c, show):
@@ -327,10 +329,10 @@ def press(x, t, down):
     k = max((t >= a) * min(1, max(0, (t - a) / .25 if a > G.TRY + .1 else 1)) * min(1, max(0, (b - t) / .30)) for a, b in spans)
     if k <= 0:
         return
-    ready = .12 if t < G.OH else .07 if t < G.LAST - .6 else .04
-    nearest = min((abs(t - p) for p in PRESS), default=9)
-    lift = ready * min(1, nearest / .20) ** .8
-    z = BUTTON.z + .222 - .050 * down + lift
+    ready = .12 if t < G.OH else .07 if t < G.DROP - .1 else .03
+    nearest = min((abs(t - p - .05) for p in PRESS), default=9)
+    lift = ready * min(1, max(0, nearest - .06) / .14) ** .8
+    z = BUTTON.z + .085 + .113 * (1 - .48 * down) + .012 + lift - x.arm.location.z          # on the dome, also while he hops
     tip = [(-.12, -.05, .44), (-.34, -.20, .44), (-.37, -.46, .50 + lift * .7), (-.25, -.68, z + .030 + lift * .5), (-.10, -.78, z + .035), (BUTTON.x + .015, -.805, z)]
     p = np.asarray(x.tip["arm6"]); q = rig.resample(rig.spline([np.array(v, float) for v in tip], 48), len(p) - 1)
     k = k * k * (3 - 2 * k)
