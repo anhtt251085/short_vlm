@@ -25,7 +25,7 @@ PAUSES = {"a1": .12, "a2": .22, "b1": .42, "c1": .36, "c2": .22, "d1": 1.95, "e1
 BANK = 200.0
 BUTTON, LAMP, SAFE = Vector((.02, -.80, .404)), Vector((-.50, -.62, .404)), Vector((.44, -.60, .404))
 WEAR = {"banker": (), "headset": ()}
-CUT, PRESS, AIR = {}, [], {}
+CUT, PRESS, AIR, SIGN = {}, [], {}, []
 
 LIGHT["ep02"] = {"home": list(LIGHT["night"]["home"]), "bank": [(0, "#FFFFFF")] * 4, "sky": {"home": LIGHT["night"]["sky"]["home"], "bank": ("#4A55A0", .1)}}
 DARK_ROOM = [(15, "#C4C0FF"), (9, "#A8A8FF"), (26, "#7488FF"), (22, "#8A7CFF")]           # only enough to see him by
@@ -128,7 +128,7 @@ def bank():
             box((x, y - .024, z), (.24, .014, .07), "#FFF4DC", "matt", r=.004)
     box((X, y - .010, 1.66), (2.10, .04, .30), "#FFF4DC", "matt", r=.006)
     plate([(-1.10, 0), (0, .46), (1.10, 0)], .03, card, "matt", (X, y, 1.82), r=.004)
-    w = brand.word("BANK", .74, "#27408B"); w.location = (X, y - .045, 1.66)
+    w = brand.word("BANK", .74, "#27408B"); w.location = (X, y - .045, 1.66); SIGN[:] = [w]
     for sx, sz, a in ((-.96, 1.50, 38), (.98, 1.46, -40), (.94, .55, 24), (-.62, 2.02, -24)):
         box((X + sx, y - .050, sz), (.26, .006, .075), "#D8D2C0", "matt", r=0, rot=(0, a, 0))
     for s in (-1, 1):
@@ -277,6 +277,9 @@ def act(t, c, show):
     LIGHT["ep02"]["bank"][:] = [(a * low + (b - a) * f, "#%02X%02X%02X" % tuple(int(int(p[i:i + 2], 16) * (1 - f) + int(q[i:i + 2], 16) * f) for i in (1, 3, 5))) for (a, p), (b, q) in zip(DARK_ROOM, RED_ROOM)]
     LIGHT["ep02"]["sky"]["bank"] = ("#4A55A0" if f < .5 else "#A0404A", .10 + .12 * abs(f - .5))
     th["lglow"].default_value, th["bglow"].default_value = .05 + 5.5 * f, .02 + .14 * f
+    # close up, the sign keeps clear of the channel's small name in the upper left corner
+    aside = .05 if G.MONEY <= t < G.MOVE else .13 if G.CAUGHT <= t < G.SLY else .07 if t >= G.WEE else 0
+    SIGN[0].location.x, SIGN[0].scale = BANK + aside, (.86 if aside else 1,) * 3
     # he is a balloon
     near = s * 1.0
     w, h = 1 - .05 * (1 - min(1, near * 2)) + .19 * near, 1 + .07 * near
