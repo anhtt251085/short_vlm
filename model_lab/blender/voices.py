@@ -116,8 +116,10 @@ def even(a, rate):
     return np.where(np.abs(a) > .6, np.sign(a) * (.6 + .3 * np.tanh((np.abs(a) - .6) / .3)), a).astype(np.float32)
 
 
-def quiet_edges(a, rate, s, e, before, after):
-    """Widen [s, e] to where the sound really starts and stops, without going into the neighbours."""
+def quiet_edges(a, rate, s, e, before, after, stop=False):
+    """Widen [s, e] to where the sound really starts and stops, without going into the neighbours.
+
+    `stop`: the last word ends with a closed mouth ("wink", "cat", "up"), so its last sound comes after a moment of silence."""
     h = rate // 100
     level = np.array([np.sqrt((a[i * h:(i + 1) * h] ** 2).mean()) for i in range(len(a) // h)])
     floor = max(level.max() * .02, 1e-4)
@@ -126,6 +128,13 @@ def quiet_edges(a, rate, s, e, before, after):
         i -= 1
     while j < min(int(after * 100), len(level)) - 1 and level[j + 1] > floor:
         j += 1
+    last = min(int(after * 100), len(level)) - 1
+    if stop:
+        late = [q for q in range(j + 2, min(j + 19, last)) if level[q] > floor]
+        if late:
+            j = late[0]
+            while j < last and level[j + 1] > floor:
+                j += 1
     return max(before, i / 100 - .02), min(after, j / 100 + .05)
 
 
@@ -139,7 +148,7 @@ def cut(a, rate, turn, tone):
         w = text.split(); k = times[n:n + len(w)]
         before = (times[n - 1][1] + k[0][0]) / 2 if n else 0.0
         after = (k[-1][1] + times[n + len(w)][0]) / 2 if n + len(w) < len(times) else total
-        s, e = quiet_edges(a, rate, k[0][0], k[-1][1], before, after)
+        s, e = quiet_edges(a, rate, k[0][0], k[-1][1], before, after, letters(w[-1]).endswith(("k", "ck", "ke", "t", "te", "p", "pe", "ch")))
         x = a[int(s * rate):int(e * rate)].copy()
         m = int(.012 * rate)
         x[:m] *= np.linspace(0, 1, m); x[-2 * m:] *= np.linspace(1, 0, 2 * m)

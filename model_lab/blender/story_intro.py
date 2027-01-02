@@ -16,7 +16,7 @@ SHAPE = {}
 def script(S, E):
     global WINK
     WINK = S("b1", .10)
-    end = round((E("b1") + .27) * 24) / 24
+    end = round((E("b1") + .10) * 24) / 24
     shot = ("studio", (0, -2.9, .92), (0, -2.62, .96), (0, 0, .90), (0, 0, .94), 42, 16)
     return dict(
         end=end, shots=[(0, shot)], cast={"studio": ("pip", "miso")}, captions=False, fresh=(1.28, 1.10),
