@@ -27,7 +27,7 @@ MOVES = ("otto_phone", "pip_phone")
 CUT, FEEL = {}, []
 OZ, PIP = (-.60, .16, 0), (.60, .14, 0)
 DESK, CAT = (-.72, .60, 0), (.06, 1.72, .50, 0)                            # where Pip asks, and where Miso works
-CORNER, LAMP = (-2.30, 1.00, 0), (-2.98, 1.02)                             # two lamps
+CORNER, LAMP = (-2.26, 1.00, 0), (-3.06, 1.02)                             # two lamps
 BLUE = "#1F86FF"
 
 
@@ -69,20 +69,20 @@ def script(S, E):
     return dict(
         end=END, wear="router", light="evening", cast={"evening cafe": ("pip", "otto", "miso")},
         shots=[
-            (0, ("evening cafe", (.04, -3.60, 1.08), (.03, -3.34, 1.05), (.01, 0, .88), (.01, 0, .88), 41, 4.5)),                # it comes out of a toy
+            (0, ("evening cafe", (.04, -3.60, 1.08), (.03, -3.34, 1.05), (.01, 0, .88), (.01, 0, .88), 38, 4.5)),                # it comes out of a toy
             (G.RUN, ("evening cafe", (-1.55, -3.75, .72), (1.15, -3.75, .76), (-1.55, -1.05, .72), (1.15, -1.05, .72), 37, 4.5)),      # along with them
             (G.PASS, ("evening cafe", (.26, -2.90, 1.08), (.30, -2.70, 1.08), (.34, .1, .88), (.36, .1, .88), 46, 3.6)),
             (G.ASKS, ("evening cafe", (-.62, -2.20, .86), (-.62, -3.80, .86), (-.64, .3, .80), (-.64, -1.2, .80), 41, 4.0)),             # towards us
             (G.MAIL, ("evening cafe", (.35, -2.55, 1.02), (.45, -2.30, 1.00), (.98, 0, .84), (.98, 0, .84), 50, 3.0)),                      # hugging the post
-            (G.SLIDE, ("evening cafe", (-.30, -3.55, .66), (.42, -3.45, .66), (-.42, -.28, .70), (.52, -.28, .70), 36, 4.5)),            # over the table
+            (G.SLIDE, ("evening cafe", (-.30, -3.55, .66), (.42, -3.45, .66), (-.42, -.28, .74), (.52, -.28, .74), 40, 4.5)),            # over the table
             (G.FINS, ("evening cafe", (1.55, -1.75, 1.20), (.52, -1.75, 1.20), (1.42, 1.5, .98), (.38, 1.5, .98), 46, 5.0)),               # behind the counter, like a shark
             (G.DESK, ("evening cafe", (-.42, -2.40, 1.20), (-.44, -2.25, 1.20), (-.58, 1.0, .88), (-.58, 1.0, .88), 42, 5.0)),
             (G.WINK, ("evening cafe", (-.16, -.55, 1.32), (-.13, -.39, 1.32), (.06, 1.70, 1.19), (.06, 1.70, 1.19), 50, 3.0)),
-            (G.STOP, ("evening cafe", (-.78, -2.55, .98), (-.78, -2.55, .98), (-.76, 1.0, .82), (-.76, 1.0, .82), 40, 6.0)),             # nobody moves
+            (G.STOP, ("evening cafe", (-.90, -2.75, .98), (-.90, -2.75, .98), (-.88, 1.0, .82), (-.88, 1.0, .82), 40, 6.0)),             # nobody moves
             (G.LAMP, ("evening cafe", (-2.52, -2.10, 1.00), (-2.54, -1.95, 1.00), (-2.60, 1.0, .84), (-2.61, 1.0, .84), 46, 4.5)),
             (G.TIP, ("evening cafe", (.42, -.70, 1.30), (.38, -.58, 1.30), (.10, 1.70, 1.12), (.10, 1.70, 1.12), 46, 3.0)),
             (G.CAKE, ("evening cafe", (.30, -2.10, .90), (.26, -1.92, .90), (.44, 0, .80), (.44, 0, .80), 50, 3.2)),
-            (G.HUG, ("evening cafe", (-.04, -3.20, 1.00), (-.05, -2.92, 1.00), (-.04, 0, .86), (-.05, 0, .86), 42, 4.5)),
+            (G.HUG, ("evening cafe", (-.04, -3.20, 1.00), (-.05, -2.92, 1.00), (-.04, 0, .84), (-.05, 0, .84), 36, 4.5)),
         ],
         pip=[
             (0, dict(at=PIP, phone=1, R="high", screen=1, L="chest", mood="happy", to=(-24, -18, 2), tilt=-5)), (G.OUT + .06, dict(mood="joy", hop=True, L="up", nod=-4, tilt=4)), (S("a1", .5), dict(mood="happy", tilt=-5, L="high")), (E("a1", -.55), dict(mood="unsure", tilt=4, L="chest", nod=3)), (E("a1", -.05), dict(mood="shock", tilt=0, nod=-6, hop=True, L="up")),
@@ -522,7 +522,7 @@ def act(t, c, show):
         up = ease(k, .06, .26)
         down = ease(k, .74, 1.0)
         px = u(t) - .25
-        move(pip, (px - .30 * up, -.30, .74 * up - .46 * down + .10 * math.sin(math.pi * up)), 72 - 8 * math.sin(t * 9) * up, 78 * up - 30 * down, 0)
+        move(pip, (px - .30 * up, -.30, .74 * up - .46 * down + .10 * math.sin(math.pi * up)), 56 - 8 * math.sin(t * 9) * up, 78 * up - 30 * down, 0)
         pip.turn("head", -56 * up, 34 * up, -20 * (1 - up))
         for p, side in ((0, "L"), (math.pi, "R")):
             pip.turn(f"foot.{side}", 40 * math.sin(t * 20 + p), 0, 0)
