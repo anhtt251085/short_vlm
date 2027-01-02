@@ -349,7 +349,7 @@ class Umbrella:
         for e, p, lid, br, well, sg in self.eyes:
             e.location = (sg * (.083 + .012 * o), front(.083 + .012 * o, he) + .006, side(he) + up); e.scale = (1.10 + .12 * o,) * 3
             p.rotation_euler = (math.radians(26 * (look[1] + wob[1])), 0, math.radians(30 * (look[0] + wob[0])))
-            lid.rotation_euler = (math.radians(-60 + 138 * min(1, max(0, lids)) + 12 * max(0, brow)), math.radians(-sg * 15 * max(0, -brow) * (1 - lids)), 0)
+            lid.rotation_euler = (math.radians(-60 + 138 * min(1, max(0, lids)) + 12 * max(0, brow)), math.radians(sg * 20 * max(0, -brow) * (1 - lids)), 0)
             br.rotation_euler = (0, math.radians(-sg * 26 * brow), 0); br.location.z = .098 + .012 * max(0, -brow) - .030 * lids - .014 * max(0, brow)
             k = min(1.2, max(0, self.get("cry", t)[0])) if cry else 0
             well.location, well.scale = (sg * .012, -.052, -.046), (max(.01, k * (1 + .12 * math.sin(t * 9 + sg))),) * 3
