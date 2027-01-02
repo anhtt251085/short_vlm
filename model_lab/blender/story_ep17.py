@@ -22,10 +22,10 @@ from stage import holder, pop
 from story_ep04 import CAFE, TOP, steer, wing
 from story_ep11 import moth
 
-PAUSES = {"a1": .80, "b1": .50, "c1": .42, "d1": .45, "e1": .42, "f1": 2.70, "g1": .55, "h1": 1.75, "i1": .95, "j1": 1.75, "k1": .55, "l1": .55}
+PAUSES = {"a1": .80, "b1": .50, "c1": .42, "d1": .45, "e1": .42, "f1": 2.92, "g1": .55, "h1": 1.75, "i1": .95, "j1": 1.75, "k1": .55, "l1": .55}
 MOVES = ("otto_phone", "pip_phone")
 CUT, FEEL = {}, []
-OZ, PIP = (-.60, .16, 0), (.60, .14, 0)
+OZ, PIP = (-.56, .16, 0), (.57, .14, 0)
 DESK, CAT = (-.72, .60, 0), (.06, 1.72, .50, 0)                            # where Pip asks, and where Miso works
 CORNER, LAMP = (-2.26, 1.00, 0), (-3.06, 1.02)                             # two lamps
 BLUE = "#1F86FF"
@@ -44,7 +44,7 @@ def ease(t, a, b):
 
 def script(S, E):
     c = CUT
-    c |= dict(OUT=.16, RUN=S("b1", -.38), PASS=S("c1", -.28), ASKS=S("d1", -.32), MAIL=S("e1", -.28), SLIDE=E("e1", .16))
+    c |= dict(OUT=.16, RUN=S("b1", -.38), PASS=S("c1", -.28), ASKS=S("d1", -.32), MAIL=S("e1", -.28), SLIDE=E("e1", .38))
     c |= dict(FINS=c["SLIDE"] + 1.15, DESK=S("f1", -.26), WINK=S("g1", -.34), STOP=E("g1", .08))
     c |= dict(THAW=c["STOP"] + .95, TURN=E("h1", -.25), LAMP=S("i1", -.62), CLICK=E("i1", .30), FOUND=E("i1", .95), TIP=S("j1", -.34), CAKE=S("k1", -.36), HUG=S("l1", -.36), SHUT=E("l1", .10))
     G, END = type("G", (), c), E("l1", 2.45)
@@ -59,30 +59,30 @@ def script(S, E):
         (G.MAIL, dict(run=0, at=(0, 0, -9))),
         (G.SLIDE, dict(yaw=58, pitch=18, L=reach, R=reach, look=(.6, 0), size=.92, tilt=0, run=1)), (G.FINS, dict(yaw=-50, look=(-.6, 0))),
         (G.DESK, dict(at=(-2.3, .62, 0), yaw=46, pitch=14, L=reach, R=reach, look=(.6, .1), run=1, size=1.0, grin=1.0)),
-        (G.STOP, dict(at=(-1.40, .50, .05), yaw=44, pitch=16, L="grab", R="grab", look=(.6, .2), run=0, grin=1.15)),
+        (G.STOP, dict(at=(-1.40, .50, .05), yaw=30, pitch=5, L="grab", R="grab", look=(.6, .2), run=0, grin=1.15)),
         (S("h1", -.40), dict(look=(.1, .3))), (S("h1", .05), dict(pitch=0, at=(-1.42, .50, 0), yaw=18, L="shy", R="shy", grin=.45, look=(.5, .3), lids=.1)), (S("h1", .75), dict(L="hello", look=(0, .1), tilt=7)), (G.TURN, dict(R="there", L="shy", look=(-.9, .1), yaw=-14, tilt=-5, grin=.8)),
         (G.LAMP, dict(at=(-.9, .80, 0), size=.80, yaw=-50, pitch=10, L=reach, R=reach, look=(-.7, .3), grin=1.2, tilt=0, run=0, lids=0)),
         (G.TIP, dict(at=(0, 0, -9))),
-        (G.HUG, dict(at=(-.13, .14, .40), size=.80, yaw=-16, pitch=0, tilt=-15, look=(-.5, 0), lids=1, grin=1.0, legs=0)), (S("l1", .55), dict(tilt=-19)), (E("l1", -.1), dict(tilt=-13)), (G.SHUT + .5, dict(tilt=-18)), (G.SHUT + 1.2, dict(tilt=-14, lids=.5, look=(.3, 0))), (G.SHUT + 1.55, dict(lids=1)),
+        (G.HUG, dict(at=(-.03, .12, .36), size=.80, yaw=-16, pitch=0, tilt=-15, look=(-.5, 0), lids=1, grin=1.0, legs=0)), (S("l1", .55), dict(tilt=-19)), (E("l1", -.1), dict(tilt=-13)), (G.SHUT + .5, dict(tilt=-18)), (G.SHUT + 1.2, dict(tilt=-14, lids=.5, look=(.3, 0))), (G.SHUT + 1.55, dict(lids=1)),
     ]
     far = dict(at=(4.6, .1, 0))
     return dict(
         end=END, wear="router", light="evening", cast={"evening cafe": ("pip", "otto", "miso")},
         shots=[
-            (0, ("evening cafe", (.04, -3.60, 1.08), (.03, -3.34, 1.05), (.01, 0, .88), (.01, 0, .88), 38, 4.5)),                # it comes out of a toy
-            (G.RUN, ("evening cafe", (-1.55, -3.75, .72), (1.15, -3.75, .76), (-1.55, -1.05, .72), (1.15, -1.05, .72), 37, 4.5)),      # along with them
+            (0, ("evening cafe", (.04, -3.60, 1.08), (.03, -3.34, 1.05), (.01, 0, .82), (.01, 0, .82), 41, 4.5)),                # it comes out of a toy
+            (G.RUN, ("evening cafe", (-1.50, -3.75, .72), (1.24, -3.75, .76), (-1.50, -1.05, .72), (1.24, -1.05, .72), 37, 4.5)),      # along with them
             (G.PASS, ("evening cafe", (.26, -2.90, 1.08), (.30, -2.70, 1.08), (.34, .1, .88), (.36, .1, .88), 46, 3.6)),
             (G.ASKS, ("evening cafe", (-.62, -2.20, .86), (-.62, -3.80, .86), (-.64, .3, .80), (-.64, -1.2, .80), 41, 4.0)),             # towards us
             (G.MAIL, ("evening cafe", (.35, -2.55, 1.02), (.45, -2.30, 1.00), (.98, 0, .84), (.98, 0, .84), 50, 3.0)),                      # hugging the post
             (G.SLIDE, ("evening cafe", (-.30, -3.55, .66), (.42, -3.45, .66), (-.42, -.28, .74), (.52, -.28, .74), 40, 4.5)),            # over the table
-            (G.FINS, ("evening cafe", (1.55, -1.75, 1.20), (.52, -1.75, 1.20), (1.42, 1.5, .98), (.38, 1.5, .98), 46, 5.0)),               # behind the counter, like a shark
+            (G.FINS, ("evening cafe", (1.55, -1.75, 1.20), (.66, -1.75, 1.20), (1.42, 1.5, .98), (.56, 1.5, .98), 46, 5.0)),               # behind the counter, like a shark
             (G.DESK, ("evening cafe", (-.42, -2.40, 1.20), (-.44, -2.25, 1.20), (-.58, 1.0, .88), (-.58, 1.0, .88), 42, 5.0)),
             (G.WINK, ("evening cafe", (-.16, -.55, 1.32), (-.13, -.39, 1.32), (.06, 1.70, 1.19), (.06, 1.70, 1.19), 50, 3.0)),
-            (G.STOP, ("evening cafe", (-.90, -2.75, .98), (-.90, -2.75, .98), (-.88, 1.0, .82), (-.88, 1.0, .82), 40, 6.0)),             # nobody moves
-            (G.LAMP, ("evening cafe", (-2.52, -2.10, 1.00), (-2.54, -1.95, 1.00), (-2.60, 1.0, .84), (-2.61, 1.0, .84), 46, 4.5)),
+            (G.STOP, ("evening cafe", (-.82, -2.75, .98), (-.82, -2.75, .98), (-.80, 1.0, .78), (-.80, 1.0, .78), 41, 6.0)),             # nobody moves
+            (G.LAMP, ("evening cafe", (-2.50, -2.20, 1.00), (-2.46, -2.05, 1.00), (-2.58, 1.0, .82), (-2.52, 1.0, .82), 43, 4.5)),
             (G.TIP, ("evening cafe", (.42, -.70, 1.30), (.38, -.58, 1.30), (.10, 1.70, 1.12), (.10, 1.70, 1.12), 46, 3.0)),
             (G.CAKE, ("evening cafe", (.30, -2.10, .90), (.26, -1.92, .90), (.44, 0, .80), (.44, 0, .80), 50, 3.2)),
-            (G.HUG, ("evening cafe", (-.04, -3.20, 1.00), (-.05, -2.92, 1.00), (-.04, 0, .84), (-.05, 0, .84), 36, 4.5)),
+            (G.HUG, ("evening cafe", (.02, -3.55, 1.00), (.02, -3.30, 1.00), (.02, 0, .80), (.02, 0, .80), 37, 4.5)),
         ],
         pip=[
             (0, dict(at=PIP, phone=1, R="high", screen=1, L="chest", mood="happy", to=(-24, -18, 2), tilt=-5)), (G.OUT + .06, dict(mood="joy", hop=True, L="up", nod=-4, tilt=4)), (S("a1", .5), dict(mood="happy", tilt=-5, L="high")), (E("a1", -.55), dict(mood="unsure", tilt=4, L="chest", nod=3)), (E("a1", -.05), dict(mood="shock", tilt=0, nod=-6, hop=True, L="up")),
@@ -91,10 +91,10 @@ def script(S, E):
             (G.ASKS, dict(mood="shock", to=(14, 16, 4), L="down", R="high", tilt=-3)), (S("d1", .55), dict(mood="scared", to="us", nod=-4, tilt=4)), (S("d1", 1.1), dict(to=(12, 16, 2), tilt=-5)), (E("d1", -.1), dict(to="us", mood="shock")),
             (G.MAIL, far), (G.SLIDE, dict(mood="joy", to=(0, 0, 0), L="up", R="up", nod=-52, tilt=0)), (G.FINS, dict(mood="scared", to=(8, 14, 0), nod=-4, L="up", R="up")),
             (G.DESK, dict(at=(*DESK[:2], 30), mood="worried", to=(-24, 16, 4), L="talk", R="down", nod=0, tilt=-4)), (S("f1", .35), dict(mood="happy", tilt=5, nod=5)), (S("f1", .95), dict(tilt=-4, nod=0)), (E("f1", -.05), dict(mood="happy", tilt=3)),
-            (G.WINK, far), (G.STOP, dict(at=(*DESK[:2], 26), mood="shock", to=(-26, 18, 4), L="talk", R="down", nod=-3, tilt=3)),
+            (G.WINK, far), (G.STOP, dict(at=(-.78, .60, 26), mood="shock", to=(-26, 18, 4), L="talk", R="down", nod=-3, tilt=3)),
             (S("h1", -.45), dict(to=(-62, -22, 0), mood="doubt", tilt=0, L="chest", speed=.6)), (S("h1", .30), dict(mood="unsure", tilt=6, nod=2)), (S("h1", .8), dict(mood="doubt", tilt=-5, R="out")), (G.TURN + .22, dict(to=(-58, -26, 2), mood="shock", tilt=0, nod=-2)),
             (G.LAMP, far), (G.CAKE, dict(at=(.46, .10, 0), phone=0, mood="joy", to=(-6, -4, -12), L="down", R="down", nod=6, tilt=-8)), (S("k1", .1), dict(mood="happy", to="us", tilt=6, nod=0)), (S("k1", .8), dict(tilt=-6, nod=3)), (E("k1", -.3), dict(tilt=4)),
-            (G.HUG, dict(at=(.60, .12, 0), mood="happy", to=(-24, -18, 2), tilt=-4)), (S("l1", .7), dict(to=(-20, -14, 0), tilt=4)), (E("l1", -.05), dict(to=(-6, -4, -14), mood="joy", nod=7)), (G.SHUT + .45, dict(to="us", nod=0, tilt=5)), (G.SHUT + 1.05, dict(mood="sly", tilt=-5)), (G.SHUT + 1.7, dict(mood="happy", tilt=3)),
+            (G.HUG, dict(at=(.66, .12, 0), mood="happy", to=(-24, -18, 2), tilt=-4)), (S("l1", .7), dict(to=(-20, -14, 0), tilt=4)), (E("l1", -.05), dict(to=(-6, -4, -14), mood="joy", nod=7)), (G.SHUT + .45, dict(to="us", nod=0, tilt=5)), (G.SHUT + 1.05, dict(mood="sly", tilt=-5)), (G.SHUT + 1.7, dict(mood="happy", tilt=3)),
         ],
         otto=[
             (0, dict(at=OZ, phone=0, front="up", side="up", mood="proud", to="us", tilt=-5, nod=-4)), (S("a1", -.05), dict(mood="greedy", hop=True, tilt=6, nod=-8)), (S("a1", .45), dict(mood="proud", tilt=-6, nod=2, front="give")), (E("a1", -.65), dict(front="up", side="up", tilt=7, nod=-6, hop=True)), (E("a1", .02), dict(mood="smug", to=(18, 18, 0), tilt=0, nod=2)),
@@ -102,7 +102,7 @@ def script(S, E):
             (G.ASKS, far), (G.MAIL, dict(at=(.98, .05, 0), mood="sweet", to=(-4, 0, -12), front="hug", side="hug", tilt=-8, nod=6)), (S("e1", .1), dict(to="us", tilt=8, nod=-2)), (S("e1", .7), dict(tilt=-9, nod=4, mood="greedy")), (E("e1", -.25), dict(tilt=6, mood="sweet")), (E("e1", .03), dict(mood="shock", to=(0, 0, -16), nod=6, tilt=0)),
             (G.SLIDE, far),
             (G.LAMP, dict(at=CORNER, mood="shock", to=(18, 18, 0), nod=0, tilt=0, front="floor", side="floor")), (G.LAMP + .30, dict(to="us", mood="calm")), (S("i1", -.02), dict(mood="calm")), (E("i1", .08), dict(to=(0, 20, 4), mood="sneaky")), (G.CLICK, dict(to="us", mood="proud")), (G.FOUND, dict(mood="shock", to=(0, 20, 0))), (G.FOUND + .45, dict(to=(0, 0, 0), mood="panic")),
-            (G.TIP, far), (G.HUG, dict(at=(-.60, .18, 0), mood="panic", to="us", nod=0, tilt=-4, shake=.5)), (S("l1", .5), dict(tilt=5, nod=-3)), (S("l1", 1.0), dict(tilt=-5, nod=2)), (G.SHUT, dict(mood="panic", to=(0, 18, 4), tilt=0, nod=0)), (G.SHUT + .6, dict(to=(0, -18, 2))), (G.SHUT + 1.1, dict(to="us", mood="sad")), (G.SHUT + 1.7, dict(to=(0, 12, 8), mood="sulk")),
+            (G.TIP, far), (G.HUG, dict(at=(-.50, .18, 0), mood="panic", to="us", nod=0, tilt=-4, shake=.5)), (S("l1", .5), dict(tilt=5, nod=-3)), (S("l1", 1.0), dict(tilt=-5, nod=2)), (G.SHUT, dict(mood="panic", to=(0, 18, 4), tilt=0, nod=0)), (G.SHUT + .6, dict(to=(0, -18, 2))), (G.SHUT + 1.1, dict(to="us", mood="sad")), (G.SHUT + 1.7, dict(to=(0, 12, 8), mood="sulk")),
         ],
         miso=[
             (0, dict(at=CAT, mood="bored", to=(-14, -10, -6), nod=6)), (G.DESK, dict(mood="bored", to=(-18, -8, -8), nod=7, tilt=0)), (S("f1", .5), dict(mood="dry", to="pip", nod=3)),
@@ -112,7 +112,7 @@ def script(S, E):
             (G.CAKE, dict(at=(4.6, 1.7, .4, 0))),
         ],
         tips=[(S("d1", .02), E("e1", -.15), "Clue: Wi-Fi that wants your email password"), (S("j1", -.05), E("j1", .42), "Ask the staff for the network name")],
-        cues=[(G.OUT - .02, "boing"), (G.OUT + .25, "ting", .6), (E("a1", -.05), "shock", .5), (G.RUN, "rush"), (S("b1", .6), "step", .6), (G.PASS, "cut"), (G.PASS + .45, "rush", .5), (G.ASKS, "cut"), (G.ASKS + .15, "pop"), (G.MAIL, "cut"), (E("e1", .02), "squeak", .7),
+        cues=[(G.OUT - .02, "boing"), (G.OUT + .25, "ting", .6), (E("a1", -.05), "shock", .5), (G.RUN, "rush"), (S("b1", .6), "step", .6), (G.PASS, "cut"), (G.PASS + .45, "rush", .5), (G.ASKS, "cut"), (G.ASKS + .15, "pop"), (G.MAIL, "cut"), (E("e1", -.10), "squeak", .5),
               (G.SLIDE, "rush"), (G.SLIDE + .22, "slide"), (G.SLIDE + .62, "pop", .7), (G.SLIDE + .80, "splat", .7), (G.FINS, "cut"), (G.FINS + .10, "step", .8), (G.FINS + .62, "step", .8), (G.DESK, "cut"), (G.WINK, "cut", .6), (S("g1", -.12), "freeze", .9),
               (G.TURN + .15, "ting", .5), (G.LAMP, "cut", .5), (G.LAMP + .25, "pulse", .5), (G.CLICK, "lock", .7), (G.CLICK + .5, "pulse", .5), (G.FOUND, "squeak", .5), (G.TIP, "cut"), (E("j1", -.1), "ting", .5), (G.CAKE, "cut"), (G.HUG, "splat"), (G.HUG + .05, "squeak", .6), (G.SHUT, "boing", .6), (G.SHUT + .55, "chomp", .6), (G.SHUT + 1.25, "pulse", .4)],
         moods=[(0, 2), (G.RUN, 2), (G.TIP, 1), (G.HUG, 2)],
@@ -188,7 +188,7 @@ def router_hat(root, body):
     tip = ball((.108, .03, .385), .037, "#FF3B30", "shiny")
     m, LIT["tip"] = glowing("antenna tip", "#C4201C", "#FF4B3A"); tip.data.materials[0] = m
     trio.put(tip, hat)
-    trio.put(tube(trio.ring_path(wardrobe.HEAD, (0, .18), 1.10, off=.006), .012, "#26304A", "leather", closed=True), root, "bulb")
+    LIT["strap"] = tube(trio.ring_path(wardrobe.HEAD, (0, .18), 1.10, off=.006), .012, "#26304A", "leather", closed=True); trio.put(LIT["strap"], root, "bulb")
 
 
 wardrobe.COSTUME["router"] = router_hat
@@ -437,6 +437,7 @@ def dust(th, t, where, start, every=.15, life=.42):
 
 
 def act(t, c, show):
+    t += 2e-6                                                              # a picture exactly on a cut belongs to the new view, as in show.py
     th, G = show.th, type("G", (), CUT)
     x, pip, miso = show.x["otto"], show.x["pip"], show.x["miso"]
     S, E = show.S, show.E
@@ -451,6 +452,7 @@ def act(t, c, show):
         bits.away(th["pip_phone"], th["shine"])
     blink = (t % .66) < .36
     LIT["tip"].default_value = 5.0 if blink else .05
+    LIT["strap"].hide_render = t >= G.LAMP                                 # it would show through the shade
     table = Vector((CAFE, -.28, TOP))
     me = lambda who, p: who.arm.matrix_basis @ Vector(p)  # noqa: E731
 
@@ -478,7 +480,7 @@ def act(t, c, show):
         return
     # ---------------------------------------- behind Otto's back
     if t < G.ASKS:
-        u = lambda q: 1.45 - 1.75 * (q - G.PASS)  # noqa: E731
+        u = lambda q: .98 - 1.50 * (q - G.PASS)  # noqa: E731
         sprint(pip, t, (u(t), .78, 0), -56)
         sig.lay(t, cuts, (u(t) + .88, .80, 0), phase=t * 17 + 1)
         pat = .07 * max(0, math.sin((t - G.PASS) * 9))
@@ -502,7 +504,7 @@ def act(t, c, show):
     if t < G.SLIDE:
         sig.lay(t, cuts)
         sq = .5 + .5 * math.sin((t - G.MAIL) * 8.5)
-        sq = max(sq * .8, pop(t, E("e1", -.10), .16) * 1.25)
+        sq = max(sq * .8, pop(t, E("e1", -.22), .16) * 1.25)
         h = th["post"]
         at = bits.on(x, "body", (.02, -.400, .400), (0, 7 * math.sin(t * 4.2), 0), h)
         h.scale = (1.06 - .30 * sq, 1 + .9 * sq, 1.02 + .14 * sq)
@@ -510,7 +512,7 @@ def act(t, c, show):
             e = .185 - .050 * sq
             steer(x, arm, [(s * .12, -.05, .44), (s * .34, -.17, .38), (s * (e + .11), -.38, .36), (s * (e - .02), -.475, .40), (s * (e - .12), -.480, .46)], 1, wave=(0, 0, .012 * math.sin(t * 9)))
         for i, o in enumerate(th["notes"]):                                # it was too much love
-            d = t - E("e1", -.02) - .03 * i
+            d = t - E("e1", -.14) - .03 * i
             if d > 0:
                 a = -.9 + .45 * i
                 bits.put(o, at + Vector((.55 * a * d + .05 * a, -.05 - .25 * d, .12 + 1.9 * d - 3.2 * d * d)), (200 * d, 90 * d * a, 50 * i), 1.0)
@@ -523,7 +525,7 @@ def act(t, c, show):
         down = ease(k, .74, 1.0)
         px = u(t) - .25
         move(pip, (px - .30 * up, -.30, .74 * up - .46 * down + .10 * math.sin(math.pi * up)), 56 - 8 * math.sin(t * 9) * up, 78 * up - 30 * down, 0)
-        pip.turn("head", -56 * up, 34 * up, -20 * (1 - up))
+        pip.turn("head", -56 * up, -34 * up, -20 * (1 - up))
         for p, side in ((0, "L"), (math.pi, "R")):
             pip.turn(f"foot.{side}", 40 * math.sin(t * 20 + p), 0, 0)
         sx = u(t) - 1.10
@@ -535,7 +537,7 @@ def act(t, c, show):
         return
     # ---------------------------------------- behind the counter
     if t < G.DESK:
-        u = lambda q: 1.75 - 1.42 * ride(q, G.FINS, G.DESK)  # noqa: E731
+        u = lambda q: 1.80 - 1.18 * ride(q, G.FINS, G.DESK)  # noqa: E731
         sprint(pip, t, (u(t) - .22, 1.80, .03), -38, lean=4)
         sig.lay(t, cuts, (u(t) + .62, 1.84, .07), phase=t * 17 + 1)
         return
@@ -565,11 +567,14 @@ def act(t, c, show):
     # ---------------------------------------- two lamps
     if t < G.TIP:
         d = t - G.LAMP
-        x.squash(1.13 + .010 * math.sin(t * 2))
+        x.squash(1.13); x.turn("body", 0, 0, 0)                            # a lamp does not nod, and it does not breathe
+        fright = .8 * math.sin(t * 40) * pop(t, G.FOUND, .2)
+        x.turn("head", 0, fright, 0); x.turn("bulb", 0, fright, 0)
         for i in range(8):
             if i not in (1,):
                 a = np.array(rig.curl(i, far=.30, tight=.07))
                 x.reach(f"arm{i}", a)
+        bpy.context.view_layer.update()                                    # the shade must know where the head is now
         at = bits.on(x, "bulb", (0, .11, .99), (-4, 0, 0), th["shade"])
         pull = pop(t, G.CLICK - .22, .18) * (1 - pop(t, G.CLICK + .05, .25))
         on = t > G.CLICK
@@ -596,7 +601,7 @@ def act(t, c, show):
         # and something blue loves him
         k = ease(t, G.FOUND - .25, G.FOUND + .05)
         pat = .03 * math.sin((t - G.FOUND) * 14) * (t > G.FOUND)
-        sig.lay(t, cuts, (-1.35 - .42 * k, .92, 0), hands=(Vector((CAFE + CORNER[0] + .62 - .32 * k, .70, .60 + pat)), None))
+        sig.lay(t, cuts, (-1.05 - .66 * k, .80, 0), hands=(Vector((CAFE + CORNER[0] + .62 - .32 * k, .70, .60 + pat)), None))
         return
     # ---------------------------------------- ask first
     if t < G.CAKE:
@@ -618,8 +623,9 @@ def act(t, c, show):
     # ---------------------------------------- too friendly
     squeeze = .5 + .5 * math.sin((t - G.HUG) * 6.5)
     x.squash(1.05 + .05 * squeeze)
+    bpy.context.view_layer.update()
     M = sig.lay(t, cuts, hug=True)
-    sh = bits.on(x, "bulb", (0, .11, .99), (-4, 12 + 3 * math.sin(t * 3), 0), th["shade"])
+    sh = bits.on(x, "bulb", (0, .11, .99), (-4, 7 + 2 * math.sin(t * 3), 0), th["shade"])
     LIT["shade"].default_value = .55 + .35 * blink
     _ = sh
     shut = pop(t, G.SHUT, .30)
@@ -634,7 +640,7 @@ def act(t, c, show):
     rad = (.42, .36, .255, .245, .275, .300, .285)
     place = lambda p: [M.inverted() @ Vector(bits.on(x, "head" if q[2] > .5 else "body", q)) for q in p]  # noqa: E731
     shoulder = lambda s: Vector((s * .195, -.03, MID - .06))  # noqa: E731
-    top = .47 + .065 * shut
+    top = .47 + .125 * shut
     for q, pts, s in ((sig.coil[0], loops(.27, top, 3.75, 0, rad), -1), (sig.coil[1], loops(.88, .94, 1.72, 0, rad, 44), 1)):
         q.o.parent = sig.root; q.o.location = (0, 0, 0)
         q.lay([shoulder(s), *place(pts)])
