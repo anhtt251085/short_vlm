@@ -1,0 +1,386 @@
+{
+ "a1": {
+  "who": "otto",
+  "text": "Luxury apartment!",
+  "dur": 1.18,
+  "words": [
+   [
+    0.091,
+    0.473,
+    "lˈʌkʃəɹi",
+    "Luxury"
+   ],
+   [
+    0.573,
+    1.056,
+    "əpˈɑːtmᵊnt!",
+    "apartment!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "a2": {
+  "who": "otto",
+  "text": "Huge rooms! Ocean view!",
+  "dur": 2.25,
+  "words": [
+   [
+    0.058,
+    0.601,
+    "hjˈuːʤ",
+    "Huge"
+   ],
+   [
+    0.682,
+    1.064,
+    "ɹˈuːmz!",
+    "rooms!"
+   ],
+   [
+    1.586,
+    1.808,
+    "ˈQʃᵊn",
+    "Ocean"
+   ],
+   [
+    1.908,
+    2.19,
+    "vjˈuː!",
+    "view!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "b1": {
+  "who": "pip",
+  "text": "Wow! Can I visit?",
+  "dur": 1.67,
+  "words": [
+   [
+    0.091,
+    0.314,
+    "wˈW!",
+    "Wow!"
+   ],
+   [
+    0.9,
+    1.022,
+    "kˈæn",
+    "Can"
+   ],
+   [
+    1.123,
+    1.143,
+    "ˌI",
+    "I"
+   ],
+   [
+    1.244,
+    1.629,
+    "vˈɪzət?",
+    "visit?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "c1": {
+  "who": "otto",
+  "text": "No need! Just pay today!",
+  "dur": 2.24,
+  "words": [
+   [
+    0.04,
+    0.182,
+    "nˈQ",
+    "No"
+   ],
+   [
+    0.323,
+    0.484,
+    "nˈiːd!",
+    "need!"
+   ],
+   [
+    1.15,
+    1.372,
+    "ʤˈʌst",
+    "Just"
+   ],
+   [
+    1.493,
+    1.675,
+    "pˈA",
+    "pay"
+   ],
+   [
+    1.836,
+    2.159,
+    "tədˈA!",
+    "today!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "d1": {
+  "who": "pip",
+  "text": "What's that purple thing?",
+  "dur": 1.31,
+  "words": [
+   [
+    0.042,
+    0.224,
+    "wˌʌts",
+    "What's"
+   ],
+   [
+    0.285,
+    0.406,
+    "ðæt",
+    "that"
+   ],
+   [
+    0.528,
+    0.872,
+    "pˈɜɹpᵊl",
+    "purple"
+   ],
+   [
+    0.933,
+    1.135,
+    "θˈɪŋ?",
+    "thing?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "e1": {
+  "who": "otto",
+  "text": "A designer sofa!",
+  "dur": 1.21,
+  "words": [
+   [
+    0.072,
+    0.092,
+    "ɐ",
+    "A"
+   ],
+   [
+    0.153,
+    0.64,
+    "dɪzˈInə",
+    "designer"
+   ],
+   [
+    0.742,
+    1.087,
+    "sˈQfə!",
+    "sofa!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "f1": {
+  "who": "pip",
+  "text": "The sofa is waving.",
+  "dur": 1.35,
+  "words": [
+   [
+    0.032,
+    0.113,
+    "ðə",
+    "The"
+   ],
+   [
+    0.193,
+    0.477,
+    "sˈOfə",
+    "sofa"
+   ],
+   [
+    0.598,
+    0.659,
+    "ɪz",
+    "is"
+   ],
+   [
+    0.78,
+    1.286,
+    "wˈAvɪŋ.",
+    "waving."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "g1": {
+  "who": "miso",
+  "text": "Zoom out.",
+  "dur": 1.12,
+  "words": [
+   [
+    0.133,
+    0.478,
+    "zˈuːm",
+    "Zoom"
+   ],
+   [
+    0.763,
+    0.925,
+    "ˈWt.",
+    "out."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "h1": {
+  "who": "otto",
+  "text": "It has one tiny problem.",
+  "dur": 2.39,
+  "words": [
+   [
+    0.161,
+    0.222,
+    "ˌɪt",
+    "It"
+   ],
+   [
+    0.303,
+    0.504,
+    "hˈaz",
+    "has"
+   ],
+   [
+    0.787,
+    0.908,
+    "wˈʌn",
+    "one"
+   ],
+   [
+    1.21,
+    1.654,
+    "tˈIni",
+    "tiny"
+   ],
+   [
+    1.815,
+    2.239,
+    "pɹˈɒbləm.",
+    "problem."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "i1": {
+  "who": "pip",
+  "text": "All of it is tiny.",
+  "dur": 1.49,
+  "words": [
+   [
+    0.162,
+    0.304,
+    "ˈɔl",
+    "All"
+   ],
+   [
+    0.385,
+    0.425,
+    "ʌv",
+    "of"
+   ],
+   [
+    0.527,
+    0.587,
+    "ɪt",
+    "it"
+   ],
+   [
+    0.668,
+    0.729,
+    "ɪz",
+    "is"
+   ],
+   [
+    0.871,
+    1.438,
+    "tˈIni.",
+    "tiny."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "j1": {
+  "who": "pip",
+  "text": "I visit first. Then I pay.",
+  "dur": 2.25,
+  "words": [
+   [
+    0.101,
+    0.121,
+    "ˌI",
+    "I"
+   ],
+   [
+    0.323,
+    0.585,
+    "vˈɪzət",
+    "visit"
+   ],
+   [
+    0.746,
+    1.029,
+    "fˈɜɹst.",
+    "first."
+   ],
+   [
+    1.472,
+    1.634,
+    "ðˈɛn",
+    "Then"
+   ],
+   [
+    1.755,
+    1.775,
+    "ˌI",
+    "I"
+   ],
+   [
+    1.876,
+    2.198,
+    "pˈA.",
+    "pay."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "k1": {
+  "who": "otto",
+  "text": "It's... cozy.",
+  "dur": 1.18,
+  "words": [
+   [
+    0.092,
+    0.234,
+    "ˌɪts...",
+    "It's..."
+   ],
+   [
+    0.681,
+    1.087,
+    "kˈQzi.",
+    "cozy."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ }
+}
