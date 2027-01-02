@@ -20,7 +20,7 @@ from kit import circle, gradient, paint, rounded, text
 from mathutils import Matrix, Vector
 from stage import ball, box, cyl, holder, lathe, light, plate, pop, tube
 
-PAUSES = {"a1": .95, "b1": .50, "c1": .45, "d1": .75, "e1": .45, "f1": 1.00, "g1": .60, "h1": 1.00, "i1": 3.0, "j1": .95, "k1": .60, "l1": .95, "l2": 2.45}
+PAUSES = {"a1": .95, "b1": .50, "c1": .45, "d1": .75, "e1": .45, "f1": 1.00, "g1": .60, "h1": 1.00, "i1": 3.0, "j1": .95, "k1": .60, "l1": 1.10, "l2": 2.45}
 MOVES = ("otto_phone", "pip_phone")                                        # nobody needs a phone here
 OFFICE = 240.0
 BOSS, GUEST = (-.36, .30), (.56, -.04)                                     # the big chair behind the desk, the small one beside it
@@ -54,7 +54,7 @@ def script(S, E):
             (G.WHO, ("office", (.16, -3.62, .98), (.15, -3.40, .98), (.13, 0, .90), (.13, 0, .90), 42, 3.6)),
             (G.TEAM, ("office", (-.04, -3.68, .92), (.04, -3.60, .94), (-.02, 0, .84), (.05, 0, .87), 42, 4.0)),       # the whole team; and a free chair
             (G.FEE, ("office", (.10, -3.85, 1.12), (.11, -3.62, 1.10), (.10, 0, .96), (.11, 0, .96), 42, 4.0)),       # the first picture again, the other way round
-            (G.WIDE, ("office", (.10, -4.25, 1.20), (.11, -3.72, 1.20), (.10, 0, 1.02), (.11, 0, 1.00), 42, 6.0)),
+            (G.WIDE, ("office", (.02, -4.10, .58), (.08, -3.72, .66), (.11, 0, 1.06), (.11, 0, 1.04), 42, 6.0)),
             (G.NO, ("office", (-.22, -2.35, 1.16), (-.26, -2.12, 1.18), (-.33, 0, 1.19), (-.34, 0, 1.20), 50, 2.8)),
             (G.CLEAN, ("office", (.24, -.62, 1.56), (.23, -.44, 1.56), (.18, 1.5, 1.44), (.18, 1.5, 1.45), 50, 2.8)),
             (G.CALL, ("office", (.06, -3.75, .74), (.10, -3.60, .76), (.17, 0, .94), (.20, 0, .94), 42, 4.0)),
@@ -151,13 +151,13 @@ def bucket(x, y, colour, r=.17, h=.30, over=False, z=0.0):
 def closet():
     """The truth: a small room with shelves, brooms, a mop, paper rolls and buckets. The painted office in front of it is in `things`."""
     X = OFFICE
-    box((X, 2.45, 1.75), (6, .1, 3.7), "#8C6A4F", "plaster", r=0)
+    box((X, 2.45, 2.60), (6, .1, 5.4), "#8C6A4F", "plaster", r=0)
     for i in range(13):                                                    # bare boards
-        box((X - 2.4 + i * .40, 2.385, 1.75), (.385, .03, 3.6), "#9C7450" if i % 2 else "#93694A", "wood", r=.006)
+        box((X - 2.4 + i * .40, 2.385, 2.60), (.385, .03, 5.3), "#9C7450" if i % 2 else "#93694A", "wood", r=.006)
     box((X, 0, -.05), (9, 9, .08), "#7B8088", "concrete", r=0)
     box((X + .05, -.25, -.008), (2.5, 2.0, .014), "#C2483F", "fabric", r=.004); box((X + .05, -.25, -.006), (2.34, 1.84, .014), "#D9604F", "fabric", r=.004)          # a carpet for guests
     for s in (-1, 1):                                                      # the sides
-        box((X + s * 2.15, 1.75, 1.75), (.1, 1.4, 3.7), "#7E5C44", "plaster", r=0)
+        box((X + s * 2.15, 1.75, 2.60), (.1, 1.4, 5.4), "#7E5C44", "plaster", r=0)
     for z in (1.50,):                                                      # a shelf
         box((X, 2.20, z), (4.2, .34, .045), "#B98552", "woodx", r=.008)
         for x in (-1.5, -.5, .5, 1.5):
@@ -243,7 +243,7 @@ def otto_face(r=.17):
 
 def office():
     """The painted wall, hinged at the floor. Its front looks at us, its back is raw cardboard. Returns it, the view, and the portrait."""
-    wide, tall = 1.75, 3.45
+    wide, tall = 1.75, 3.80
     w, p = square(*WINDOW), square(*PORTRAIT)
     hole = ragged(*PORTRAIT)
     front = [panel(square(-wide, wide, 0, tall), [w, hole], .020, "#A8D5C6"), panel(square(-wide, wide, 0, tall), [w, hole], .014, "#C4935E", .020)]
@@ -266,7 +266,7 @@ def office():
         m = mark(s); m.location, m.rotation_euler = (x, y - .010, z), (0, math.radians(a), 0); front.append(m)
     # the back: slats, tape, and the arrows that say which way is up
     for x in (-1.40, .262, 1.40):
-        front.append(box((x, .045, 1.7), (.055, .035, 3.3), "#D9B07A", "wood", r=.006))
+        front.append(box((x, .045, 1.86), (.055, .035, 3.64), "#D9B07A", "wood", r=.006))
     for z in (.28, 2.35):
         front.append(box((0, .050, z), (3.3, .028, .055), "#D9B07A", "woodx", r=.006))
     for x in (-.52, -.30):
@@ -424,7 +424,7 @@ def things():
         th["drops"] = [ball((0, 0, 0), (.016, .012, .024), "#9EDCFF", "shiny") for _ in range(2)]
         # a bare bulb on a wire, switched on by the fall
         X = OFFICE
-        th["bulb"] = holder("bulb", [tube([(0, 0, 0), (0, 0, -1.22)], .006, "#2E3038"), cyl((0, 0, -1.25), .026, .07, "#2E3038", "shiny"), ball((0, 0, -1.33), .058, "#FFE3A6", "glow")])
+        th["bulb"] = holder("bulb", [tube([(0, 0, 1.6), (0, 0, -1.22)], .006, "#2E3038"), cyl((0, 0, -1.25), .026, .07, "#2E3038", "shiny"), ball((0, 0, -1.33), .058, "#FFE3A6", "glow")])
         th["bulb"].location = (X + .62, 1.50, 3.45)
         th["glow"] = light((X + .62, 1.38, 2.10), 0, "#FFCB8A", .10)
         return th
@@ -528,10 +528,10 @@ def act(t, c, show):
     q = 0.0
     if t >= G.CREAK:
         d = t - G.CREAK
-        q = 3.2 * smooth(d, 0, .30) + 2.2 * smooth(d, .38, .62) + .5 * math.sin(d * 30) * math.exp(-4 * d)
+        q = 4.5 * smooth(d, 0, .30) + 4.5 * smooth(d, .38, .64) + .6 * math.sin(d * 30) * math.exp(-4 * d)
     if t >= G.FALL:
         k = min(1, (t - G.FALL) / (G.LAND - G.FALL))
-        q = 5.4 + 84.6 * (.12 * k + .88 * k ** 2.7)
+        q = 9 + 81 * (.12 * k + .88 * k ** 2.7)
     if t >= G.LAND:
         d = t - G.LAND
         q = 90 - 5.0 * abs(math.sin(d * 11)) * math.exp(-6 * d) * (d < .6)
@@ -732,7 +732,7 @@ def act(t, c, show):
     # ---- the next candidate
     b = th["broom"]
     if t < G.FINE:
-        k = smooth(t, G.NEXT + .16, G.NEXT + .80)
+        k = smooth(t, G.NEXT + .10, G.NEXT + .62)
         hop = abs(math.sin(math.pi * 2 * k)) * .10
         home = at(1.02, 1.62, 0)
         if t < G.CALL:
@@ -764,7 +764,7 @@ def act(t, c, show):
     face = foot + M @ Vector((0, -.040, 1.078))
     if t < G.TIP + .3:
         u = G.STAMP
-        p, r = strike([(G.FINE, at(.98, .60, .80), (40, 0, 0)), (u - .34, at(1.02, .50, 1.22), (55, -12, 0)), (u - .12, at(1.06, .42, 1.30), (60, -12, 0)), (u, face, (86, 0, 0)), (u + .12, face, (86, 0, 0)), (u + .32, at(1.00, .46, .74), (50, 0, 0)), (u + .56, at(1.00, .56, .50), (30, 0, 0))], t)
+        p, r = strike([(G.FINE, at(1.10, .60, .58), (40, 0, 0)), (u - .40, at(1.13, .50, 1.00), (55, -12, 0)), (u - .12, at(1.12, .42, 1.34), (60, -12, 0)), (u, face, (86, 0, 0)), (u + .12, face, (86, 0, 0)), (u + .32, at(1.00, .46, .74), (50, 0, 0)), (u + .56, at(1.00, .56, .50), (30, 0, 0))], t)
     else:
         p, r = strike([(G.TIP + .3, at(1.00, .56, .50), (30, 0, 0)), (G.TIP + .8, at(1.10, .60, .54), (20, 0, 0)), (G.THUD, at(1.18, .60, .62), (20, 0, 0)), (G.THUD + .6, at(1.18, .62, .48), (16, 0, 0))], t)
     put(th["stamp"], p, r)
