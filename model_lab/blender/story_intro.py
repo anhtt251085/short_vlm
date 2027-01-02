@@ -7,7 +7,7 @@ import math
 
 import brand
 
-PAUSES = {"a1": .17, "b1": .28}
+PAUSES = {"a1": .06, "b1": .13}
 HIT, WINK = .17, 0.0                                                       # when he meets the glass; the wink is set in `script`
 GLASS = -1.66
 SHAPE = {}
@@ -15,14 +15,14 @@ SHAPE = {}
 
 def script(S, E):
     global WINK
-    WINK = S("b1", .02)
-    end = round((E("b1") + .26) * 24) / 24
+    WINK = S("b1", .10)
+    end = round((E("b1") + .27) * 24) / 24
     shot = ("studio", (0, -2.9, .92), (0, -2.62, .96), (0, 0, .90), (0, 0, .94), 42, 16)
     return dict(
         end=end, shots=[(0, shot)], cast={"studio": ("pip", "miso")}, captions=False, fresh=(1.28, 1.10),
-        pip=[(0, dict(mood="shock", L="up", R="up", at=(0, 0, 0), phone=0, to=(0, 0, 0), snap=1)), (S("a1", .22), dict(to=(0, 8, -8), mood="unsure"))],
+        pip=[(0, dict(mood="shock", L="up", R="up", at=(0, 0, 0), phone=0, to=(0, 0, 0), snap=1)), (HIT + .22, dict(to=(0, 8, -8), mood="unsure"))],
         miso=[(0, dict(mood="bored", at=(0, .05, .30, 0), to="us", snap=1)), (WINK - .05, dict(mood="kind", tilt=-7, nod=3, speed=1.6))],
-        cues=[(0, "rush"), (HIT, "wub", 1.5), (HIT, "splat"), (S("a1", .24), "slide"), (WINK, "ting", 1.5)],
+        cues=[(0, "rush"), (HIT, "wub", 1.5), (HIT, "splat"), (HIT + .22, "slide"), (WINK, "ting", 1.5)],
         silent=[(0, end)], tips=[],
     )
 
