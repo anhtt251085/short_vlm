@@ -549,7 +549,7 @@ def act(t, c, show):
     th["canvas"].location = (0, 0, 0) if not broke else (0, 0, -40)
     if broke and t < G.FINE:
         k = pop(t, G.LAND, .25) if t < G.NO else 1
-        on(oz, "head", (0, .03, .545 + .25 * (1 - k)), (9 + 3 * math.sin(t * 2), 6, 8), th["torn"], .92)
+        on(oz, "head", (0, .03, .545 + .05 * (1 - k)), (9 + 3 * math.sin(t * 2), 6, 8), th["torn"], .92)
     else:
         away(th["torn"])
     _ = head
