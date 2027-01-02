@@ -455,7 +455,7 @@ def park_scene(t, G, show):
         k = ease(t / G.SHUT)
         if t < G.SHUT + .02:
             a, b = p + Vector((-.03, -.06, -.16)), me_bird(th["bird"])
-            m = a.lerp(b, k) + Vector((.07 * math.sin(t * 9), -.10 * math.sin(math.pi * k), .05 * math.sin(t * 13) * (1 - k)))
+            m = a.lerp(b, k) + Vector((.05 * math.sin(t * 9) - .05 * math.sin(math.pi * k), -.36 * math.sin(math.pi * k), .05 * math.sin(t * 13) * (1 - k)))          # in front of the purse, so we see it go
             bits.put(th["moth"], m, (0, 20 * math.sin(t * 11), 0), 1.25 * (1 - .55 * ease((t - G.SHUT + .12) / .12)))
             for s, w in zip((-1, 1), th["moth_w"]):
                 w.rotation_euler = (0, 0, math.radians(s * 62 * math.sin(t * 31)))
