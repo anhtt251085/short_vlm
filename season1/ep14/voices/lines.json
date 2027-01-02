@@ -1,0 +1,443 @@
+{
+ "a1": {
+  "who": "otto",
+  "text": "Behold! The money tree!",
+  "dur": 2.03,
+  "words": [
+   [
+    0.061,
+    0.646,
+    "bɪhˈQld!",
+    "Behold!"
+   ],
+   [
+    0.908,
+    0.989,
+    "ðə",
+    "The"
+   ],
+   [
+    1.15,
+    1.453,
+    "mˈʌni",
+    "money"
+   ],
+   [
+    1.594,
+    1.877,
+    "tɹˈiː!",
+    "tree!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "b1": {
+  "who": "pip",
+  "text": "Wow! Money grows on it?",
+  "dur": 1.83,
+  "words": [
+   [
+    0.091,
+    0.313,
+    "wˈW!",
+    "Wow!"
+   ],
+   [
+    0.94,
+    1.102,
+    "mˈʌni",
+    "Money"
+   ],
+   [
+    1.182,
+    1.445,
+    "ɡɹˈOz",
+    "grows"
+   ],
+   [
+    1.526,
+    1.566,
+    "ˌɔn",
+    "on"
+   ],
+   [
+    1.647,
+    1.789,
+    "ɪt?",
+    "it?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "c1": {
+  "who": "otto",
+  "text": "Every day! Zero risk!",
+  "dur": 1.95,
+  "words": [
+   [
+    0.181,
+    0.463,
+    "ˈɛvəɹi",
+    "Every"
+   ],
+   [
+    0.543,
+    0.764,
+    "dˈA!",
+    "day!"
+   ],
+   [
+    1.207,
+    1.548,
+    "zˈɪəɹQ",
+    "Zero"
+   ],
+   [
+    1.649,
+    1.85,
+    "ɹˈɪsk!",
+    "risk!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "c2": {
+  "who": "otto",
+  "text": "Guaranteed! By me!",
+  "dur": 1.53,
+  "words": [
+   [
+    0.032,
+    0.615,
+    "ɡˌaɹəntˈiːd!",
+    "Guaranteed!"
+   ],
+   [
+    0.896,
+    1.057,
+    "bˈI",
+    "By"
+   ],
+   [
+    1.178,
+    1.459,
+    "mˌiː!",
+    "me!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "d1": {
+  "who": "pip",
+  "text": "It's growing tape.",
+  "dur": 1.13,
+  "words": [
+   [
+    0.082,
+    0.204,
+    "ˌɪts",
+    "It's"
+   ],
+   [
+    0.285,
+    0.63,
+    "ɡɹˈOɪŋ",
+    "growing"
+   ],
+   [
+    0.731,
+    0.995,
+    "tˈAp.",
+    "tape."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "e1": {
+  "who": "otto",
+  "text": "Organic tape.",
+  "dur": 1.16,
+  "words": [
+   [
+    0.163,
+    0.671,
+    "ɔːɡˈanɪk",
+    "Organic"
+   ],
+   [
+    0.813,
+    1.077,
+    "tˈAp.",
+    "tape."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "f1": {
+  "who": "pip",
+  "text": "So it's free money, forever?",
+  "dur": 2.09,
+  "words": [
+   [
+    0.111,
+    0.252,
+    "sˌO",
+    "So"
+   ],
+   [
+    0.434,
+    0.555,
+    "ɪts",
+    "it's"
+   ],
+   [
+    0.676,
+    0.878,
+    "fɹˈi",
+    "free"
+   ],
+   [
+    0.938,
+    1.16,
+    "mˈʌni,",
+    "money,"
+   ],
+   [
+    1.504,
+    2.028,
+    "fəɹˈɛvəɹ?",
+    "forever?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "g1": {
+  "who": "otto",
+  "text": "Free money, forever!",
+  "dur": 1.42,
+  "words": [
+   [
+    0.062,
+    0.284,
+    "fɹˈiː",
+    "Free"
+   ],
+   [
+    0.365,
+    0.588,
+    "mˈʌni,",
+    "money,"
+   ],
+   [
+    0.932,
+    1.378,
+    "fəɹˈɛvə!",
+    "forever!"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "h1": {
+  "who": "pip",
+  "text": "Then why are you selling it?",
+  "dur": 1.73,
+  "words": [
+   [
+    0.041,
+    0.163,
+    "ðˈɛn",
+    "Then"
+   ],
+   [
+    0.385,
+    0.607,
+    "wˌI",
+    "why"
+   ],
+   [
+    0.749,
+    0.829,
+    "ɑɹ",
+    "are"
+   ],
+   [
+    0.89,
+    0.971,
+    "ju",
+    "you"
+   ],
+   [
+    1.092,
+    1.436,
+    "sˈɛlɪŋ",
+    "selling"
+   ],
+   [
+    1.517,
+    1.638,
+    "ɪt?",
+    "it?"
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "i1": {
+  "who": "otto",
+  "text": "Nobody ever asks that.",
+  "dur": 2.64,
+  "words": [
+   [
+    0.232,
+    0.756,
+    "nˈQbədi",
+    "Nobody"
+   ],
+   [
+    1.158,
+    1.38,
+    "ˈɛvə",
+    "ever"
+   ],
+   [
+    1.762,
+    2.044,
+    "ˈɑːsks",
+    "asks"
+   ],
+   [
+    2.205,
+    2.447,
+    "ðˈat.",
+    "that."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "j1": {
+  "who": "miso",
+  "text": "Zero risk is the warning.",
+  "dur": 1.89,
+  "words": [
+   [
+    0.081,
+    0.445,
+    "zˈɪəɹQ",
+    "Zero"
+   ],
+   [
+    0.627,
+    0.93,
+    "ɹˈɪsk",
+    "risk"
+   ],
+   [
+    1.091,
+    1.131,
+    "ɪz",
+    "is"
+   ],
+   [
+    1.232,
+    1.313,
+    "ðə",
+    "the"
+   ],
+   [
+    1.354,
+    1.798,
+    "wˈɔːnɪŋ.",
+    "warning."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "k1": {
+  "who": "pip",
+  "text": "I have a tree. It makes air.",
+  "dur": 2.72,
+  "words": [
+   [
+    0.131,
+    0.151,
+    "ˌI",
+    "I"
+   ],
+   [
+    0.272,
+    0.473,
+    "hˈæv",
+    "have"
+   ],
+   [
+    0.554,
+    0.574,
+    "ɐ",
+    "a"
+   ],
+   [
+    0.695,
+    0.977,
+    "tɹˈi.",
+    "tree."
+   ],
+   [
+    1.762,
+    1.823,
+    "ˌɪt",
+    "It"
+   ],
+   [
+    1.944,
+    2.165,
+    "mˌAks",
+    "makes"
+   ],
+   [
+    2.407,
+    2.628,
+    "ˈɛɹ.",
+    "air."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ },
+ "l1": {
+  "who": "otto",
+  "text": "It's only autumn.",
+  "dur": 1.33,
+  "words": [
+   [
+    0.093,
+    0.194,
+    "ˌɪts",
+    "It's"
+   ],
+   [
+    0.518,
+    0.781,
+    "ˈQnli",
+    "only"
+   ],
+   [
+    0.984,
+    1.288,
+    "ˈɔːtəm.",
+    "autumn."
+   ]
+  ],
+  "phone": false,
+  "muffled": false
+ }
+}
