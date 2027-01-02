@@ -258,7 +258,7 @@ def frames_of(clip, many):
     dec.stdout.close(); dec.terminate(); dec.wait()
 
 
-def join(story, out, parts):
+def join(story, out, parts, crf=17):
     """Opening + story + ending. At both seams Oz runs through the picture: in front of him is the old scene, behind him the new one."""
     from PIL import Image
     wipe = [np.asarray(Image.open(f).convert("RGBA").resize((1080, 1920), Image.LANCZOS), np.float32) for f in sorted((parts / "sweep").glob("*.png"))]
@@ -275,7 +275,7 @@ def join(story, out, parts):
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(sound.SR); w.writeframes((air.clip(-1, 1) * 32767).astype("<i2").tobytes())
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", str(FPS), "-i", "-", *[q for c in clips for q in ("-i", str(c))], "-i", tmp.name + "/air.wav",
                             "-filter_complex", ";".join(f"[{i + 1}:a]apad,atrim=0:{n / FPS},asetpts=PTS-STARTPTS[a{i}]" for i, n in enumerate(count)) + ";[a0][a1][a2]concat=n=3:v=0:a=1[b];[b][4:a]amix=inputs=2:normalize=0,alimiter=limit=.87:level=disabled[a]", "-map", "0:v", "-map", "[a]",
-                            "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
+                            "-c:v", "libx264", "-crf", str(crf), "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
     small = Image.open(parts / "mark.png").convert("RGBA").resize((MARK[2], round(MARK[2] * .28)), Image.LANCZOS)
     small = np.asarray(small, np.float32); dim = small[..., 3:] / 255 * MARK[3]
     spot = (slice(MARK[1], MARK[1] + small.shape[0]), slice(MARK[0], MARK[0] + small.shape[1]))
@@ -320,8 +320,9 @@ def main():
     w = s.add_parser("sweep"); w.add_argument("--actors", type=Path, default=ROOT / "assets/actors"); w.add_argument("--out", type=Path, required=True)
     w.add_argument("--size", type=int, nargs=2, default=(720, 1280)); w.add_argument("--samples", type=int, default=8); w.add_argument("--only", type=int, nargs="*")
     j = s.add_parser("join"); j.add_argument("story", type=Path); j.add_argument("out", type=Path); j.add_argument("--parts", type=Path, default=PARTS)
+    j.add_argument("--crf", type=int, default=17, help="picture quality: higher is a smaller file; 21 for videos over a minute")
     a = a.parse_args()
-    sweep(a.actors, a.out, a.size, a.samples, a.only) if a.what == "sweep" else join(a.story, a.out, a.parts)
+    sweep(a.actors, a.out, a.size, a.samples, a.only) if a.what == "sweep" else join(a.story, a.out, a.parts, a.crf)
 
 
 if __name__ == "__main__":
