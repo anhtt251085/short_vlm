@@ -85,8 +85,8 @@ def script(S, E):
             (G.UP, dict(at=(0, 3.0, 0), back=0, front="mic", side="floor", mood="sweet", to="us", nod=-22, tilt=0)), (S("d1", .6), dict(tilt=7)), (S("d1", 1.2), dict(tilt=-6)),
             (G.NOTWALLS, dict(front="up", side="up", back=0, mood="panic", to="us", nod=-3, tilt=-6, shake=.9)), (S("j1", .45), dict(mood="shock", tilt=7, nod=3, hop=True)), (S("j1", .95), dict(mood="panic", tilt=-5, nod=-5)),
             (G.WAVE, dict(nod=-16, front="up", side="up", mood="panic")), (G.WAVE + 1.1, dict(front="hug", side="hug", small=.8, nod=6, mood="shock", hop=True)),
-            (G.BOX, dict(at=(-.20, 2.98, 0), small=.25, front="chin", side="floor", mood="think", to=(-20, -18, 8), nod=-10, tilt=5)), (S("j2", .55), dict(mood="sad", to=(20, 18, 12), nod=-30, tilt=-6, lean=-8)), (S("j2", 1.1), dict(mood="plead", to=(0, 0, 14), nod=-34, tilt=5, front="up")), (E("j2"), dict(tilt=-4)),
-            (G.LAST, dict(at=(-.20, 2.95, 0), small=.1, front="give", side="floor", mood="plead", to=(10, 8, 12), nod=-30, tilt=4)), (G.LAST + .55, dict(mood="sulk", to=(20, 16, 2), nod=-22, tilt=-6)), (G.LAST + 1.25, dict(mood="sad", to="us", nod=-38, tilt=6)), (G.LAST + 1.75, dict(tilt=-4)),
+            (G.BOX, dict(at=(-.20, 3.00, 0), small=.25, front="chin", side="floor", mood="think", to=(-20, -18, 8), nod=-16, tilt=3)), (S("j2", .55), dict(mood="sad", to=(20, 18, 12), nod=-17, tilt=-6, lean=-3)), (S("j2", 1.1), dict(mood="plead", to=(0, 0, 14), nod=-19, tilt=5, front="up")), (E("j2"), dict(tilt=-4)),
+            (G.LAST, dict(at=(-.20, 3.01, 0), small=.1, front="give", side="floor", mood="plead", to=(10, 8, 12), nod=-18, tilt=4)), (G.LAST + .55, dict(mood="sulk", to=(20, 16, 2), nod=-15, tilt=-6)), (G.LAST + 1.25, dict(mood="sad", to="us", nod=-20, tilt=6)), (G.LAST + 1.75, dict(tilt=-4)),
         ],
         miso=[
             (0, dict(mood="bored", to=(0, 0, 0), at=(FIRST + .10, 1.95, 1.98, 0))), (G.UP, dict(at=(.60, -2.40, H, -66), mood="bored", to="us", nod=-24)), (G.D1, dict(at=(FIRST + .62, .55, TALL, -62), nod=0)), (G.D3, dict(at=(LOUD - .50, .55, TALL, 62), mood="bored")),
@@ -685,6 +685,7 @@ def maze_(t, show, G, th, S, E):
     else:
         s = 9.0
     for o, (x, y, turn, w, kind, row, late, way) in zip(th["walls"], WALLS):
+        y -= .52 * (t >= G.BOX and (x, y) == (-.6, 1.2))                   # or its EXIT would lie inside Otto's four walls
         put(o, at(x, y, .01 + .012 * (row % 3)), (-way * angle(row, s - late), 0, turn))
     for i, (o, (x, y, turn, w, kind)) in enumerate(zip(th["front"], GATEWALL)):  # the front falls out of the picture
         put(o, at(x, y, .01), (angle(0, s - .05 * i), 0, 0))
