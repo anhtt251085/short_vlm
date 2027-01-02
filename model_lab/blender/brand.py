@@ -79,6 +79,19 @@ def letter(c, size, colour):
                       cut_out(back, size, .09 * size, INK, "matt", (.060 + .008 * (sum(map(ord, c)) % 5)) * size, .012 * size)]), wide
 
 
+def word(text, wide, colour, gap=.075):
+    """A flat line of fat letters, `wide` from end to end, with clear air between the letters and open holes. Its middle is the origin."""
+    from stage import holder
+    shapes = [outline(c, -.012) for c in text]
+    sides = [(min(x for x, _ in q[0]), max(x for x, _ in q[0])) for q in shapes]
+    size = wide / (sum(b - a for a, b in sides) + gap * (len(text) - 1))
+    parts, x = [], -wide / 2
+    for q, (a, b) in zip(shapes, sides):
+        o = cut_out(q, size, .07 * size, colour, "matt", 0, .010 * size); o.location.x = x - a * size
+        parts.append(o); x += (b - a + gap) * size
+    return holder(text, parts)
+
+
 class Name:
     """WUB over WINK, or both in one line. The U smiles and has two eyes on its arms; one of them can wink."""
 
